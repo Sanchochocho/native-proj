@@ -1,0 +1,47 @@
+{
+  "expo": {
+    "name": "After School Quest",
+    "slug": "after-school-quest",
+    "version": "1.1.0",
+    "orientation": "portrait",
+    "icon": "./assets/icons/app-icon.png",
+    "userInterfaceStyle": "light",
+    "splash": {
+      "image": "./assets/icons/app-icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#4D3C57"
+    },
+    "assetBundlePatterns": [
+      "**/*"
+    ],
+    "android": {
+      "package": "com.afterschoolquest.lightmusicclub",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/icons/app-icon.png",
+        "backgroundColor": "#F4DAD6"
+      },
+      "permissions": [
+        "POST_NOTIFICATIONS"
+      ]
+    },
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "com.afterschoolquest.lightmusicclub"
+    },
+    "plugins": [
+      "expo-sqlite",
+      [
+        "expo-notifications",
+        {
+          "color": "#B86E87"
+        }
+      ],
+      "expo-audio",
+      "expo-status-bar"
+    ],
+    "experiments": {
+      "typedRoutes": false
+    },
+    "newArchEnabled": true
+  }
+}

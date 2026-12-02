@@ -1,0 +1,142 @@
+import { create } from 'zustand';
+import { initializeDatabase } from '../database/init';
+import { getDatabase } from '../database/connection';
+import { loadGameData } from '../repositories/GameRepository';
+import { createProfile, ensureDailyQuests, updateNickname, setDefaultMember } from '../repositories/ProfileRepository';
+import { createQuest, updateQuest, cancelQuest } from '../repositories/QuestRepository';
+import { completeQuest as completeQuestService } from '../services/QuestService';
+import { purchaseItem as purchaseItemService, equipItem as equipItemService, unequipItem as unequipItemService } from '../services/ShopService';
+import { saveSetting, resetGameData } from '../services/SettingsService';
+import { rewardArcadeRun } from '../services/ArcadeService';
+import { unlockMembersForLevel } from '../repositories/MemberRepository';
+import { getClubLevel } from '../services/ProgressService';
+
+export const useGameStore = create((set, get) => ({
+  booting: true,
+  initialized: false,
+  busy: false,
+  error: null,
+  profile: null,
+  club: null,
+  members: [],
+  quests: [],
+  items: [],
+  inventory: [],
+  achievements: [],
+  activity: [],
+  transactions: [],
+  arcadeSessions: [],
+  settings: { sound: true, reducedAnimations: false, reminders: false },
+
+  boot: async () => {
+    try {
+      await initializeDatabase();
+      const profile = await getDatabase().getFirstAsync('SELECT * FROM app_profile WHERE id = 1');
+      if (profile) await ensureDailyQuests(profile.selected_member_id);
+      const clubState = await getDatabase().getFirstAsync('SELECT total_xp FROM club_state WHERE id = 1');
+      await unlockMembersForLevel(getDatabase(), getClubLevel(clubState?.total_xp || 0));
+      const data = await loadGameData();
+      set({ ...data, initialized: true, booting: false, error: null });
+    } catch (error) {
+      set({ booting: false, error: error.message || 'Не удалось открыть локальную базу данных.' });
+    }
+  },
+
+  refresh: async () => {
+    try {
+      const data = await loadGameData();
+      set({ ...data, error: null });
+    } catch (error) {
+      set({ error: error.message || 'Не удалось обновить данные.' });
+      throw error;
+    }
+  },
+
+  finishOnboarding: async (nickname, memberId) => {
+    set({ busy: true });
+    try {
+      await createProfile(nickname, memberId);
+      await get().refresh();
+    } finally {
+      set({ busy: false });
+    }
+  },
+
+  changeNickname: async (nickname) => {
+    await updateNickname(nickname);
+    await get().refresh();
+  },
+
+  chooseDefaultMember: async (memberId) => {
+    await setDefaultMember(memberId);
+    await get().refresh();
+  },
+
+  addQuest: async (input) => {
+    await createQuest(input);
+    await get().refresh();
+  },
+
+  editQuest: async (id, input) => {
+    await updateQuest(id, input);
+    await get().refresh();
+  },
+
+  removeQuest: async (id) => {
+    await cancelQuest(id);
+    await get().refresh();
+  },
+
+  finishQuest: async (id) => {
+    set({ busy: true });
+    try {
+      const reward = await completeQuestService(id);
+      await get().refresh();
+      return reward;
+    } finally {
+      set({ busy: false });
+    }
+  },
+
+  playArcade: async (run) => {
+    set({ busy: true });
+    try {
+      const result = await rewardArcadeRun(run);
+      await get().refresh();
+      return result;
+    } finally {
+      set({ busy: false });
+    }
+  },
+
+  buyItem: async (id) => {
+    set({ busy: true });
+    try {
+      const result = await purchaseItemService(id);
+      await get().refresh();
+      return result;
+    } finally {
+      set({ busy: false });
+    }
+  },
+
+  equipItem: async (id, memberId) => {
+    await equipItemService(id, memberId);
+    await get().refresh();
+  },
+
+  unequipItem: async (id) => {
+    await unequipItemService(id);
+    await get().refresh();
+  },
+
+  changeSetting: async (key, value) => {
+    await saveSetting(key, value);
+    await get().refresh();
+  },
+
+  resetProgress: async () => {
+    await resetGameData();
+    await get().refresh();
+  },
+}));
