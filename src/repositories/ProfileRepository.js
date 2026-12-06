@@ -47,12 +47,19 @@ export async function ensureDailyQuests(defaultMemberId) {
     `UPDATE quests SET status = 'expired'
      WHERE quest_type = 'daily' AND status = 'active' AND local_date < ?`, today
   );
+  await db.runAsync(
+    `DELETE FROM quest_focus_sessions
+     WHERE quest_id IN (SELECT id FROM quests WHERE status != 'active')`
+  );
   const existing = await db.getFirstAsync(
     `SELECT COUNT(*) AS count FROM quests WHERE quest_type = 'daily' AND local_date = ?`, today
   );
   if (existing?.count > 0) return;
 
-  const templates = [QUEST_TEMPLATES[0], QUEST_TEMPLATES[1], QUEST_TEMPLATES[2]];
+  const [year, month, day] = today.split('-').map(Number);
+  const dayNumber = Math.floor(Date.UTC(year, month - 1, day) / 86400000);
+  const firstTemplate = dayNumber % QUEST_TEMPLATES.length;
+  const templates = Array.from({ length: 3 }, (_, index) => QUEST_TEMPLATES[(firstTemplate + index) % QUEST_TEMPLATES.length]);
   for (const quest of templates) {
     const reward = rewardFor(quest.difficulty);
     await db.runAsync(

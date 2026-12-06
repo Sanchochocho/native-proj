@@ -24,6 +24,12 @@ function randomPattern(length) {
   return Array.from({ length }, () => Math.floor(Math.random() * PADS.length));
 }
 
+function randomChord() {
+  const chord = new Set();
+  while (chord.size < 3) chord.add(Math.floor(Math.random() * PADS.length));
+  return [...chord];
+}
+
 export default function ArcadeScreen({ route }) {
   const navigation = useNavigation();
   const playArcade = useGameStore((s) => s.playArcade);
@@ -40,6 +46,8 @@ export default function ArcadeScreen({ route }) {
   const [hits, setHits] = useState(0);
   const [misses, setMisses] = useState(0);
   const [flashPad, setFlashPad] = useState(null);
+  const [chord, setChord] = useState([]);
+  const [chordSelection, setChordSelection] = useState([]);
   const [message, setMessage] = useState('Выбери игру и отправляйся на репетицию!');
   const [result, setResult] = useState(null);
   const timerRef = useRef(null);
@@ -59,13 +67,16 @@ export default function ArcadeScreen({ route }) {
     setResult({ score, maxScore, reward: null });
     sound(score / maxScore >= 0.65 ? 'success' : 'miss');
     try {
-      const reward = await playArcade({ gameCode: game || 'rhythm', score, maxScore });
+      const reward = await playArcade({
+        gameCode: game || 'rhythm', score, maxScore,
+        linkedQuestId: linkedQuest?.status === 'active' ? linkedQuest.id : null,
+      });
       let questReward = null;
       let questError = null;
       const passed = score / Math.max(1, maxScore) >= 0.6;
       if (linkedQuest?.status === 'active' && passed) {
         try {
-          questReward = await finishQuest(linkedQuest.id);
+          questReward = await finishQuest(linkedQuest.id, { arcadeSessionId: reward.sessionId });
         } catch (error) {
           questError = error.message || 'Не удалось завершить связанную миссию.';
         }
@@ -88,7 +99,7 @@ export default function ArcadeScreen({ route }) {
         setMisses((value) => value + 1);
         if (step >= pattern.length - 1) finishRef.current(hits, pattern.length);
         else setStep((value) => value + 1);
-      }, 1450);
+      }, game === 'gauntlet' ? 850 : 1450);
       return () => clearTimeout(timerRef.current);
     }
     if (phase === 'showing') {
@@ -116,20 +127,48 @@ export default function ArcadeScreen({ route }) {
     setResult(null);
     setStep(0);
     setFlashPad(null);
+    setChordSelection([]);
+    if (code === 'chord') {
+      const rounds = Array.from({ length: 5 }, randomChord);
+      setPattern(rounds);
+      setChord(rounds[0]);
+      setPhase('chord');
+      setMessage('Собери аккорд: выбери все показанные инструменты.');
+      return;
+    }
     if (code === 'memory') {
       setPattern(randomPattern(5));
       setPhase('showing');
       setMessage('Смотри на подсказки!');
     } else {
-      setPattern(randomPattern(8));
+      setPattern(randomPattern(code === 'gauntlet' ? 12 : 8));
       setPhase('rhythm');
-      setMessage('Поймай ритм!');
+      setMessage(code === 'gauntlet' ? 'Скоростной режим: 12 нот, времени на ответ меньше!' : 'Поймай ритм!');
     }
   };
 
   const tapPad = (padId) => {
-    if (phase !== 'rhythm' && phase !== 'memory-input') return;
+    if (phase !== 'rhythm' && phase !== 'memory-input' && phase !== 'chord') return;
     sound(PADS[padId].sound);
+    if (phase === 'chord') {
+      if (chordSelection.includes(padId)) return;
+      const selection = [...chordSelection, padId];
+      setChordSelection(selection);
+      const correct = selection.every((id) => chord.includes(id));
+      if (!correct) {
+        finishRun(hits, pattern.length);
+      } else if (selection.length === chord.length) {
+        const nextHits = hits + 1;
+        setHits(nextHits);
+        if (step >= pattern.length - 1) finishRun(nextHits, pattern.length);
+        else {
+          setStep((value) => value + 1);
+          setChordSelection([]);
+          setChord(pattern[step + 1]);
+        }
+      }
+      return;
+    }
     if (phase === 'rhythm') {
       clearTimeout(timerRef.current);
       const nextHits = hits + (pattern[step] === padId ? 1 : 0);
@@ -206,6 +245,18 @@ export default function ArcadeScreen({ route }) {
               <Ionicons name="play-circle" size={28} color={COLORS.plum} />
             </Pressable>
 
+            <Pressable onPress={() => startGame('chord')} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 13, backgroundColor: '#FFF9EF', borderWidth: 2, borderColor: COLORS.plumDark, borderRadius: 4 }}>
+              <View style={{ width: 62, height: 62, backgroundColor: '#DFEBDD', borderWidth: 2, borderColor: '#77536A', alignItems: 'center', justifyContent: 'center' }}>
+                <Text style={{ fontSize: 30 }}>🎼</Text><Text style={{ fontSize: 7, fontWeight: '900', color: COLORS.plum }}>CHORDS</Text>
+              </View>
+              <View style={{ flex: 1 }}>
+                <Text style={{ color: COLORS.ink, fontSize: 14, fontWeight: '900' }}>Собери аккорд</Text>
+                <Text style={{ color: COLORS.muted, fontSize: 10, marginTop: 4 }}>Запоминай набор инструментов и собирай аккорд из пяти раундов.</Text>
+                <Text style={{ color: COLORS.plum, fontSize: 9, fontWeight: '900', marginTop: 7 }}>НАГРАДА: ДО 20 XP И 12 МОНЕТ</Text>
+              </View>
+              <Ionicons name="play-circle" size={28} color={COLORS.plum} />
+            </Pressable>
+
             <Pressable onPress={() => startGame('memory')} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 13, backgroundColor: '#FFF9EF', borderWidth: 2, borderColor: COLORS.plumDark, borderRadius: 4 }}>
               <View style={{ width: 62, height: 62, backgroundColor: '#E2E0F0', borderWidth: 2, borderColor: '#77536A', alignItems: 'center', justifyContent: 'center' }}>
                 <Text style={{ fontSize: 30 }}>🎼</Text>
@@ -214,6 +265,18 @@ export default function ArcadeScreen({ route }) {
               <View style={{ flex: 1 }}>
                 <Text style={{ color: COLORS.ink, fontSize: 14, fontWeight: '900' }}>Музыкальная память</Text>
                 <Text style={{ color: COLORS.muted, fontSize: 10, marginTop: 4 }}>Запомни цепочку нот и повтори её без ошибок.</Text>
+                <Text style={{ color: COLORS.plum, fontSize: 9, fontWeight: '900', marginTop: 7 }}>НАГРАДА: ДО 20 XP И 12 МОНЕТ</Text>
+              </View>
+              <Ionicons name="play-circle" size={28} color={COLORS.plum} />
+            </Pressable>
+
+            <Pressable onPress={() => startGame('gauntlet')} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 13, backgroundColor: '#FFF9EF', borderWidth: 2, borderColor: COLORS.plumDark, borderRadius: 4 }}>
+              <View style={{ width: 62, height: 62, backgroundColor: '#F5E2C9', borderWidth: 2, borderColor: '#77536A', alignItems: 'center', justifyContent: 'center' }}>
+                <Text style={{ fontSize: 30 }}>⚡</Text><Text style={{ fontSize: 7, fontWeight: '900', color: COLORS.plum }}>RUSH</Text>
+              </View>
+              <View style={{ flex: 1 }}>
+                <Text style={{ color: COLORS.ink, fontSize: 14, fontWeight: '900' }}>Скоростной раунд</Text>
+                <Text style={{ color: COLORS.muted, fontSize: 10, marginTop: 4 }}>12 быстрых нот подряд. Проверь реакцию и не сбейся.</Text>
                 <Text style={{ color: COLORS.plum, fontSize: 9, fontWeight: '900', marginTop: 7 }}>НАГРАДА: ДО 20 XP И 12 МОНЕТ</Text>
               </View>
               <Ionicons name="play-circle" size={28} color={COLORS.plum} />
@@ -268,12 +331,14 @@ export default function ArcadeScreen({ route }) {
       ) : (
         <>
           <PixelPanel dark style={{ alignItems: 'center', padding: 14, gap: 8 }}>
-            <Text style={{ color: '#F6DDE3', fontSize: 9, fontWeight: '900', letterSpacing: 1.5 }}>{game === 'memory' ? 'MUSIC MEMORY' : 'RHYTHM PRACTICE'}</Text>
-            <Text style={{ color: '#FFF8EE', fontSize: 19, fontWeight: '900' }}>{game === 'memory' ? `НОТА ${step + 1} / ${pattern.length}` : `ТАКТ ${step + 1} / ${pattern.length}`}</Text>
+            <Text style={{ color: '#F6DDE3', fontSize: 9, fontWeight: '900', letterSpacing: 1.5 }}>{game === 'memory' ? 'MUSIC MEMORY' : game === 'chord' ? 'CHORD BUILDER' : game === 'gauntlet' ? 'SPEED RUSH' : 'RHYTHM PRACTICE'}</Text>
+            <Text style={{ color: '#FFF8EE', fontSize: 19, fontWeight: '900' }}>{game === 'memory' ? `НОТА ${step + 1} / ${pattern.length}` : game === 'chord' ? `АККОРД ${step + 1} / ${pattern.length}` : game === 'gauntlet' ? `РАУНД ${step + 1} / ${pattern.length}` : `ТАКТ ${step + 1} / ${pattern.length}`}</Text>
             <View style={{ width: '100%' }}><ProgressBar value={(step / Math.max(1, pattern.length)) * 100} color={COLORS.gold} track="#66566A" height={9} /></View>
             <Text style={{ color: '#E6D9E9', fontSize: 10, textAlign: 'center' }}>{message}</Text>
             <View style={{ minHeight: 82, alignItems: 'center', justifyContent: 'center' }}>
-              {phase === 'showing' ? (
+              {phase === 'chord' ? (
+                <View style={{ flexDirection: 'row', gap: 8 }}>{chord.map((id) => <Text key={id} style={{ fontSize: 38 }}>{PADS[id].symbol}</Text>)}</View>
+              ) : phase === 'showing' ? (
                 <Text style={{ fontSize: 52 }}>{PADS[flashPad ?? pattern[step]]?.symbol || '♫'}</Text>
               ) : phase === 'rhythm' ? (
                 <View style={{ alignItems: 'center', gap: 3 }}>
@@ -290,10 +355,10 @@ export default function ArcadeScreen({ route }) {
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 9 }}>
             {PADS.map((pad) => {
               const highlighted = flashPad === pad.id && phase === 'showing';
-              const enabled = phase === 'rhythm' || phase === 'memory-input';
+              const enabled = phase === 'rhythm' || phase === 'memory-input' || phase === 'chord';
               return (
                 <Pressable key={pad.id} disabled={!enabled} onPress={() => tapPad(pad.id)} style={{ width: '48%', minHeight: 112, flexGrow: 1, backgroundColor: highlighted ? '#FFF4C9' : pad.color, borderWidth: 3, borderColor: highlighted ? '#A77532' : COLORS.plumDark, borderRadius: 4, alignItems: 'center', justifyContent: 'center', opacity: enabled ? 1 : 0.8 }}>
-                  <Text style={{ fontSize: 34 }}>{pad.symbol}</Text>
+                  <Text style={{ fontSize: 34 }}>{chordSelection.includes(pad.id) ? '✓' : pad.symbol}</Text>
                   <Text style={{ color: COLORS.plum, fontSize: 10, fontWeight: '900', marginTop: 7 }}>{pad.name}</Text>
                 </Pressable>
               );

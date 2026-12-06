@@ -78,6 +78,7 @@ export default function ProfileScreen() {
       <View style={{ gap: 8 }}>
         <SectionTitle title="Меню клуба" subtitle="Достижения, коллекция и настройки" />
         <MenuRow icon="trophy-outline" title="Достижения клуба" subtitle="Открытые награды и игровые цели" onPress={() => navigation.navigate('Achievements')} />
+        <MenuRow icon="podium-outline" title="Мировой рейтинг" subtitle="Соревнуйся за место и уникальный недельный значок" onPress={() => navigation.navigate('Leaderboard')} />
         <MenuRow icon="bag-handle-outline" title="Инвентарь" subtitle={`${inventory.length} предметов`} onPress={() => navigation.navigate('Inventory')} />
         <MenuRow icon="settings-outline" title="Настройки" subtitle="Звук, анимации и напоминания" onPress={() => navigation.navigate('Settings')} />
       </View>

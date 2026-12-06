@@ -21,6 +21,22 @@ async function runMigrations(db) {
     );
     await db.execAsync('PRAGMA user_version = 2;');
   }
+
+  const arcadeColumns = await db.getAllAsync('PRAGMA table_info(arcade_sessions)');
+  if (!arcadeColumns.some((column) => column.name === 'linked_quest_id')) {
+    await db.execAsync('ALTER TABLE arcade_sessions ADD COLUMN linked_quest_id INTEGER REFERENCES quests(id) ON DELETE SET NULL;');
+  }
+  await db.execAsync(`CREATE TABLE IF NOT EXISTS quest_focus_sessions (
+    quest_id INTEGER PRIMARY KEY,
+    elapsed_seconds INTEGER NOT NULL DEFAULT 0 CHECK (elapsed_seconds >= 0),
+    required_seconds INTEGER NOT NULL CHECK (required_seconds > 0),
+    status TEXT NOT NULL DEFAULT 'active' CHECK (status IN ('active', 'completed')),
+    started_at TEXT NOT NULL,
+    completed_at TEXT,
+    FOREIGN KEY (quest_id) REFERENCES quests(id) ON DELETE CASCADE
+  );`);
+  await db.execAsync("CREATE UNIQUE INDEX IF NOT EXISTS idx_single_active_focus_session ON quest_focus_sessions(status) WHERE status = 'active';");
+  if (!version || version.user_version < 3) await db.execAsync('PRAGMA user_version = 3;');
 }
 
 export async function initializeDatabase() {

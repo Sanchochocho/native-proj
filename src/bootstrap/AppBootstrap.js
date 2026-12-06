@@ -4,20 +4,10 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { NavigationContainer, DefaultTheme } from '@react-navigation/native';
 import { StatusBar } from 'expo-status-bar';
-import * as Notifications from 'expo-notifications';
 import RootNavigator from '../navigation/RootNavigator';
 import { SoundProvider } from '../components/ui';
 import { useGameStore } from '../store/gameStore';
 import { COLORS } from '../utils/constants';
-
-Notifications.setNotificationHandler({
-  handleNotification: async () => ({
-    shouldShowBanner: true,
-    shouldShowList: true,
-    shouldPlaySound: true,
-    shouldSetBadge: false,
-  }),
-});
 
 const navigationTheme = {
   ...DefaultTheme,

@@ -19,6 +19,6 @@ export async function resetGameData() {
     await db.runAsync('DELETE FROM transactions');
     await db.runAsync("UPDATE members SET bond_points = 0, is_unlocked = CASE WHEN id = 'yui' THEN 1 ELSE 0 END");
     await db.runAsync('DELETE FROM arcade_sessions');
-    await db.runAsync('DELETE FROM app_settings');
+    await db.runAsync("DELETE FROM app_settings WHERE key NOT IN ('world_leaderboard_auth', 'world_leaderboard_joined')");
   });
 }

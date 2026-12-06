@@ -17,10 +17,15 @@ export async function loadGameData() {
   const activity = await db.getAllAsync('SELECT * FROM daily_activity ORDER BY local_date DESC LIMIT 30');
   const transactions = await db.getAllAsync('SELECT * FROM transactions ORDER BY created_at DESC LIMIT 30');
   const arcadeSessions = await db.getAllAsync('SELECT * FROM arcade_sessions ORDER BY created_at DESC LIMIT 20');
+  const focusSessionRows = await db.getAllAsync(
+    `SELECT fs.* FROM quest_focus_sessions fs JOIN quests q ON q.id = fs.quest_id
+     WHERE q.status = 'active' ORDER BY fs.started_at DESC`
+  );
+  const focusSessions = Object.fromEntries(focusSessionRows.map((session) => [session.quest_id, session]));
   const settingsRows = await db.getAllAsync('SELECT key, value FROM app_settings');
   const settings = { sound: true, reducedAnimations: false, reminders: false };
   settingsRows.forEach((row) => { settings[row.key] = row.value === 'true'; });
-  return { profile, club, members, quests, items, inventory, achievements, activity, transactions, arcadeSessions, settings };
+  return { profile, club, members, quests, items, inventory, achievements, activity, transactions, arcadeSessions, focusSessions, settings };
 }
 
 export async function getTodayActivity(date) {

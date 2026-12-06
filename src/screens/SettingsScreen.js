@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import { Alert, Pressable, Switch, Text, View, Platform } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
-import * as Notifications from 'expo-notifications';
 import { Ionicons } from '@expo/vector-icons';
 import { Card, Pill, Screen } from '../components/ui';
 import { COLORS } from '../utils/constants';
@@ -16,6 +15,15 @@ export default function SettingsScreen() {
   const updateReminder = async (enabled) => {
     setSaving(true);
     try {
+      const Notifications = await import('expo-notifications');
+      Notifications.setNotificationHandler({
+        handleNotification: async () => ({
+          shouldShowBanner: true,
+          shouldShowList: true,
+          shouldPlaySound: true,
+          shouldSetBadge: false,
+        }),
+      });
       if (!enabled) {
         await Notifications.cancelAllScheduledNotificationsAsync();
         await changeSetting('reminders', false);
@@ -63,7 +71,7 @@ export default function SettingsScreen() {
       <Card>
         <Text style={{ color: COLORS.ink, fontSize: 13, fontWeight: '900' }}>О приложении</Text>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 10 }}><Text style={{ color: COLORS.muted, fontSize: 11 }}>Название</Text><Text style={{ color: COLORS.ink, fontSize: 11, fontWeight: '800' }}>After School Quest</Text></View>
-        <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 8 }}><Text style={{ color: COLORS.muted, fontSize: 11 }}>Версия</Text><Pill label="1.0.0" /></View>
+        <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 8 }}><Text style={{ color: COLORS.muted, fontSize: 11 }}>Версия</Text><Pill label="1.1.0" /></View>
         <Text style={{ color: COLORS.muted, fontSize: 10, lineHeight: 15, marginTop: 12 }}>Все обязательные игровые функции доступны офлайн. Разрешение на уведомления необязательно и может быть отозвано в настройках устройства.</Text>
       </Card>
     </Screen>
@@ -72,5 +80,5 @@ export default function SettingsScreen() {
 
 function Divider() { return <View style={{ height: 1, backgroundColor: COLORS.line, marginHorizontal: 14 }} />; }
 function SettingRow({ icon, title, description, value, onChange, disabled }) {
-  return <View style={{ flexDirection: 'row', alignItems: 'center', gap: 11, padding: 14 }}><View style={{ width: 40, height: 40, borderRadius: 13, backgroundColor: COLORS.lavenderLight, alignItems: 'center', justifyContent: 'center' }}><Ionicons name={icon} size={19} color={COLORS.plum} /></View><View style={{ flex: 1 }}><Text style={{ color: COLORS.ink, fontSize: 12, fontWeight: '900' }}>{title}</Text><Text style={{ color: COLORS.muted, fontSize: 10, lineHeight: 14, marginTop: 3 }}>{description}</Text></View><Switch value={Boolean(value)} onValueChange={onChange} disabled={disabled} trackColor={{ false: '#DCCFD1', true: '#D99BA8' }} thumbColor={value ? COLORS.plum : '#F9F4F0'} /> </View>;
+  return <View style={{ flexDirection: 'row', alignItems: 'center', gap: 11, padding: 14 }}><View style={{ width: 40, height: 40, borderRadius: 13, backgroundColor: COLORS.lavenderLight, alignItems: 'center', justifyContent: 'center' }}><Ionicons name={icon} size={19} color={COLORS.plum} /></View><View style={{ flex: 1 }}><Text style={{ color: COLORS.ink, fontSize: 12, fontWeight: '900' }}>{title}</Text><Text style={{ color: COLORS.muted, fontSize: 10, lineHeight: 14, marginTop: 3 }}>{description}</Text></View><Switch value={Boolean(value)} onValueChange={onChange} disabled={disabled} trackColor={{ false: '#DCCFD1', true: '#D99BA8' }} thumbColor={value ? COLORS.plum : '#F9F4F0'} /></View>;
 }

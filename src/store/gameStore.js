@@ -8,6 +8,7 @@ import { completeQuest as completeQuestService } from '../services/QuestService'
 import { purchaseItem as purchaseItemService, equipItem as equipItemService, unequipItem as unequipItemService } from '../services/ShopService';
 import { saveSetting, resetGameData } from '../services/SettingsService';
 import { rewardArcadeRun } from '../services/ArcadeService';
+import { startQuestFocusSession, recordQuestFocusSecond, cancelQuestFocusSession } from '../services/FocusSessionService';
 import { unlockMembersForLevel } from '../repositories/MemberRepository';
 import { getClubLevel } from '../services/ProgressService';
 
@@ -26,6 +27,7 @@ export const useGameStore = create((set, get) => ({
   activity: [],
   transactions: [],
   arcadeSessions: [],
+  focusSessions: {},
   settings: { sound: true, reducedAnimations: false, reminders: false },
 
   boot: async () => {
@@ -87,10 +89,31 @@ export const useGameStore = create((set, get) => ({
     await get().refresh();
   },
 
-  finishQuest: async (id) => {
+  startQuestFocus: async (id) => {
+    const session = await startQuestFocusSession(id);
+    set((state) => ({ focusSessions: { ...state.focusSessions, [id]: session } }));
+    return session;
+  },
+
+  recordFocusSecond: async (id) => {
+    const session = await recordQuestFocusSecond(id);
+    set((state) => ({ focusSessions: { ...state.focusSessions, [id]: session } }));
+    return session;
+  },
+
+  cancelQuestFocus: async (id) => {
+    await cancelQuestFocusSession(id);
+    set((state) => {
+      const focusSessions = { ...state.focusSessions };
+      delete focusSessions[id];
+      return { focusSessions };
+    });
+  },
+
+  finishQuest: async (id, completion = {}) => {
     set({ busy: true });
     try {
-      const reward = await completeQuestService(id);
+      const reward = await completeQuestService(id, completion);
       await get().refresh();
       return reward;
     } finally {

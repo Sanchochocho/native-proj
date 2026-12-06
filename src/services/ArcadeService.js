@@ -6,7 +6,7 @@ import { unlockMembersForLevel } from '../repositories/MemberRepository';
 
 const DAILY_REWARDED_PLAYS = 3;
 
-export async function rewardArcadeRun({ gameCode, score, maxScore }) {
+export async function rewardArcadeRun({ gameCode, score, maxScore, linkedQuestId = null }) {
   const db = getDatabase();
   const safeScore = Math.max(0, Math.min(Number(maxScore) || 0, Number(score) || 0));
   const safeMax = Math.max(1, Number(maxScore) || 1);
@@ -35,10 +35,10 @@ export async function rewardArcadeRun({ gameCode, score, maxScore }) {
       );
     }
 
-    await db.runAsync(
-      `INSERT INTO arcade_sessions (game_code, score, max_score, local_date, xp_awarded, coins_awarded, created_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?)`,
-      gameCode, safeScore, safeMax, today, xp, coins, now
+    const sessionInsert = await db.runAsync(
+      `INSERT INTO arcade_sessions (game_code, linked_quest_id, score, max_score, local_date, xp_awarded, coins_awarded, created_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+      gameCode, linkedQuestId, safeScore, safeMax, today, xp, coins, now
     );
 
     const club = await db.getFirstAsync('SELECT total_xp FROM club_state WHERE id = 1');
@@ -48,6 +48,7 @@ export async function rewardArcadeRun({ gameCode, score, maxScore }) {
     result = {
       score: safeScore,
       maxScore: safeMax,
+      sessionId: sessionInsert.lastInsertRowId,
       xp,
       coins,
       rewarded: eligible,

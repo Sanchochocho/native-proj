@@ -79,6 +79,7 @@ CREATE TABLE IF NOT EXISTS app_settings (
 CREATE TABLE IF NOT EXISTS arcade_sessions (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   game_code TEXT NOT NULL,
+  linked_quest_id INTEGER REFERENCES quests(id) ON DELETE SET NULL,
   score INTEGER NOT NULL DEFAULT 0,
   max_score INTEGER NOT NULL DEFAULT 0,
   local_date TEXT NOT NULL,
@@ -86,6 +87,17 @@ CREATE TABLE IF NOT EXISTS arcade_sessions (
   coins_awarded INTEGER NOT NULL DEFAULT 0,
   created_at TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS quest_focus_sessions (
+  quest_id INTEGER PRIMARY KEY,
+  elapsed_seconds INTEGER NOT NULL DEFAULT 0 CHECK (elapsed_seconds >= 0),
+  required_seconds INTEGER NOT NULL CHECK (required_seconds > 0),
+  status TEXT NOT NULL DEFAULT 'active' CHECK (status IN ('active', 'completed')),
+  started_at TEXT NOT NULL,
+  completed_at TEXT,
+  FOREIGN KEY (quest_id) REFERENCES quests(id) ON DELETE CASCADE
+);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_single_active_focus_session
+  ON quest_focus_sessions(status) WHERE status = 'active';
 CREATE INDEX IF NOT EXISTS idx_arcade_sessions_date ON arcade_sessions(local_date);
 CREATE INDEX IF NOT EXISTS idx_quests_local_date ON quests(local_date);
 CREATE INDEX IF NOT EXISTS idx_quests_status ON quests(status);

@@ -24,6 +24,10 @@ export default function MissionsScreen() {
   const editQuest = useGameStore((s) => s.editQuest);
   const removeQuest = useGameStore((s) => s.removeQuest);
   const finishQuest = useGameStore((s) => s.finishQuest);
+  const focusSessions = useGameStore((s) => s.focusSessions);
+  const startQuestFocus = useGameStore((s) => s.startQuestFocus);
+  const recordFocusSecond = useGameStore((s) => s.recordFocusSecond);
+  const cancelQuestFocus = useGameStore((s) => s.cancelQuestFocus);
   const activity = useGameStore((s) => s.activity);
   const playSound = useUiSound();
   const [filter, setFilter] = useState('all');
@@ -38,18 +42,13 @@ export default function MissionsScreen() {
     return quests.filter((q) => q.status !== 'cancelled');
   }, [quests, filter]);
 
-  const handleComplete = (quest) => {
-    Alert.alert('Завершить задание?', `Ты выполнил(а) «${quest.title}»? Награда будет начислена один раз.`, [
-      { text: 'Не сейчас', style: 'cancel' },
-      { text: 'Да, выполнено', onPress: async () => {
-        try {
-          const result = await finishQuest(quest.id);
-          playSound(result.newlyUnlockedMembers?.length ? 'unlock' : 'success');
-          const newHeroes = (result.newlyUnlockedMembers || []).map((id) => members.find((m) => m.id === id)?.name).filter(Boolean);
-          Alert.alert(result.levelUp ? 'Новый уровень клуба! ✨' : 'Отличная работа! 🎵', `+${result.xp} XP\n+${result.coins} Club Coins\n+${result.bond} Bond Points для ${members.find((m) => m.id === result.memberId)?.shortName || 'участницы'}${result.newlyUnlocked?.length ? '\n\nОткрыты новые достижения!' : ''}${newHeroes.length ? `\n\nК клубу присоединилась: ${newHeroes.join(', ')}` : ''}`);
-        } catch (e) { Alert.alert('Не удалось завершить задание', e.message || 'Попробуй ещё раз.'); }
-      } },
-    ]);
+  const handleComplete = async (quest) => {
+    try {
+      const result = await finishQuest(quest.id);
+      playSound(result.newlyUnlockedMembers?.length ? 'unlock' : 'success');
+      const newHeroes = (result.newlyUnlockedMembers || []).map((id) => members.find((m) => m.id === id)?.name).filter(Boolean);
+      Alert.alert(result.levelUp ? 'Новый уровень клуба! ✨' : 'Отличная работа! 🎵', `+${result.xp} XP\n+${result.coins} Club Coins\n+${result.bond} Bond Points для ${members.find((m) => m.id === result.memberId)?.shortName || 'участницы'}${result.newlyUnlocked?.length ? '\n\nОткрыты новые достижения!' : ''}${newHeroes.length ? `\n\nК клубу присоединилась: ${newHeroes.join(', ')}` : ''}`);
+    } catch (e) { Alert.alert('Не удалось завершить задание', e.message || 'Попробуй ещё раз.'); }
   };
 
   const handleDelete = (quest) => Alert.alert('Отменить задание?', `«${quest.title}» останется в истории со статусом «Отменено».`, [
@@ -92,7 +91,7 @@ export default function MissionsScreen() {
 
       <SectionTitle title={filter === 'active' ? 'Активные задания' : filter === 'completed' ? 'История выполнения' : 'Все задания'} subtitle="Выполняй миссии, развивай клуб и открывай новые возможности" right={<GameButton title="+ Добавить" compact onPress={openCreate} />} />
       {visibleQuests.length ? visibleQuests.map((quest) => (
-        <QuestCard key={quest.id} quest={quest} onComplete={handleComplete} onPlay={openMusicMission} onEdit={openEdit} onDelete={handleDelete} busy={busy} />
+        <QuestCard key={quest.id} quest={quest} focusSession={focusSessions[quest.id]} onStartFocus={startQuestFocus} onFocusTick={recordFocusSecond} onCancelFocus={cancelQuestFocus} onComplete={handleComplete} onPlay={openMusicMission} onEdit={openEdit} onDelete={handleDelete} busy={busy} />
       )) : <EmptyState emoji="📒" title="Пока здесь тихо" description={filter === 'completed' ? 'Заверши первое задание — оно появится в истории.' : 'Добавь собственное задание или дождись ежедневных миссий.'} action={<GameButton title="Создать задание" onPress={openCreate} />} />}
       <QuestFormModal visible={modalVisible} onClose={() => setModalVisible(false)} onSave={saveQuest} initialValue={editing} defaultMemberId={profile?.selected_member_id || 'yui'} availableMembers={members} busy={busy} />
     </Screen>
