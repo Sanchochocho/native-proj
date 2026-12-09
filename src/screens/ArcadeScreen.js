@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Alert, Pressable, Text, View } from 'react-native';
+import { Alert, AppState, Pressable, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { useNavigation } from '@react-navigation/native';
+import { useIsFocused, useNavigation } from '@react-navigation/native';
 import PixelCharacter from '../components/PixelCharacter';
 import { GameButton, PixelPanel, ProgressBar, Screen, Pill } from '../components/ui';
 import { ARCADE_GAMES, COLORS } from '../utils/constants';
@@ -85,6 +85,7 @@ export default function ArcadeScreen({ route }) {
   const [mixerValue, setMixerValue] = useState(5);
   const [message, setMessage] = useState('Выбери игру и отправляйся на репетицию!');
   const [result, setResult] = useState(null);
+  const [interrupted, setInterrupted] = useState(false);
   const timerRef = useRef(null);
   const beatStartedAtRef = useRef(0);
   const finishedRef = useRef(false);
@@ -127,6 +128,26 @@ export default function ArcadeScreen({ route }) {
   finishRef.current = finishRun;
 
   useEffect(() => () => clearTimeout(timerRef.current), []);
+
+  // A run must not keep playing (and spend a rewarded attempt) while the player
+  // is on another tab or the app is in the background: abort it without saving.
+  const screenFocused = useIsFocused();
+  const [appActive, setAppActive] = useState(AppState.currentState === 'active');
+  useEffect(() => {
+    const subscription = AppState.addEventListener('change', (state) => setAppActive(state === 'active'));
+    return () => subscription.remove();
+  }, []);
+  const isPlaying = phase !== 'menu' && phase !== 'result';
+  useEffect(() => {
+    if (!isPlaying || (screenFocused && appActive)) return;
+    clearTimeout(timerRef.current);
+    finishedRef.current = true;
+    setPhase('menu');
+    setGame(null);
+    setFlashPad(null);
+    setBeatProgress(0);
+    setInterrupted(true);
+  }, [isPlaying, screenFocused, appActive]);
 
   useEffect(() => {
     if (phase === 'rhythm') {
@@ -187,6 +208,7 @@ export default function ArcadeScreen({ route }) {
   const startGame = (code) => {
     clearTimeout(timerRef.current);
     finishedRef.current = false;
+    setInterrupted(false);
     setGame(code);
     setHits(0);
     setMisses(0);
@@ -408,6 +430,7 @@ export default function ArcadeScreen({ route }) {
             <Text style={{ color: '#F7DCE2', fontSize: 9, fontWeight: '900', letterSpacing: 2 }}>AFTER SCHOOL ARCADE</Text>
             <Text style={{ color: '#FFF5E9', fontSize: 21, fontWeight: '900', marginTop: 7 }}>Время играть!</Text>
             <Text style={{ color: '#E1D4E5', fontSize: 10, textAlign: 'center', marginTop: 5 }}>Каждый день доступны 3 попытки с наградами. Играть можно и после них.</Text>
+            {interrupted ? <Text style={{ color: '#F7E4B8', fontSize: 10, fontWeight: '900', textAlign: 'center', marginTop: 6 }}>Репетиция прервана: экран аркады был закрыт. Попытка с наградой не потрачена.</Text> : null}
             <View style={{ marginTop: 12, flexDirection: 'row', alignItems: 'center', gap: 14 }}>
               <PixelCharacter memberId="yui" state="happy" size={78} reduceMotion={settings.reducedAnimations} />
               <PixelCharacter memberId="ritsu" state="practice" size={78} reduceMotion={settings.reducedAnimations} />

@@ -1,5 +1,5 @@
 import { getDatabase } from '../database/connection';
-import { CARE_FOODS, MOOD_GAMES_PER_DAY } from '../utils/constants';
+import { CARE_FOODS, MOOD_GAMES, MOOD_GAMES_PER_DAY } from '../utils/constants';
 import { getIsoNow, getLocalDate } from '../utils/date';
 
 const INITIAL_NEED = 75;
