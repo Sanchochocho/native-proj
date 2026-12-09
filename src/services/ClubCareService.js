@@ -1,6 +1,7 @@
 import { getDatabase } from '../database/connection';
 import { CARE_FOODS, MOOD_GAMES, MOOD_GAMES_PER_DAY } from '../utils/constants';
 import { getIsoNow, getLocalDate } from '../utils/date';
+import { evaluateAchievements } from './AchievementService';
 
 const INITIAL_NEED = 75;
 const CHECKIN_COINS = 5;
@@ -230,6 +231,7 @@ export async function performMemberCare(memberId, action, foodId = null) {
       await db.runAsync('UPDATE members SET bond_points = bond_points + 3 WHERE id = ?', memberId);
       result = { message: 'Вы отлично провели время! +3 очка дружбы.', action, bond: 3 };
     }
+    result.newlyUnlocked = await evaluateAchievements(db);
   });
   return result;
 }

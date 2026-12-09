@@ -138,7 +138,7 @@ export default function GachaRevealModal({ visible, count, coins = 0, pityCount 
   const rotation = spin.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '360deg'] });
   const pulseScale = pulse.interpolate({ inputRange: [0, 1], outputRange: [0.94, 1.05] });
   const revealScale = pulse.interpolate({ inputRange: [0, 1.22], outputRange: [0.78, 1.22], extrapolate: 'clamp' });
-  const newMembers = result?.unlockedMembers || [];
+  const newMembers = (result?.unlockedMembers || []).map((member) => ({ ...MEMBERS.find((entry) => entry.id === member.id), ...member }));
   const guaranteed = result?.pulls?.some((draw) => draw.guaranteed && draw.memberId);
   const previewMember = MEMBERS[previewIndex] || MEMBERS[0];
   const mainMember = newMembers[0];
@@ -226,7 +226,7 @@ export default function GachaRevealModal({ visible, count, coins = 0, pityCount 
                 </Animated.View>
                 <View style={{ position: 'absolute', width: 188, height: 188, borderRadius: 94, borderWidth: 1, borderColor: '#8F7793', backgroundColor: 'rgba(73, 53, 80, 0.7)' }} />
 
-                <Animated.View style={{ width: 154, height: 154, borderRadius: 77, backgroundColor: mainMember ? mainMember.accent + '40' : '#51415A', alignItems: 'center', justifyContent: 'center', overflow: 'hidden', transform: [{ scale: phase === 'spinning' ? pulseScale : revealScale }], borderWidth: 2, borderColor: mainMember ? '#F5D98F' : '#9B83A0' }}>
+                <Animated.View style={{ width: 154, height: 154, borderRadius: 77, backgroundColor: mainMember?.accent ? `${mainMember.accent}40` : '#51415A', alignItems: 'center', justifyContent: 'center', overflow: 'hidden', transform: [{ scale: phase === 'spinning' ? pulseScale : revealScale }], borderWidth: 2, borderColor: mainMember ? '#F5D98F' : '#9B83A0' }}>
                   {phase === 'revealed' && mainMember ? (
                     <PixelCharacter memberId={mainMember.id} size={140} state="happy" reduceMotion />
                   ) : phase === 'spinning' ? (

@@ -161,7 +161,7 @@ export default function MoodGamesScreen() {
     const rounds = id === 'quiz' ? shuffle(QUIZ_QUESTIONS).slice(0, 5).map((question) => makeQuizRound(question)) : [];
     setQuizRounds(rounds);
     setRoundData(id === 'quiz' ? rounds[0] : makeRound(id));
-    setMessage('Соберись — каждый раунд длится всего пару секунд.');
+    setMessage('Не торопись: время не ограничено, важна точность.');
     setPhase('playing');
   };
 
@@ -280,7 +280,7 @@ export default function MoodGamesScreen() {
               </Pressable>
             ))}
           </View>
-          {care?.mood >= 100 ? <Card><Text style={{ color: COLORS.plum, fontSize: 11, textAlign: 'center' }}>Настроение на максимуме! Приходи снова, когда она соскучится по играм.</Text></Card> : playsLeft <= 0 ? <Card><Text style={{ color: COLORS.plum, fontSize: 11, textAlign: 'center' }}>Все три игры на сегодня пройдены. Настроение не падает от пропущенных дней.</Text></Card> : null}
+          {care?.mood >= 100 ? <Card><Text style={{ color: COLORS.plum, fontSize: 11, textAlign: 'center' }}>Настроение на максимуме! Приходи снова, когда она соскучится по играм.</Text></Card> : playsLeft <= 0 ? <Card><Text style={{ color: COLORS.plum, fontSize: 11, textAlign: 'center' }}>Все три игры на сегодня пройдены. Настроение понемногу снижается со временем — загляни завтра.</Text></Card> : null}
         </>
       ) : phase === 'playing' || phase === 'saving' ? (
         <Card style={{ alignItems: 'center', gap: 10 }}>

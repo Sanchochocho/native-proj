@@ -1,5 +1,6 @@
 import React from 'react';
-import { Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
+import { useNavigation } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
 import { Card, Pill, ProgressBar, Screen, SectionTitle } from '../components/ui';
 import { COLORS } from '../utils/constants';
@@ -7,6 +8,7 @@ import { useGameStore } from '../store/gameStore';
 import { getClubLevel } from '../services/ProgressService';
 
 export default function AchievementsScreen() {
+  const navigation = useNavigation();
   const achievements = useGameStore((s) => s.achievements);
   const club = useGameStore((s) => s.club);
   const unlocked = achievements.filter((a) => a.unlockedAt).length;
@@ -17,6 +19,7 @@ export default function AchievementsScreen() {
   const completed = club?.total_completed_quests || 0;
   return (
     <Screen>
+      <Pressable onPress={() => navigation.goBack()} hitSlop={8} style={{ flexDirection: 'row', alignItems: 'center', gap: 7 }}><Ionicons name="arrow-back" size={19} color={COLORS.ink} /><Text style={{ color: COLORS.ink, fontWeight: '800', fontSize: 13 }}>Назад</Text></Pressable>
       <View><Text style={{ color: COLORS.muted, fontSize: 11 }}>CLUB COLLECTION</Text><Text style={{ color: COLORS.ink, fontSize: 25, fontWeight: '900', marginTop: 2 }}>Достижения</Text><Text style={{ color: COLORS.muted, fontSize: 11, marginTop: 3 }}>Каждая маленькая победа заслуживает внимания.</Text></View>
       <Card padding={15}>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}><View><Text style={{ color: COLORS.ink, fontWeight: '900', fontSize: 14 }}>Коллекция клуба</Text><Text style={{ color: COLORS.muted, fontSize: 10, marginTop: 3 }}>Открыто достижений</Text></View><Text style={{ color: COLORS.plum, fontWeight: '900', fontSize: 26 }}>{unlocked}/{achievements.length}</Text></View>

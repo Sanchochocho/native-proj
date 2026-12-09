@@ -173,14 +173,18 @@ export default function ArcadeScreen({ route }) {
       setFlashPad(pattern[step]);
       soundRef.current(PADS[pattern[step]].sound);
       setMessage('Слушай последовательность и запоминай инструменты.');
+      // Light the pad, then leave a short dark gap so two identical notes in a
+      // row are seen as two separate flashes.
       timerRef.current = setTimeout(() => {
         setFlashPad(null);
-        if (step >= pattern.length - 1) {
-          setStep(0);
-          setPhase('memory-input');
-          setMessage('Твоя очередь: повтори всю цепочку.');
-        } else setStep((value) => value + 1);
-      }, 690);
+        timerRef.current = setTimeout(() => {
+          if (step >= pattern.length - 1) {
+            setStep(0);
+            setPhase('memory-input');
+            setMessage('Твоя очередь: повтори всю цепочку.');
+          } else setStep((value) => value + 1);
+        }, 170);
+      }, 520);
       return () => clearTimeout(timerRef.current);
     }
     if (phase === 'chord-showing') {
@@ -576,8 +580,8 @@ export default function ArcadeScreen({ route }) {
               )}
             </View>
           ) : null}
-          <GameButton title="ЕЩЁ РАЗ" icon="↻" variant="soft" style={{ width: '100%', marginTop: 6 }} onPress={() => startGame(game)} />
-          <GameButton title="В АРКАДУ" variant="ghost" style={{ width: '100%' }} onPress={backToMenu} />
+          <GameButton title="ЕЩЁ РАЗ" icon="↻" variant="soft" style={{ width: '100%', marginTop: 6 }} disabled={busy} onPress={() => startGame(game)} />
+          <GameButton title="В АРКАДУ" variant="ghost" style={{ width: '100%' }} disabled={busy} onPress={backToMenu} />
         </PixelPanel>
       ) : (
         <>
@@ -601,7 +605,7 @@ export default function ArcadeScreen({ route }) {
               ) : phase === 'chord' ? (
                 <Text style={{ color: '#FFF8EE', fontSize: 36 }}>♫ ? ♫</Text>
               ) : phase === 'showing' ? (
-                <Text style={{ fontSize: 52 }}>{PADS[flashPad ?? pattern[step]]?.symbol || '♫'}</Text>
+                <Text style={{ fontSize: 52, color: '#FFF8EE' }}>{flashPad != null ? PADS[flashPad]?.symbol : '♫'}</Text>
               ) : phase === 'soundcheck-listen' ? (
                 <View style={{ alignItems: 'center', gap: 2 }}><Text style={{ fontSize: 48 }}>🎧</Text><Text style={{ color: '#F7E4B8', fontSize: 9, fontWeight: '900' }}>СЛУШАЙ</Text></View>
               ) : phase === 'soundcheck-answer' ? (

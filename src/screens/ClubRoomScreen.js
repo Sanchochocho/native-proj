@@ -129,7 +129,7 @@ export default function ClubRoomScreen() {
     try {
       const result = await careForMember(selectedMember.id, action, foodId);
       setReaction(action === 'play' ? 'practice' : 'happy');
-      setDialogue(result.message);
+      setDialogue(result.newlyUnlocked?.length ? `${result.message} Открыто новое достижение!` : result.message);
       playSound(action === 'feed' ? 'coin' : 'success');
       setTimeout(() => setReaction('idle'), 1400);
     } catch (error) {

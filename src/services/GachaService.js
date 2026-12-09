@@ -1,5 +1,6 @@
 import { getDatabase } from '../database/connection';
 import { getIsoNow } from '../utils/date';
+import { withMemberProfile } from '../repositories/MemberRepository';
 import { GACHA_BATCH_SIZE, GACHA_CHARACTER_CHANCE, GACHA_PITY_LIMIT, GACHA_PULL_COST } from '../utils/constants';
 
 export async function pullCharacters(count = 1) {
@@ -43,7 +44,7 @@ export async function pullCharacters(count = 1) {
       const [member] = remainingMembers.splice(memberIndex, 1);
       const update = await db.runAsync('UPDATE members SET is_unlocked = 1 WHERE id = ? AND is_unlocked = 0', member.id);
       if (update.changes !== 1) throw new Error('Не удалось открыть персонажа. Попробуй ещё раз.');
-      unlockedMembers.push(member);
+      unlockedMembers.push(withMemberProfile(member));
       pulls.push({ memberId: member.id, guaranteed });
       pity = 0;
     }
