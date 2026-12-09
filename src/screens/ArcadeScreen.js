@@ -188,7 +188,9 @@ export default function ArcadeScreen({ route }) {
       return () => clearTimeout(timerRef.current);
     }
     if (phase === 'chord-showing') {
-      chord[step]?.forEach((padId) => soundRef.current(PADS[padId].sound));
+      // pattern[step] is this round's chord: an array of pad ids.
+      const roundChord = Array.isArray(pattern[step]) ? pattern[step] : [];
+      roundChord.forEach((padId) => soundRef.current(PADS[padId].sound));
       setMessage(`Запомни состав аккорда ${step + 1}/${pattern.length}.`);
       timerRef.current = setTimeout(() => {
         setPhase('chord');

@@ -54,6 +54,14 @@ describe('screens', () => {
     expect(showing).toMatch(/setFlashPad\(null\);\s*timerRef\.current = setTimeout/);
   });
 
+  test('chord builder plays the round chord (array of pads), not chord[step] (a number)', () => {
+    const arcade = source('screens/ArcadeScreen.js');
+    const showing = arcade.slice(arcade.indexOf("if (phase === 'chord-showing')"), arcade.indexOf("if (phase === 'soundcheck-listen')"));
+    expect(showing).not.toMatch(/chord\[step\]/);
+    expect(showing).toMatch(/pattern\[step\]/);
+    expect(showing).toMatch(/\.forEach\(\(padId\)/);
+  });
+
   test('arcade result buttons are locked while the run is being saved', () => {
     const arcade = source('screens/ArcadeScreen.js');
     expect(arcade).toMatch(/title="ЕЩЁ РАЗ"[^>]*disabled=\{busy\}/);
