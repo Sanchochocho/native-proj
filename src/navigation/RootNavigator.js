@@ -7,6 +7,7 @@ import InventoryScreen from '../screens/InventoryScreen';
 import SettingsScreen from '../screens/SettingsScreen';
 import AchievementsScreen from '../screens/AchievementsScreen';
 import LeaderboardScreen from '../screens/LeaderboardScreen';
+import MoodGamesScreen from '../screens/MoodGamesScreen';
 import { COLORS } from '../utils/constants';
 
 const Stack = createNativeStackNavigator();
@@ -24,6 +25,7 @@ export default function RootNavigator({ profile }) {
           <Stack.Screen name="Settings" component={SettingsScreen} options={{ presentation: 'card' }} />
           <Stack.Screen name="Achievements" component={AchievementsScreen} options={{ presentation: 'card' }} />
           <Stack.Screen name="Leaderboard" component={LeaderboardScreen} options={{ presentation: 'card' }} />
+          <Stack.Screen name="MoodGames" component={MoodGamesScreen} options={{ presentation: 'card' }} />
         </>
       )}
     </Stack.Navigator>

@@ -3,14 +3,13 @@ import { initializeDatabase } from '../database/init';
 import { getDatabase } from '../database/connection';
 import { loadGameData } from '../repositories/GameRepository';
 import { createProfile, ensureDailyQuests, updateNickname, setDefaultMember } from '../repositories/ProfileRepository';
-import { createQuest, updateQuest, cancelQuest } from '../repositories/QuestRepository';
 import { completeQuest as completeQuestService } from '../services/QuestService';
 import { purchaseItem as purchaseItemService, equipItem as equipItemService, unequipItem as unequipItemService } from '../services/ShopService';
 import { saveSetting, resetGameData } from '../services/SettingsService';
 import { rewardArcadeRun } from '../services/ArcadeService';
+import { pullCharacters as pullCharactersService } from '../services/GachaService';
 import { startQuestFocusSession, recordQuestFocusSecond, cancelQuestFocusSession } from '../services/FocusSessionService';
-import { unlockMembersForLevel } from '../repositories/MemberRepository';
-import { getClubLevel } from '../services/ProgressService';
+import { claimDailyClubVisit as claimDailyClubVisitService, finishMemberMoodGame, loadMemberCare, performMemberCare, purchaseCareFood } from '../services/ClubCareService';
 
 export const useGameStore = create((set, get) => ({
   booting: true,
@@ -19,6 +18,7 @@ export const useGameStore = create((set, get) => ({
   error: null,
   profile: null,
   club: null,
+  gacha: null,
   members: [],
   quests: [],
   items: [],
@@ -28,6 +28,9 @@ export const useGameStore = create((set, get) => ({
   transactions: [],
   arcadeSessions: [],
   focusSessions: {},
+  care: [],
+  foodStock: [],
+  dailyCheckinClaimed: false,
   settings: { sound: true, reducedAnimations: false, reminders: false },
 
   boot: async () => {
@@ -35,8 +38,6 @@ export const useGameStore = create((set, get) => ({
       await initializeDatabase();
       const profile = await getDatabase().getFirstAsync('SELECT * FROM app_profile WHERE id = 1');
       if (profile) await ensureDailyQuests(profile.selected_member_id);
-      const clubState = await getDatabase().getFirstAsync('SELECT total_xp FROM club_state WHERE id = 1');
-      await unlockMembersForLevel(getDatabase(), getClubLevel(clubState?.total_xp || 0));
       const data = await loadGameData();
       set({ ...data, initialized: true, booting: false, error: null });
     } catch (error) {
@@ -52,6 +53,11 @@ export const useGameStore = create((set, get) => ({
       set({ error: error.message || 'Не удалось обновить данные.' });
       throw error;
     }
+  },
+
+  refreshCare: async () => {
+    const memberCare = await loadMemberCare();
+    set({ care: memberCare.care, foodStock: memberCare.foodStock, dailyCheckinClaimed: memberCare.dailyCheckinClaimed });
   },
 
   finishOnboarding: async (nickname, memberId) => {
@@ -71,21 +77,6 @@ export const useGameStore = create((set, get) => ({
 
   chooseDefaultMember: async (memberId) => {
     await setDefaultMember(memberId);
-    await get().refresh();
-  },
-
-  addQuest: async (input) => {
-    await createQuest(input);
-    await get().refresh();
-  },
-
-  editQuest: async (id, input) => {
-    await updateQuest(id, input);
-    await get().refresh();
-  },
-
-  removeQuest: async (id) => {
-    await cancelQuest(id);
     await get().refresh();
   },
 
@@ -125,6 +116,61 @@ export const useGameStore = create((set, get) => ({
     set({ busy: true });
     try {
       const result = await rewardArcadeRun(run);
+      await get().refresh();
+      return result;
+    } finally {
+      set({ busy: false });
+    }
+  },
+
+  claimDailyClubVisit: async () => {
+    set({ busy: true });
+    try {
+      const result = await claimDailyClubVisitService();
+      await get().refresh();
+      return result;
+    } finally {
+      set({ busy: false });
+    }
+  },
+
+  careForMember: async (memberId, action, foodId = null) => {
+    set({ busy: true });
+    try {
+      const result = await performMemberCare(memberId, action, foodId);
+      await get().refresh();
+      return result;
+    } finally {
+      set({ busy: false });
+    }
+  },
+
+  buyCareFood: async (foodId, quantity = 1) => {
+    set({ busy: true });
+    try {
+      const result = await purchaseCareFood(foodId, quantity);
+      await get().refresh();
+      return result;
+    } finally {
+      set({ busy: false });
+    }
+  },
+
+  finishMoodGame: async (memberId, gameId, score, maxScore) => {
+    set({ busy: true });
+    try {
+      const result = await finishMemberMoodGame(memberId, gameId, score, maxScore);
+      await get().refresh();
+      return result;
+    } finally {
+      set({ busy: false });
+    }
+  },
+
+  pullCharacters: async (count = 1) => {
+    set({ busy: true });
+    try {
+      const result = await pullCharactersService(count);
       await get().refresh();
       return result;
     } finally {

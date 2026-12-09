@@ -1,7 +1,6 @@
 import { getIsoNow, getLocalDate } from '../utils/date';
 import { getClubLevel } from './ProgressService';
 import { evaluateAchievements } from './AchievementService';
-import { unlockMembersForLevel } from '../repositories/MemberRepository';
 
 // Вызывается только внутри SQLite-транзакции завершения задания.
 export async function applyQuestReward(db, quest) {
@@ -28,7 +27,6 @@ export async function applyQuestReward(db, quest) {
   const after = await db.getFirstAsync('SELECT total_xp FROM club_state WHERE id = 1');
   const newLevel = getClubLevel(after?.total_xp || 0);
   const newlyUnlocked = await evaluateAchievements(db);
-  const newlyUnlockedMembers = await unlockMembersForLevel(db, newLevel);
   return {
     xp: quest.reward_xp,
     coins: quest.reward_coins,
@@ -37,7 +35,6 @@ export async function applyQuestReward(db, quest) {
     level: newLevel,
     levelUp: newLevel > oldLevel,
     newlyUnlocked,
-    newlyUnlockedMembers,
   };
 }
 

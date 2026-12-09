@@ -34,7 +34,7 @@ export default function MemberDetailsScreen() {
         <Card style={{ alignItems: 'center', padding: 24 }}>
           <Ionicons name="lock-closed" size={44} color={COLORS.plum} />
           <Text style={{ color: COLORS.ink, fontSize: 20, fontWeight: '900', marginTop: 12 }}>Героиня пока закрыта</Text>
-          <Text style={{ color: COLORS.muted, fontSize: 12, textAlign: 'center', marginTop: 8 }}>Она присоединится к клубу на {member.unlockLevel} уровне. Продолжай выполнять миссии и играть в аркаде.</Text>
+          <Text style={{ color: COLORS.muted, fontSize: 12, textAlign: 'center', marginTop: 8 }}>Персонаж может выпасть из Радио клуба. Выполняй задания, копи монеты и пробуй крутки.</Text>
         </Card>
       </Screen>
     );

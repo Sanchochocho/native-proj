@@ -20,6 +20,30 @@ CREATE TABLE IF NOT EXISTS club_state (
   total_completed_quests INTEGER NOT NULL DEFAULT 0,
   updated_at TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS member_care (
+  member_id TEXT PRIMARY KEY,
+  hunger INTEGER NOT NULL DEFAULT 75 CHECK (hunger BETWEEN 0 AND 100),
+  energy INTEGER NOT NULL DEFAULT 75 CHECK (energy BETWEEN 0 AND 100),
+  mood INTEGER NOT NULL DEFAULT 75 CHECK (mood BETWEEN 0 AND 100),
+  hunger_updated_at TEXT NOT NULL,
+  energy_updated_at TEXT NOT NULL,
+  mood_updated_at TEXT NOT NULL,
+  last_fed_date TEXT,
+  last_rested_date TEXT,
+  last_played_date TEXT,
+  mood_games_played INTEGER NOT NULL DEFAULT 0 CHECK (mood_games_played >= 0),
+  mood_games_date TEXT,
+  FOREIGN KEY (member_id) REFERENCES members(id) ON DELETE CASCADE
+);
+CREATE TABLE IF NOT EXISTS care_food_stock (
+  food_id TEXT PRIMARY KEY,
+  quantity INTEGER NOT NULL DEFAULT 0 CHECK (quantity >= 0)
+);
+CREATE TABLE IF NOT EXISTS club_checkins (
+  local_date TEXT PRIMARY KEY,
+  claimed_at TEXT NOT NULL,
+  coins_awarded INTEGER NOT NULL DEFAULT 5
+);
 CREATE TABLE IF NOT EXISTS quests (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   title TEXT NOT NULL,

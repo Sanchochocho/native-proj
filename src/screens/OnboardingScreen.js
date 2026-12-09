@@ -43,14 +43,14 @@ export default function OnboardingScreen() {
         <View style={{ alignItems: 'center', marginBottom: 17 }}>
           <Pill label="НОВАЯ ИГРА" color={COLORS.roseLight} textColor={COLORS.plum} />
           <Text style={{ fontSize: 21, color: COLORS.ink, fontWeight: '900', marginTop: 9 }}>Добро пожаловать в клуб!</Text>
-          <Text style={{ color: COLORS.muted, fontSize: 12, textAlign: 'center', marginTop: 4 }}>Создай свой клуб, выбери первую участницу и открывай остальных по мере развития музыкальной группы.</Text>
+          <Text style={{ color: COLORS.muted, fontSize: 12, textAlign: 'center', marginTop: 4 }}>Создай клуб, выбери первую участницу и собирай остальных в Радио клуба.</Text>
         </View>
         <Text style={{ color: COLORS.ink, fontSize: 12, fontWeight: '900', marginBottom: 7 }}>Как тебя зовут?</Text>
         <TextInput value={nickname} onChangeText={(v) => { setNickname(v); setError(''); }} placeholder="Player" maxLength={20} style={{ backgroundColor: '#F8F2EC', borderWidth: 1, borderColor: COLORS.line, borderRadius: 13, paddingHorizontal: 14, paddingVertical: 12, color: COLORS.ink, fontSize: 14 }} />
         {error ? <Text style={{ color: COLORS.danger, fontSize: 11, marginTop: 5 }}>{error}</Text> : null}
         <View style={{ marginTop: 17 }}>
           <Text style={{ color: COLORS.ink, fontSize: 12, fontWeight: '900', marginBottom: 4 }}>Выбери первую участницу</Text>
-          <Text style={{ color: COLORS.muted, fontSize: 10, marginBottom: 9 }}>Остальные героини будут открываться с новыми уровнями клуба.</Text>
+          <Text style={{ color: COLORS.muted, fontSize: 10, marginBottom: 9 }}>Это будет твоя стартовая героиня. Остальных можно получить из круток.</Text>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
             {MEMBERS.map((member) => {
               const selected = memberId === member.id;

@@ -2,9 +2,8 @@ import React, { useMemo, useState } from 'react';
 import { useNavigation } from '@react-navigation/native';
 import { Alert, Text, View } from 'react-native';
 import QuestCard from '../components/QuestCard';
-import QuestFormModal from '../components/QuestFormModal';
 import { Card, EmptyState, GameButton, Pill, Screen, SectionTitle, useUiSound } from '../components/ui';
-import { COLORS } from '../utils/constants';
+import { COLORS, DAILY_QUEST_COUNT } from '../utils/constants';
 import { useGameStore } from '../store/gameStore';
 import { getLocalDate, getDateLabel } from '../utils/date';
 
@@ -18,11 +17,7 @@ export default function MissionsScreen() {
   const navigation = useNavigation();
   const quests = useGameStore((s) => s.quests);
   const members = useGameStore((s) => s.members);
-  const profile = useGameStore((s) => s.profile);
   const busy = useGameStore((s) => s.busy);
-  const addQuest = useGameStore((s) => s.addQuest);
-  const editQuest = useGameStore((s) => s.editQuest);
-  const removeQuest = useGameStore((s) => s.removeQuest);
   const finishQuest = useGameStore((s) => s.finishQuest);
   const focusSessions = useGameStore((s) => s.focusSessions);
   const startQuestFocus = useGameStore((s) => s.startQuestFocus);
@@ -31,8 +26,6 @@ export default function MissionsScreen() {
   const activity = useGameStore((s) => s.activity);
   const playSound = useUiSound();
   const [filter, setFilter] = useState('all');
-  const [modalVisible, setModalVisible] = useState(false);
-  const [editing, setEditing] = useState(null);
   const today = getLocalDate();
   const completedToday = activity.find((a) => a.local_date === today)?.completed_count || 0;
   const todaysQuests = quests.filter((q) => q.local_date === today && q.quest_type === 'daily');
@@ -45,24 +38,12 @@ export default function MissionsScreen() {
   const handleComplete = async (quest) => {
     try {
       const result = await finishQuest(quest.id);
-      playSound(result.newlyUnlockedMembers?.length ? 'unlock' : 'success');
-      const newHeroes = (result.newlyUnlockedMembers || []).map((id) => members.find((m) => m.id === id)?.name).filter(Boolean);
-      Alert.alert(result.levelUp ? 'Новый уровень клуба! ✨' : 'Отличная работа! 🎵', `+${result.xp} XP\n+${result.coins} Club Coins\n+${result.bond} Bond Points для ${members.find((m) => m.id === result.memberId)?.shortName || 'участницы'}${result.newlyUnlocked?.length ? '\n\nОткрыты новые достижения!' : ''}${newHeroes.length ? `\n\nК клубу присоединилась: ${newHeroes.join(', ')}` : ''}`);
+      playSound('success');
+      Alert.alert(result.levelUp ? 'Новый уровень клуба! ✨' : 'Отличная работа! 🎵', `+${result.xp} XP\n+${result.coins} Club Coins\n+${result.bond} Bond Points для ${members.find((m) => m.id === result.memberId)?.shortName || 'участницы'}${result.newlyUnlocked?.length ? '\n\nОткрыты новые достижения!' : ''}`);
     } catch (e) { Alert.alert('Не удалось завершить задание', e.message || 'Попробуй ещё раз.'); }
   };
 
-  const handleDelete = (quest) => Alert.alert('Отменить задание?', `«${quest.title}» останется в истории со статусом «Отменено».`, [
-    { text: 'Оставить', style: 'cancel' },
-    { text: 'Отменить', style: 'destructive', onPress: async () => { try { await removeQuest(quest.id); } catch (e) { Alert.alert('Ошибка', e.message); } } },
-  ]);
-
-  const openCreate = () => { setEditing(null); setModalVisible(true); };
   const openMusicMission = (quest) => navigation.navigate('Arcade', { questId: quest.id });
-  const openEdit = (quest) => { setEditing(quest); setModalVisible(true); };
-  const saveQuest = async (input) => {
-    if (editing) await editQuest(editing.id, input);
-    else await addQuest(input);
-  };
 
   return (
     <Screen>
@@ -89,11 +70,10 @@ export default function MissionsScreen() {
         {FILTERS.map((item) => <View key={item.id} style={{ flex: 1 }}><GameButton title={item.label} variant={filter === item.id ? 'primary' : 'ghost'} compact onPress={() => setFilter(item.id)} /></View>)}
       </View>
 
-      <SectionTitle title={filter === 'active' ? 'Активные задания' : filter === 'completed' ? 'История выполнения' : 'Все задания'} subtitle="Выполняй миссии, развивай клуб и открывай новые возможности" right={<GameButton title="+ Добавить" compact onPress={openCreate} />} />
+      <SectionTitle title={filter === 'active' ? 'Активные задания' : filter === 'completed' ? 'История выполнения' : 'Все задания'} subtitle={`${DAILY_QUEST_COUNT} новых миссий каждый день — выбирай, с чего начать`} />
       {visibleQuests.length ? visibleQuests.map((quest) => (
-        <QuestCard key={quest.id} quest={quest} focusSession={focusSessions[quest.id]} onStartFocus={startQuestFocus} onFocusTick={recordFocusSecond} onCancelFocus={cancelQuestFocus} onComplete={handleComplete} onPlay={openMusicMission} onEdit={openEdit} onDelete={handleDelete} busy={busy} />
-      )) : <EmptyState emoji="📒" title="Пока здесь тихо" description={filter === 'completed' ? 'Заверши первое задание — оно появится в истории.' : 'Добавь собственное задание или дождись ежедневных миссий.'} action={<GameButton title="Создать задание" onPress={openCreate} />} />}
-      <QuestFormModal visible={modalVisible} onClose={() => setModalVisible(false)} onSave={saveQuest} initialValue={editing} defaultMemberId={profile?.selected_member_id || 'yui'} availableMembers={members} busy={busy} />
+        <QuestCard key={quest.id} quest={quest} focusSession={focusSessions[quest.id]} onStartFocus={startQuestFocus} onFocusTick={recordFocusSecond} onCancelFocus={cancelQuestFocus} onComplete={handleComplete} onPlay={openMusicMission} busy={busy} />
+      )) : <EmptyState emoji="📒" title={filter === 'completed' ? 'Пока нет выполненных миссий' : 'Все миссии на сегодня закрыты'} description={filter === 'completed' ? 'Выполненные задания появятся здесь.' : 'Новые ежедневные задания появятся завтра.'} />}
     </Screen>
   );
 }

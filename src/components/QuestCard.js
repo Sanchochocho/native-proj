@@ -5,7 +5,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { Card, Pill, GameButton } from './ui';
 import { CATEGORIES, DIFFICULTIES, COLORS, MEMBERS } from '../utils/constants';
 
-export default function QuestCard({ quest, focusSession, onStartFocus, onFocusTick, onCancelFocus, onComplete, onPlay, onEdit, onDelete, busy }) {
+export default function QuestCard({ quest, focusSession, onStartFocus, onFocusTick, onCancelFocus, onComplete, onPlay, busy }) {
   const cat = CATEGORIES.find((c) => c.id === quest.category) || CATEGORIES[0];
   const difficulty = DIFFICULTIES[quest.difficulty] || DIFFICULTIES.Easy;
   const member = MEMBERS.find((m) => m.id === quest.focus_member_id);
@@ -77,7 +77,6 @@ export default function QuestCard({ quest, focusSession, onStartFocus, onFocusTi
             <Text style={{ color: COLORS.danger, fontSize: 11 }}>Статус сессии не распознан. Перезапусти приложение.</Text>
           )}
           {isSessionActive ? <GameButton title="Прервать сессию" variant="ghost" onPress={confirmCancelSession} compact /> : null}
-          {quest.quest_type === 'custom' ? <View style={{ flexDirection: 'row', gap: 8 }}><GameButton title="Изменить" variant="soft" onPress={() => onEdit?.(quest)} compact style={{ flex: 1 }} /><GameButton title="×" variant="ghost" onPress={() => onDelete?.(quest)} compact /></View> : null}
         </View>
       ) : null}
     </Card>

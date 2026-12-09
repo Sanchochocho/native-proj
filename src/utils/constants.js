@@ -21,11 +21,11 @@ export const COLORS = {
 };
 
 export const MEMBERS = [
-  { id: 'yui', name: 'Юи Хирасава', shortName: 'Юи', instrument: 'Гитара / вокал', description: 'Энергичная, добрая и немного рассеянная. Обожает сладкое, музыку и весёлые занятия вместе с клубом.', accent: '#E79A73', unlockLevel: 1 },
-  { id: 'mio', name: 'Мио Акияма', shortName: 'Мио', instrument: 'Бас-гитара', description: 'Спокойная, ответственная и внимательная. Любит порядок и старается доводить каждую репетицию до конца.', accent: '#8394B6', unlockLevel: 2 },
-  { id: 'ritsu', name: 'Рицу Тайнака', shortName: 'Рицу', instrument: 'Барабаны', description: 'Шумная, весёлая и инициативная. Всегда готова придумать новое клубное приключение.', accent: '#D8B46C', unlockLevel: 3 },
-  { id: 'tsumugi', name: 'Цумуги Котобуки', shortName: 'Муги', instrument: 'Клавишные', description: 'Добрая и заботливая. Любит создавать уютную атмосферу и устраивать чаепития.', accent: '#D9B78A', unlockLevel: 4 },
-  { id: 'azusa', name: 'Адзуса Накано', shortName: 'Адзуса', instrument: 'Гитара', description: 'Серьёзная и трудолюбивая. Любит практиковаться и помогает клубу не терять музыкальную форму.', accent: '#A88AAB', unlockLevel: 5 },
+  { id: 'yui', name: 'Юи Хирасава', shortName: 'Юи', instrument: 'Гитара / вокал', description: 'Энергичная, добрая и немного рассеянная. Обожает сладкое, музыку и весёлые занятия вместе с клубом.', accent: '#E79A73' },
+  { id: 'mio', name: 'Мио Акияма', shortName: 'Мио', instrument: 'Бас-гитара', description: 'Спокойная, ответственная и внимательная. Любит порядок и старается доводить каждую репетицию до конца.', accent: '#8394B6' },
+  { id: 'ritsu', name: 'Рицу Тайнака', shortName: 'Рицу', instrument: 'Барабаны', description: 'Шумная, весёлая и инициативная. Всегда готова придумать новое клубное приключение.', accent: '#D8B46C' },
+  { id: 'tsumugi', name: 'Цумуги Котобуки', shortName: 'Муги', instrument: 'Клавишные', description: 'Добрая и заботливая. Любит создавать уютную атмосферу и устраивать чаепития.', accent: '#D9B78A' },
+  { id: 'azusa', name: 'Адзуса Накано', shortName: 'Адзуса', instrument: 'Гитара', description: 'Серьёзная и трудолюбивая. Любит практиковаться и помогает клубу не терять музыкальную форму.', accent: '#A88AAB' },
 ];
 
 export const CATEGORIES = [
@@ -44,6 +44,37 @@ export const DIFFICULTIES = {
 
 export const LEVEL_THRESHOLDS = [0, 100, 250, 450, 700, 1000, 1350, 1750, 2200, 2700];
 
+export const DAILY_QUEST_COUNT = 6;
+export const GACHA_PULL_COST = 10;
+export const GACHA_BATCH_SIZE = 10;
+export const GACHA_CHARACTER_CHANCE = 0.01;
+export const GACHA_PITY_LIMIT = 100;
+export const MOOD_GAMES_PER_DAY = 3;
+
+export const CARE_FOODS = [
+  { id: 'butter_cookie', name: 'Печенье', icon: '🍪', price: 4, hunger: 20, initialStock: 0 },
+  { id: 'club_onigiri', name: 'Онигири', icon: '🍙', price: 6, hunger: 35, initialStock: 2 },
+  { id: 'strawberry_tart', name: 'Клубничный тарт', icon: '🍰', price: 9, hunger: 55, initialStock: 0 },
+];
+
+export const MOOD_GAMES = [
+  { id: 'star', title: 'Поймай звезду', icon: '🌟', description: 'Быстрая реакция: найди нужный символ в поле.' },
+  { id: 'odd', title: 'Найди лишнее', icon: '🔎', description: 'Заметь один знак, который отличается от остальных.' },
+  { id: 'pairs', title: 'Пары открыток', icon: '🃏', description: 'Открой пары одинаковых клубных значков.' },
+  { id: 'phrase', title: 'Собери фразу', icon: '💬', description: 'Составь короткое доброе послание по словам.' },
+  { id: 'count', title: 'Счёт нот', icon: '🎼', description: 'Посчитай нужные символы среди нот.' },
+  { id: 'quiz', title: 'Квиз клуба', icon: '🎤', description: 'Проверь, как хорошо ты знаешь участниц.' },
+];
+
+export const ARCADE_GAMES = {
+  rhythm: { difficulty: 'Лёгкая', maxScore: 16, maxXp: 8, maxCoins: 5 },
+  soundcheck: { difficulty: 'Лёгкая', maxScore: 8, maxXp: 9, maxCoins: 6 },
+  memory: { difficulty: 'Средняя', maxScore: 5, maxXp: 12, maxCoins: 7 },
+  chord: { difficulty: 'Средняя', maxScore: 5, maxXp: 14, maxCoins: 8 },
+  mixer: { difficulty: 'Сложная', maxScore: 10, maxXp: 17, maxCoins: 10 },
+  gauntlet: { difficulty: 'Сложная', maxScore: 24, maxXp: 20, maxCoins: 12 },
+};
+
 export const QUEST_TEMPLATES = [
   { title: 'Повторить одну изученную тему', description: 'Выдели время, чтобы закрепить материал.', category: 'Study', difficulty: 'Easy' },
   { title: 'Сделать небольшую тренировку', description: 'Немного движения для хорошего настроения.', category: 'Health', difficulty: 'Medium' },
@@ -51,6 +82,26 @@ export const QUEST_TEMPLATES = [
   { title: 'Навести порядок на рабочем месте', description: 'Подготовь пространство для новых идей.', category: 'Daily Life', difficulty: 'Easy' },
   { title: 'Завершить большой учебный блок', description: 'Раздели большую цель на понятные шаги.', category: 'Study', difficulty: 'Hard' },
   { title: 'Создать небольшой творческий проект', description: 'Нарисуй, напиши или придумай что-нибудь новое.', category: 'Creative', difficulty: 'Hard' },
+  { title: 'Прочитать 10 страниц', description: 'Выбери книгу или учебный материал и прочитай без спешки.', category: 'Study', difficulty: 'Easy' },
+  { title: 'Прогуляться 15 минут', description: 'Сделай короткий круг на свежем воздухе.', category: 'Health', difficulty: 'Easy' },
+  { title: 'Разобрать сложный музыкальный фрагмент', description: 'Потренируй сложное место медленно и внимательно.', category: 'Music Practice', difficulty: 'Hard' },
+  { title: 'Подготовить вещи на завтра', description: 'Собери рюкзак или одежду заранее.', category: 'Daily Life', difficulty: 'Easy' },
+  { title: 'Нарисовать предмет вокруг себя', description: 'Сделай быстрый набросок, не стараясь добиться идеала.', category: 'Creative', difficulty: 'Easy' },
+  { title: 'Повторить пять карточек или терминов', description: 'Проверь себя по памяти, а не перечитывай ответы.', category: 'Study', difficulty: 'Medium' },
+  { title: 'Сделать разминку для спины и плеч', description: 'Потрать несколько минут на мягкую растяжку.', category: 'Health', difficulty: 'Easy' },
+  { title: 'Потренировать гамму или аккорды', description: 'Выбери одну технику и сыграй её несколько раз.', category: 'Music Practice', difficulty: 'Medium' },
+  { title: 'Разобрать одну небольшую зону', description: 'Наведи порядок в ящике, на полке или в папке.', category: 'Daily Life', difficulty: 'Medium' },
+  { title: 'Записать три идеи', description: 'Придумай идеи для рисунка, истории, мелодии или проекта.', category: 'Creative', difficulty: 'Medium' },
+  { title: 'Составить краткий конспект', description: 'Запиши главные мысли темы своими словами.', category: 'Study', difficulty: 'Medium' },
+  { title: 'Выйти на короткую прогулку', description: 'Пройдись в спокойном темпе и отдохни от экрана.', category: 'Health', difficulty: 'Medium' },
+  { title: 'Сыграть ровно под метроном', description: 'Выбери простой ритм и держи темп до конца упражнения.', category: 'Music Practice', difficulty: 'Medium' },
+  { title: 'Освободить рабочий стол', description: 'Убери лишнее и оставь только нужное для следующего дела.', category: 'Daily Life', difficulty: 'Easy' },
+  { title: 'Сделать мини-фотоисторию', description: 'Собери три кадра на одну простую тему.', category: 'Creative', difficulty: 'Medium' },
+  { title: 'Решить три практических задания', description: 'Выбери короткие упражнения по текущей теме.', category: 'Study', difficulty: 'Hard' },
+  { title: 'Устроить паузу без экрана', description: 'Отдохни десять минут без телефона и компьютера.', category: 'Health', difficulty: 'Easy' },
+  { title: 'Сыграть короткую репетицию', description: 'Сосредоточься на чистоте и ровном темпе.', category: 'Music Practice', difficulty: 'Easy' },
+  { title: 'Довести маленькое дело до конца', description: 'Выбери одно бытовое дело, которое давно откладывалось.', category: 'Daily Life', difficulty: 'Medium' },
+  { title: 'Написать короткий текст', description: 'Придумай мини-историю или опиши сегодняшний день.', category: 'Creative', difficulty: 'Easy' },
 ];
 
 export const ITEMS = [

@@ -1,6 +1,7 @@
 import { MEMBERS, ITEMS } from '../utils/constants';
 
 export async function seedStaticData(db) {
+  await db.runAsync('INSERT OR IGNORE INTO gacha_state (id) VALUES (1)');
   for (const member of MEMBERS) {
     await db.runAsync(
       `INSERT OR IGNORE INTO members (id, name, instrument, bond_points, is_unlocked)
