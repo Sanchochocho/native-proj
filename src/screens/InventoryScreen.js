@@ -22,7 +22,7 @@ export default function InventoryScreen() {
     try {
       if (item.target_type === 'room') {
         await equip(item.item_id, null);
-        Alert.alert('Готово!', `${item.name} теперь украшает клубную комнату.`);
+        Alert.alert(item.slot === 'background' ? 'Фон изменён' : 'Готово!', item.slot === 'background' ? `Теперь используется фон «${item.name}».` : `${item.name} теперь украшает клубную комнату.`);
       } else {
         setTargetItem(item);
       }

@@ -11,6 +11,7 @@ const FILTERS = [
   { id: 'all', label: 'Всё' },
   { id: 'accessories', label: 'Аксессуары' },
   { id: 'room', label: 'Комната' },
+  { id: 'backgrounds', label: 'Фоны' },
   { id: 'music', label: 'Музыка' },
   { id: 'food', label: 'Угощения' },
 ];
@@ -132,7 +133,7 @@ export default function ShopScreen() {
       )}
 
       {!visible.length ? <EmptyState emoji="🎁" title="В этой категории пока пусто" description="Попробуй выбрать другой раздел." /> : null}
-      <Text style={{ color: COLORS.muted, fontSize: 10, lineHeight: 15, textAlign: 'center' }}>{filter === 'food' ? 'Еда хранится в запасе клуба. Покорми участницу в клубной комнате.' : 'Аксессуары надеваются на выбранную участницу, а декор размещается в клубной комнате.'}</Text>
+      <Text style={{ color: COLORS.muted, fontSize: 10, lineHeight: 15, textAlign: 'center' }}>{filter === 'food' ? 'Еда хранится в запасе клуба. Покорми участницу в клубной комнате.' : filter === 'backgrounds' ? 'Купленный фон можно менять в клубной комнате или в инвентаре. Исходная комната всегда доступна бесплатно.' : 'Аксессуары надеваются на выбранную участницу, а декор размещается в клубной комнате.'}</Text>
     </Screen>
   );
 }

@@ -136,6 +136,9 @@ export const ITEMS = [
   { id: 'flower_pot', name: 'Горшок с цветком', category: 'room', price: 55, requiredLevel: 1, assetKey: 'flower_pot', targetType: 'room', slot: 'floor', description: 'Немного зелени в клубной комнате.' },
   { id: 'music_stand', name: 'Пюпитр', category: 'music', price: 90, requiredLevel: 3, assetKey: 'music_stand', targetType: 'room', slot: 'floor', description: 'Удобная стойка для нот.' },
   { id: 'metronome', name: 'Метроном', category: 'music', price: 110, requiredLevel: 3, assetKey: 'metronome', targetType: 'room', slot: 'table', description: 'Помогает держать ровный ритм.' },
+  { id: 'spring_room_bg', name: 'Весенняя репетиционная', category: 'backgrounds', price: 120, requiredLevel: 2, assetKey: 'spring_room_bg', targetType: 'room', slot: 'background', description: 'Солнечная комната с цветущими деревьями за окном.' },
+  { id: 'evening_room_bg', name: 'Вечерняя репетиционная', category: 'backgrounds', price: 160, requiredLevel: 3, assetKey: 'evening_room_bg', targetType: 'room', slot: 'background', description: 'Звёздное небо и мягкий свет после занятий.' },
+  { id: 'autumn_room_bg', name: 'Осенний закат', category: 'backgrounds', price: 145, requiredLevel: 3, assetKey: 'autumn_room_bg', targetType: 'room', slot: 'background', description: 'Тёплый вечерний свет и золотые листья за окном.' },
 ];
 
 export const ACHIEVEMENTS = [

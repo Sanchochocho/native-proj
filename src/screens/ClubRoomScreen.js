@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { Alert, Image, ImageBackground, Pressable, ScrollView, Text, View, useWindowDimensions } from 'react-native';
+import { Alert, Image, ImageBackground, Modal, Pressable, ScrollView, Text, View, useWindowDimensions } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
@@ -25,6 +25,12 @@ const ROOM_ITEMS = {
   flower_pot: require('../../assets/items/flower_pot.png'),
   music_stand: require('../../assets/items/music_stand.png'),
   metronome: require('../../assets/items/metronome.png'),
+};
+const CLASSIC_ROOM_BACKGROUND = require('../../assets/room/clubroom_bg.png');
+const ROOM_BACKGROUNDS = {
+  spring_room_bg: require('../../assets/room/spring_room_bg.png'),
+  evening_room_bg: require('../../assets/room/evening_room_bg.png'),
+  autumn_room_bg: require('../../assets/room/autumn_room_bg.png'),
 };
 function localDateKey() {
   const date = new Date();
@@ -68,6 +74,8 @@ export default function ClubRoomScreen() {
   const dailyCheckinClaimed = useGameStore((s) => s.dailyCheckinClaimed);
   const careForMember = useGameStore((s) => s.careForMember);
   const claimDailyClubVisit = useGameStore((s) => s.claimDailyClubVisit);
+  const equipRoomItem = useGameStore((s) => s.equipItem);
+  const unequipRoomItem = useGameStore((s) => s.unequipItem);
   const refreshCare = useGameStore((s) => s.refreshCare);
   const busy = useGameStore((s) => s.busy);
   const settings = useGameStore((s) => s.settings);
@@ -75,6 +83,7 @@ export default function ClubRoomScreen() {
   const [selected, setSelected] = useState(profile?.selected_member_id || 'yui');
   const [reaction, setReaction] = useState('idle');
   const [dialogue, setDialogue] = useState('Нажми на участницу, чтобы пообщаться.');
+  const [backgroundPickerVisible, setBackgroundPickerVisible] = useState(false);
 
   useEffect(() => {
     if (profile?.selected_member_id) setSelected(profile.selected_member_id);
@@ -94,7 +103,10 @@ export default function ClubRoomScreen() {
   const selectedCare = careStates.find((entry) => entry.member_id === selectedMember?.id);
   const moodGamesPlayedToday = selectedCare?.mood_games_date === localDateKey() ? selectedCare.mood_games_played : 0;
   const moodGamesLeft = Math.max(0, MOOD_GAMES_PER_DAY - moodGamesPlayedToday);
-  const roomDecor = useMemo(() => inventory.filter((item) => item.is_equipped && item.target_type === 'room'), [inventory]);
+  const activeBackground = inventory.find((item) => item.is_equipped && item.target_type === 'room' && item.slot === 'background');
+  const activeBackgroundSource = ROOM_BACKGROUNDS[activeBackground?.asset_key] || CLASSIC_ROOM_BACKGROUND;
+  const ownedBackgrounds = inventory.filter((item) => item.target_type === 'room' && item.slot === 'background');
+  const roomDecor = useMemo(() => inventory.filter((item) => item.is_equipped && item.target_type === 'room' && item.slot !== 'background'), [inventory]);
   const wornItems = useMemo(() => inventory.filter((item) => item.is_equipped && item.target_type === 'member'), [inventory]);
 
   // Keep the room compact on shorter phones (the original spec starts at 360×640 dp).
@@ -139,6 +151,17 @@ export default function ClubRoomScreen() {
       setTimeout(() => setReaction('idle'), 1500);
     } catch (error) {
       Alert.alert('Клуб уже тебя видел', error.message || 'Попробуй снова завтра.');
+    }
+  };
+
+  const selectBackground = async (item) => {
+    try {
+      if (item && item.item_id !== activeBackground?.item_id) await equipRoomItem(item.item_id, null);
+      if (!item && activeBackground) await unequipRoomItem(activeBackground.item_id);
+      setBackgroundPickerVisible(false);
+      playSound('success');
+    } catch (error) {
+      Alert.alert('Не удалось сменить фон', error.message || 'Попробуй ещё раз.');
     }
   };
 
@@ -190,8 +213,13 @@ export default function ClubRoomScreen() {
         <Pill label={`${unlockedMembers.length}/5 ГЕРОЕВ`} color={COLORS.mintLight} textColor="#4D7557" />
       </View>
 
+      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: -4, paddingHorizontal: 2 }}>
+        <Text numberOfLines={1} style={{ flex: 1, color: COLORS.muted, fontSize: 9, fontWeight: '800' }}>ФОН · {activeBackground?.name || 'Классическая комната'}</Text>
+        <GameButton title="Сменить фон" variant="ghost" compact disabled={busy} onPress={() => setBackgroundPickerVisible(true)} />
+      </View>
+
       <View style={{ borderWidth: 3, borderColor: '#4C394D', borderRadius: 3, overflow: 'hidden', backgroundColor: '#D9B6A9', height: stageHeight }}>
-        <ImageBackground source={require('../../assets/room/clubroom_bg.png')} resizeMode="stretch" style={{ width: '100%', height: '100%' }}>
+        <ImageBackground source={activeBackgroundSource} resizeMode="stretch" style={{ width: '100%', height: '100%' }}>
           <View style={{ position: 'absolute', left: 7, top: 7, zIndex: 5, backgroundColor: '#4A354D', borderWidth: 1, borderColor: '#241D29', paddingHorizontal: 7, paddingVertical: 4 }}>
             <Text style={{ color: '#FFF4DF', fontSize: 8, fontWeight: '900', letterSpacing: 1 }}>LIGHT MUSIC CLUB</Text>
           </View>
@@ -236,6 +264,37 @@ export default function ClubRoomScreen() {
           ) : null}
         </ImageBackground>
       </View>
+
+      <Modal visible={backgroundPickerVisible} transparent animationType="fade" onRequestClose={() => !busy && setBackgroundPickerVisible(false)}>
+        <View style={{ flex: 1, backgroundColor: 'rgba(44,34,49,0.66)', justifyContent: 'center', padding: 16 }}>
+          <PixelPanel dark padding={13} style={{ maxHeight: '82%', gap: 10 }}>
+            <View>
+              <Text style={{ color: '#FFF8EF', fontSize: 17, fontWeight: '900' }}>Фон клубной комнаты</Text>
+              <Text style={{ color: '#E0D4E4', fontSize: 10, lineHeight: 15, marginTop: 3 }}>Выбирай любой купленный вариант. Исходная комната бесплатна.</Text>
+            </View>
+            <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 9 }}>
+              {[
+                { id: 'classic', name: 'Классическая комната', source: CLASSIC_ROOM_BACKGROUND, item: null },
+                ...ownedBackgrounds.map((item) => ({ id: item.item_id, name: item.name, source: ROOM_BACKGROUNDS[item.asset_key], item })),
+              ].map((option) => {
+                const selectedBackground = option.item ? activeBackground?.item_id === option.item.item_id : !activeBackground;
+                return (
+                  <Pressable key={option.id} disabled={busy} onPress={() => selectBackground(option.item)} style={{ width: '48.5%', borderWidth: selectedBackground ? 2 : 1, borderColor: selectedBackground ? COLORS.gold : '#8B7690', backgroundColor: '#FFF9EF', padding: 4, opacity: busy ? 0.65 : 1 }}>
+                    <ImageBackground source={option.source} resizeMode="stretch" style={{ height: 76, width: '100%', justifyContent: 'flex-start', alignItems: 'flex-end' }}>
+                      {selectedBackground ? <View style={{ backgroundColor: '#4D7658', paddingHorizontal: 5, paddingVertical: 3, margin: 4 }}><Text style={{ color: '#FFFFFF', fontSize: 7, fontWeight: '900' }}>АКТИВЕН</Text></View> : null}
+                    </ImageBackground>
+                    <Text numberOfLines={2} style={{ color: COLORS.ink, fontSize: 9, lineHeight: 12, fontWeight: '900', minHeight: 24, marginTop: 4 }}>{option.name}</Text>
+                  </Pressable>
+                );
+              })}
+            </ScrollView>
+            <View style={{ flexDirection: 'row', gap: 7 }}>
+              <GameButton title="В магазин" variant="gold" compact style={{ flex: 1 }} onPress={() => { setBackgroundPickerVisible(false); navigation.navigate('Shop'); }} />
+              <GameButton title="Закрыть" variant="ghost" compact style={{ flex: 1 }} disabled={busy} onPress={() => setBackgroundPickerVisible(false)} />
+            </View>
+          </PixelPanel>
+        </View>
+      </Modal>
 
       {selectedMember && selectedCare ? (
         <PixelPanel padding={9} style={{ gap: 8 }}>
