@@ -2,22 +2,7 @@ import React from 'react';
 import { Image, Text, View } from 'react-native';
 import { Card, Pill, GameButton } from './ui';
 import { COLORS, ITEMS, MEMBERS } from '../utils/constants';
-
-const ITEM_IMAGES = {
-  pastel_ribbon: require('../../assets/items/wearables/ribbon.png'),
-  star_hairpin: require('../../assets/items/wearables/star_hairpin.png'),
-  music_badge: require('../../assets/items/wearables/music_badge.png'),
-  pick_charm: require('../../assets/items/wearables/pick_charm.png'),
-  tea_set: require('../../assets/items/tea_set.png'),
-  club_poster: require('../../assets/items/club_poster.png'),
-  warm_lamp: require('../../assets/items/warm_lamp.png'),
-  flower_pot: require('../../assets/items/flower_pot.png'),
-  music_stand: require('../../assets/items/music_stand.png'),
-  metronome: require('../../assets/items/metronome.png'),
-  spring_room_bg: require('../../assets/room/spring_room_bg.png'),
-  evening_room_bg: require('../../assets/room/evening_room_bg.png'),
-  autumn_room_bg: require('../../assets/room/autumn_room_bg.png'),
-};
+import { getItemImage } from '../utils/itemImages';
 
 const CATEGORY_META = {
   accessories: { label: 'АКСЕССУАР', bg: '#F8E8EC', color: '#A15F74' },
@@ -27,7 +12,7 @@ const CATEGORY_META = {
 };
 
 export default function ItemCard({ item, mode = 'shop', owned = false, locked = false, insufficientFunds = false, onPress, onEquip, onUnequip, equipped = false, busy = false }) {
-  const image = ITEM_IMAGES[item.asset_key || item.assetKey] || require('../../assets/items/placeholder.png');
+  const image = getItemImage(item.asset_key || item.assetKey);
   const description = ITEMS.find((entry) => entry.id === item.item_id || entry.id === item.id)?.description;
   const category = CATEGORY_META[item.category] || CATEGORY_META.room;
   const member = MEMBERS.find((entry) => entry.id === item.equipped_member_id);

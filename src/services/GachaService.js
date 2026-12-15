@@ -3,7 +3,7 @@ import { getIsoNow } from '../utils/date';
 import { trackQuestEvent } from './QuestService';
 import { withMemberProfile } from '../repositories/MemberRepository';
 import {
-  CARE_FOODS, GACHA_BATCH_SIZE, GACHA_CHARACTER_CHANCE, GACHA_FOOD_CHANCE,
+  CARE_FOODS, GACHA_BACKGROUND_CHANCE, GACHA_BATCH_SIZE, GACHA_CHARACTER_CHANCE, GACHA_FOOD_CHANCE,
   GACHA_ITEM_CHANCE, GACHA_PITY_LIMIT, GACHA_PULL_COST,
 } from '../utils/constants';
 
@@ -32,6 +32,9 @@ export async function pullCharacters(count = 1) {
     if (!state) throw new Error('Не удалось загрузить счётчик гарантии. Перезапусти приложение.');
 
     const shopItems = await db.getAllAsync('SELECT * FROM items WHERE is_active = 1 ORDER BY id');
+    const isBackground = (item) => item.category === 'backgrounds';
+    const backgrounds = shopItems.filter(isBackground);
+    const things = shopItems.filter((item) => !isBackground(item));
     const ownedRows = await db.getAllAsync('SELECT item_id FROM inventory');
     const ownedItemIds = new Set(ownedRows.map((row) => row.item_id));
     const pulls = [];
@@ -62,11 +65,14 @@ export async function pullCharacters(count = 1) {
       } else {
         pity = nextPity;
         const itemThreshold = GACHA_CHARACTER_CHANCE + GACHA_ITEM_CHANCE;
-        const foodThreshold = itemThreshold + GACHA_FOOD_CHANCE;
+        const backgroundThreshold = itemThreshold + GACHA_BACKGROUND_CHANCE;
+        const foodThreshold = backgroundThreshold + GACHA_FOOD_CHANCE;
+        // Room backgrounds are a prize of their own, rarer than other items.
+        const pool = roll < itemThreshold ? things : roll < backgroundThreshold ? backgrounds : [];
 
-        if (roll < itemThreshold && shopItems.length) {
-          const unownedItems = shopItems.filter((item) => !ownedItemIds.has(item.id));
-          const item = chooseRandom(unownedItems.length ? unownedItems : shopItems);
+        if (pool.length) {
+          const unownedItems = pool.filter((item) => !ownedItemIds.has(item.id));
+          const item = chooseRandom(unownedItems.length ? unownedItems : pool);
           const insert = await db.runAsync(
             'INSERT OR IGNORE INTO inventory (item_id, equipped_member_id, acquired_at, is_equipped) VALUES (?, NULL, ?, 0)',
             item.id, now
@@ -88,7 +94,7 @@ export async function pullCharacters(count = 1) {
             );
             pull = { type: 'coins', itemId: item.id, itemName: item.name, coinsAwarded };
           }
-        } else if (roll >= itemThreshold && roll < foodThreshold) {
+        } else if (roll >= backgroundThreshold && roll < foodThreshold) {
           const food = chooseRandom(CARE_FOODS);
           await db.runAsync('INSERT OR IGNORE INTO care_food_stock (food_id, quantity) VALUES (?, 0)', food.id);
           await db.runAsync('UPDATE care_food_stock SET quantity = quantity + 1 WHERE food_id = ?', food.id);

@@ -6,7 +6,7 @@ import { useHoldMissionToasts } from '../components/MissionToast';
 import PixelCharacter from '../components/PixelCharacter';
 import GachaRevealModal from '../components/GachaRevealModal';
 import { GameButton, PixelPanel, Pill, ProgressBar, Screen } from '../components/ui';
-import { COLORS, GACHA_BATCH_SIZE, GACHA_CHARACTER_CHANCE, GACHA_FOOD_CHANCE, GACHA_ITEM_CHANCE, GACHA_PITY_LIMIT, GACHA_PULL_COST, MEMBERS } from '../utils/constants';
+import { COLORS, GACHA_BACKGROUND_CHANCE, GACHA_BATCH_SIZE, GACHA_CHARACTER_CHANCE, GACHA_FOOD_CHANCE, GACHA_ITEM_CHANCE, GACHA_PITY_LIMIT, GACHA_PULL_COST, MEMBERS } from '../utils/constants';
 import { useGameStore } from '../store/gameStore';
 import { getBondRank } from '../services/ProgressService';
 
@@ -25,7 +25,6 @@ export default function MembersScreen() {
   const pityCount = gacha?.pulls_since_character || 0;
   const coins = club?.coins || 0;
   const allCollected = unlockedCount >= MEMBERS.length;
-  const lockedMembers = MEMBERS.filter((member) => !members.some((row) => row.id === member.id && (row.is_unlocked === 1 || row.is_unlocked === true)));
 
   const confirmPull = (count) => setActivePull(count);
   useHoldMissionToasts(activePull !== null);
@@ -47,7 +46,7 @@ export default function MembersScreen() {
           </View>
           <Pill label={`◉ ${coins}`} color={COLORS.goldLight} textColor="#8C682F" />
         </View>
-        <Text style={{ color: '#FFF7EF', fontSize: 10, fontWeight: '800' }}>Персонаж {Math.round(GACHA_CHARACTER_CHANCE * 100)}% · предмет {Math.round(GACHA_ITEM_CHANCE * 100)}% · еда {Math.round(GACHA_FOOD_CHANCE * 100)}% за крутку</Text>
+        <Text style={{ color: '#FFF7EF', fontSize: 10, fontWeight: '800' }}>Персонаж {Math.round(GACHA_CHARACTER_CHANCE * 100)}% · фон {Math.round(GACHA_BACKGROUND_CHANCE * 100)}% · предмет {Math.round(GACHA_ITEM_CHANCE * 100)}% · еда {Math.round(GACHA_FOOD_CHANCE * 100)}% за крутку</Text>
         <View style={{ gap: 4 }}>
           <ProgressBar value={(pityCount / GACHA_PITY_LIMIT) * 100} color={COLORS.gold} track="#6B596E" height={9} />
           <Text style={{ color: '#DFD2E3', fontSize: 9 }}>{allCollected ? `${gacha?.total_pulls || 0} круток всего` : `Гарантия нового персонажа: ${pityCount}/${GACHA_PITY_LIMIT}`}</Text>
@@ -97,7 +96,7 @@ export default function MembersScreen() {
           );
         })}
       </View>
-      <GachaRevealModal visible={activePull !== null} count={activePull || 1} coins={coins} pityCount={pityCount} lockedMembers={lockedMembers} onPull={pullCharacters} onClose={() => setActivePull(null)} />
+      <GachaRevealModal visible={activePull !== null} count={activePull || 1} coins={coins} pityCount={pityCount} reduceMotion={settings.reducedAnimations} onPull={pullCharacters} onClose={() => setActivePull(null)} />
     </Screen>
   );
 }

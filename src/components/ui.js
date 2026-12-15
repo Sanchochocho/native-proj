@@ -29,10 +29,15 @@ export function SoundProvider({ children }) {
   const lose = useAudioPlayer(require('../../assets/sounds/sfx_lose.wav'));
   const star = useAudioPlayer(require('../../assets/sounds/sfx_star.wav'));
   const whoosh = useAudioPlayer(require('../../assets/sounds/sfx_whoosh.wav'));
+  // Club Radio.
+  const charge = useAudioPlayer(require('../../assets/sounds/sfx_charge.wav'));
+  const reel = useAudioPlayer(require('../../assets/sounds/sfx_reel.wav'));
+  const jackpot = useAudioPlayer(require('../../assets/sounds/sfx_jackpot.wav'));
   const players = useMemo(() => ({
     click, coin, guitar, bass, drums, keys, success, miss, unlock,
     tick, go, perfect, good, combo, levelup, fanfare, lose, star, whoosh,
-  }), [click, coin, guitar, bass, drums, keys, success, miss, unlock, tick, go, perfect, good, combo, levelup, fanfare, lose, star, whoosh]);
+    charge, reel, jackpot,
+  }), [click, coin, guitar, bass, drums, keys, success, miss, unlock, tick, go, perfect, good, combo, levelup, fanfare, lose, star, whoosh, charge, reel, jackpot]);
   const play = useCallback((name = 'click') => {
     if (!soundEnabled) return;
     const player = players[name] || players.click;
