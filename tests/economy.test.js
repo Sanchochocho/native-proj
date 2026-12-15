@@ -18,6 +18,50 @@ describe('arcade rewards', () => {
     expect((await db.getFirstAsync('SELECT COUNT(*) AS c FROM arcade_sessions')).c).toBe(4);
   });
 
+  test('harder difficulty pays more for the same accuracy and is saved with the run', async () => {
+    const db = await bootGame();
+    const { rewardArcadeRun } = require('../src/services/ArcadeService');
+    const master = await rewardArcadeRun({ gameCode: 'rhythm', score: 28, maxScore: 28, difficulty: 'master' });
+    expect(master).toMatchObject({ xp: 24, coins: 15, difficulty: 'Мастер', difficultyId: 'master', multiplier: 3 });
+    const hard = await rewardArcadeRun({ gameCode: 'gauntlet', score: 40, maxScore: 40, difficulty: 'hard' });
+    expect(hard).toMatchObject({ xp: 40, coins: 24, multiplier: 2 });
+    const row = await db.getFirstAsync('SELECT difficulty FROM arcade_sessions WHERE id = ?', master.sessionId);
+    expect(row.difficulty).toBe('master');
+  });
+
+  test('failing a master run never pays more than an easy run; unknown levels count as easy', async () => {
+    const { arcadeReward } = require('../src/utils/constants');
+    expect(arcadeReward('rhythm', 'master', 0)).toEqual(arcadeReward('rhythm', 'easy', 0));
+    expect(arcadeReward('rhythm', 'master', 0.2).xp).toBeLessThanOrEqual(arcadeReward('rhythm', 'easy', 1).xp);
+    ['normal', 'hard', 'master'].forEach((level, index) => {
+      const easier = arcadeReward('mixer', ['easy', 'normal', 'hard'][index], 0.8);
+      expect(arcadeReward('mixer', level, 0.8).xp).toBeGreaterThan(easier.xp);
+    });
+    await bootGame();
+    const { rewardArcadeRun } = require('../src/services/ArcadeService');
+    expect(await rewardArcadeRun({ gameCode: 'rhythm', score: 16, maxScore: 16, difficulty: 'cheat' })).toMatchObject({ xp: 8, difficultyId: 'easy' });
+  });
+
+  test('the chosen difficulty is remembered', async () => {
+    await bootGame();
+    const { saveArcadeDifficulty } = require('../src/services/SettingsService');
+    const { loadGameData } = require('../src/repositories/GameRepository');
+    expect((await loadGameData()).arcadeDifficulty).toBe('easy');
+    await saveArcadeDifficulty('hard');
+    expect((await loadGameData()).arcadeDifficulty).toBe('hard');
+    await expect(saveArcadeDifficulty('impossible')).rejects.toThrow();
+  });
+
+  test('records are kept per game and difficulty', async () => {
+    await bootGame();
+    const { rewardArcadeRun } = require('../src/services/ArcadeService');
+    const { loadGameData } = require('../src/repositories/GameRepository');
+    await rewardArcadeRun({ gameCode: 'memory', score: 5, maxScore: 5, difficulty: 'easy' });
+    await rewardArcadeRun({ gameCode: 'memory', score: 3, maxScore: 6, difficulty: 'master' });
+    const { arcadeRecords } = await loadGameData();
+    expect(arcadeRecords.memory).toEqual({ easy: 1, master: 0.5 });
+  });
+
   test('score is clamped to maxScore and invalid input is sanitised', async () => {
     await bootGame();
     const { rewardArcadeRun } = require('../src/services/ArcadeService');

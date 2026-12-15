@@ -106,6 +106,7 @@ CREATE TABLE IF NOT EXISTS arcade_sessions (
   linked_quest_id INTEGER REFERENCES quests(id) ON DELETE SET NULL,
   score INTEGER NOT NULL DEFAULT 0,
   max_score INTEGER NOT NULL DEFAULT 0,
+  difficulty TEXT NOT NULL DEFAULT 'easy',
   local_date TEXT NOT NULL,
   xp_awarded INTEGER NOT NULL DEFAULT 0,
   coins_awarded INTEGER NOT NULL DEFAULT 0,

@@ -65,6 +65,14 @@ async function runMigrations(db) {
     }
     await db.execAsync('PRAGMA user_version = 5;');
   }
+
+  if (!version || version.user_version < 6) {
+    const columns = await db.getAllAsync('PRAGMA table_info(arcade_sessions)');
+    if (!columns.some((column) => column.name === 'difficulty')) {
+      await db.execAsync("ALTER TABLE arcade_sessions ADD COLUMN difficulty TEXT NOT NULL DEFAULT 'easy';");
+    }
+    await db.execAsync('PRAGMA user_version = 6;');
+  }
 }
 
 export async function initializeDatabase() {

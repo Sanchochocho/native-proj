@@ -1,9 +1,20 @@
 import { getDatabase } from '../database/connection';
+import { ARCADE_DIFFICULTY_ORDER } from '../utils/constants';
 
 export async function saveSetting(key, value) {
   await getDatabase().runAsync(
     'INSERT OR REPLACE INTO app_settings (key, value) VALUES (?, ?)',
     key, String(Boolean(value))
+  );
+}
+
+export const ARCADE_DIFFICULTY_KEY = 'arcade_difficulty';
+
+export async function saveArcadeDifficulty(difficulty) {
+  if (!ARCADE_DIFFICULTY_ORDER.includes(difficulty)) throw new Error('Неизвестный уровень сложности.');
+  await getDatabase().runAsync(
+    'INSERT OR REPLACE INTO app_settings (key, value) VALUES (?, ?)',
+    ARCADE_DIFFICULTY_KEY, difficulty
   );
 }
 

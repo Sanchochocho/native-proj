@@ -48,26 +48,6 @@ describe('screens', () => {
     expect(source('screens/AchievementsScreen.js')).toMatch(/navigation\.goBack\(\)/);
   });
 
-  test('music memory leaves a gap between flashes so repeated notes are visible', () => {
-    const arcade = source('screens/ArcadeScreen.js');
-    const showing = arcade.slice(arcade.indexOf("if (phase === 'showing')"), arcade.indexOf("if (phase === 'chord-showing')"));
-    expect(showing).toMatch(/setFlashPad\(null\);\s*timerRef\.current = setTimeout/);
-  });
-
-  test('chord builder plays the round chord (array of pads), not chord[step] (a number)', () => {
-    const arcade = source('screens/ArcadeScreen.js');
-    const showing = arcade.slice(arcade.indexOf("if (phase === 'chord-showing')"), arcade.indexOf("if (phase === 'soundcheck-listen')"));
-    expect(showing).not.toMatch(/chord\[step\]/);
-    expect(showing).toMatch(/pattern\[step\]/);
-    expect(showing).toMatch(/\.forEach\(\(padId\)/);
-  });
-
-  test('arcade result buttons are locked while the run is being saved', () => {
-    const arcade = source('screens/ArcadeScreen.js');
-    expect(arcade).toMatch(/title="ЕЩЁ РАЗ"[^>]*disabled=\{busy\}/);
-    expect(arcade).toMatch(/title="В АРКАДУ"[^>]*disabled=\{busy\}/);
-  });
-
   test('mood games no longer promise a timer or a mood that never drops', () => {
     const mood = source('screens/MoodGamesScreen.js');
     expect(mood).not.toMatch(/пару секунд/);

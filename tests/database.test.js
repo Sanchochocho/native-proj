@@ -13,12 +13,12 @@ async function tableNames(db) {
 }
 
 describe('database initialisation', () => {
-  test('fresh install creates every table, seeds data and sets schema version 5', async () => {
+  test('fresh install creates every table, seeds data and sets schema version 6', async () => {
     const db = freshDb();
     const { initializeDatabase } = require('../src/database/init');
     await initializeDatabase();
     expect(await tableNames(db)).toEqual(EXPECTED_TABLES);
-    expect((await db.getFirstAsync('PRAGMA user_version')).user_version).toBe(5);
+    expect((await db.getFirstAsync('PRAGMA user_version')).user_version).toBe(6);
     expect((await db.getFirstAsync('SELECT COUNT(*) AS c FROM members')).c).toBe(MEMBERS.length);
     expect((await db.getFirstAsync('SELECT COUNT(*) AS c FROM items')).c).toBe(ITEMS.length);
     expect(await db.getFirstAsync('SELECT * FROM gacha_state WHERE id = 1')).toMatchObject({ pulls_since_character: 0, total_pulls: 0 });
@@ -54,13 +54,14 @@ describe('database initialisation', () => {
     const { initializeDatabase } = require('../src/database/init');
     await initializeDatabase();
 
-    expect((await db.getFirstAsync('PRAGMA user_version')).user_version).toBe(5);
+    expect((await db.getFirstAsync('PRAGMA user_version')).user_version).toBe(6);
     expect(await db.getFirstAsync('SELECT nickname FROM app_profile')).toEqual({ nickname: 'Old player' });
     const unlocked = await db.getAllAsync('SELECT id FROM members WHERE is_unlocked = 1');
     expect(unlocked.map((row) => row.id)).toEqual(['mio']);
     expect(await db.getFirstAsync("SELECT bond_points FROM members WHERE id = 'mio'")).toEqual({ bond_points: 40 });
     const arcadeColumns = (await db.getAllAsync('PRAGMA table_info(arcade_sessions)')).map((c) => c.name);
     expect(arcadeColumns).toContain('linked_quest_id');
+    expect(arcadeColumns).toContain('difficulty');
     const careColumns = (await db.getAllAsync('PRAGMA table_info(member_care)')).map((c) => c.name);
     expect(careColumns).toEqual(expect.arrayContaining(['mood_games_played', 'mood_games_date']));
   });

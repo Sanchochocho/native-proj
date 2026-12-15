@@ -66,14 +66,35 @@ export const MOOD_GAMES = [
   { id: 'quiz', title: 'Квиз клуба', icon: '🎤', description: 'Проверь, как хорошо ты знаешь участниц.' },
 ];
 
+// Base rewards for a perfect run on the easy level.
 export const ARCADE_GAMES = {
-  rhythm: { difficulty: 'Лёгкая', maxScore: 16, maxXp: 8, maxCoins: 5 },
-  soundcheck: { difficulty: 'Лёгкая', maxScore: 8, maxXp: 9, maxCoins: 6 },
-  memory: { difficulty: 'Средняя', maxScore: 5, maxXp: 12, maxCoins: 7 },
-  chord: { difficulty: 'Средняя', maxScore: 5, maxXp: 14, maxCoins: 8 },
-  mixer: { difficulty: 'Сложная', maxScore: 10, maxXp: 17, maxCoins: 10 },
-  gauntlet: { difficulty: 'Сложная', maxScore: 24, maxXp: 20, maxCoins: 12 },
+  rhythm: { maxXp: 8, maxCoins: 5 },
+  soundcheck: { maxXp: 9, maxCoins: 6 },
+  memory: { maxXp: 12, maxCoins: 7 },
+  chord: { maxXp: 14, maxCoins: 8 },
+  mixer: { maxXp: 17, maxCoins: 10 },
+  gauntlet: { maxXp: 20, maxCoins: 12 },
 };
+
+// Player-chosen arcade difficulty. `reward` multiplies the reward for a perfect run.
+export const ARCADE_DIFFICULTY_ORDER = ['easy', 'normal', 'hard', 'master'];
+export const ARCADE_DIFFICULTIES = {
+  easy: { id: 'easy', label: 'Лёгкий', icon: '🌱', reward: 1, bg: '#DDF0DF', text: '#3F6B49', blurb: 'Подсветка подсказок и мягкий тайминг.' },
+  normal: { id: 'normal', label: 'Нормальный', icon: '🎵', reward: 1.5, bg: '#F8E6C2', text: '#80591F', blurb: 'Длиннее, быстрее, подсказок меньше.' },
+  hard: { id: 'hard', label: 'Сложный', icon: '🔥', reward: 2, bg: '#F6D5DB', text: '#8A3F52', blurb: 'Без подсветки, новая цепочка каждый уровень, аккорды на слух.' },
+  master: { id: 'master', label: 'Мастер', icon: '👑', reward: 3, bg: '#3A2C42', text: '#F2C46D', blurb: 'Только на слух, жёсткий тайминг, одна ошибка — конец.' },
+};
+
+// XP and coins for a run: 40% of the easy reward for taking part, the rest
+// scales with accuracy up to the difficulty multiplier, so failing a hard run
+// never pays more than finishing an easy one.
+export function arcadeReward(gameCode, difficulty, accuracy) {
+  const base = ARCADE_GAMES[gameCode] || ARCADE_GAMES.rhythm;
+  const level = ARCADE_DIFFICULTIES[difficulty] || ARCADE_DIFFICULTIES.easy;
+  const ratio = Math.max(0, Math.min(1, Number(accuracy) || 0));
+  const factor = 0.4 + (level.reward - 0.4) * ratio;
+  return { xp: Math.round(base.maxXp * factor), coins: Math.round(base.maxCoins * factor) };
+}
 
 export const QUEST_TEMPLATES = [
   { title: 'Повторить одну изученную тему', description: 'Выдели время, чтобы закрепить материал.', category: 'Study', difficulty: 'Easy' },

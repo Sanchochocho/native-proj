@@ -1,5 +1,5 @@
 import { getDatabase } from '../database/connection';
-import { ACHIEVEMENTS } from '../utils/constants';
+import { ACHIEVEMENTS, ARCADE_DIFFICULTY_ORDER } from '../utils/constants';
 import { getAllMembers } from './MemberRepository';
 import { getCatalogItems, getInventoryItems } from './ShopRepository';
 import { loadMemberCare } from '../services/ClubCareService';
@@ -27,8 +27,24 @@ export async function loadGameData() {
   const focusSessions = Object.fromEntries(focusSessionRows.map((session) => [session.quest_id, session]));
   const settingsRows = await db.getAllAsync('SELECT key, value FROM app_settings');
   const settings = { sound: true, reducedAnimations: false, reminders: false };
-  settingsRows.forEach((row) => { settings[row.key] = row.value === 'true'; });
-  return { profile, club, gacha, members, quests, items, inventory, achievements, activity, transactions, arcadeSessions, focusSessions, settings, care: memberCare.care, foodStock: memberCare.foodStock, dailyCheckinClaimed: memberCare.dailyCheckinClaimed };
+  let arcadeDifficulty = 'easy';
+  settingsRows.forEach((row) => {
+    if (row.key === 'arcade_difficulty') {
+      if (ARCADE_DIFFICULTY_ORDER.includes(row.value)) arcadeDifficulty = row.value;
+      return;
+    }
+    settings[row.key] = row.value === 'true';
+  });
+  // Best accuracy per game and difficulty, over every run ever played.
+  const recordRows = await db.getAllAsync(
+    `SELECT game_code, difficulty, MAX(score * 1.0 / MAX(max_score, 1)) AS best
+     FROM arcade_sessions GROUP BY game_code, difficulty`
+  );
+  const arcadeRecords = {};
+  recordRows.forEach((row) => {
+    arcadeRecords[row.game_code] = { ...(arcadeRecords[row.game_code] || {}), [row.difficulty || 'easy']: Number(row.best) || 0 };
+  });
+  return { profile, club, gacha, members, quests, items, inventory, achievements, activity, transactions, arcadeSessions, arcadeRecords, arcadeDifficulty, focusSessions, settings, care: memberCare.care, foodStock: memberCare.foodStock, dailyCheckinClaimed: memberCare.dailyCheckinClaimed };
 }
 
 export async function getTodayActivity(date) {

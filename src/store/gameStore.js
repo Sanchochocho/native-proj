@@ -5,7 +5,7 @@ import { loadGameData } from '../repositories/GameRepository';
 import { createProfile, ensureDailyQuests, updateNickname, setDefaultMember } from '../repositories/ProfileRepository';
 import { completeQuest as completeQuestService } from '../services/QuestService';
 import { purchaseItem as purchaseItemService, equipItem as equipItemService, unequipItem as unequipItemService } from '../services/ShopService';
-import { saveSetting, resetGameData } from '../services/SettingsService';
+import { saveSetting, saveArcadeDifficulty, resetGameData } from '../services/SettingsService';
 import { rewardArcadeRun } from '../services/ArcadeService';
 import { pullCharacters as pullCharactersService } from '../services/GachaService';
 import { startQuestFocusSession, recordQuestFocusSecond, cancelQuestFocusSession } from '../services/FocusSessionService';
@@ -27,6 +27,8 @@ export const useGameStore = create((set, get) => ({
   activity: [],
   transactions: [],
   arcadeSessions: [],
+  arcadeRecords: {},
+  arcadeDifficulty: 'easy',
   focusSessions: {},
   care: [],
   foodStock: [],
@@ -202,6 +204,17 @@ export const useGameStore = create((set, get) => ({
   changeSetting: async (key, value) => {
     await saveSetting(key, value);
     await get().refresh();
+  },
+
+  setArcadeDifficulty: async (difficulty) => {
+    const previous = get().arcadeDifficulty;
+    set({ arcadeDifficulty: difficulty });
+    try {
+      await saveArcadeDifficulty(difficulty);
+    } catch (error) {
+      set({ arcadeDifficulty: previous });
+      throw error;
+    }
   },
 
   resetProgress: async () => {
