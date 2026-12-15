@@ -5,10 +5,13 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import PixelCharacter from '../components/PixelCharacter';
 import RoomAmbientEffects from '../components/RoomAmbientEffects';
+import { useHoldMissionToasts } from '../components/MissionToast';
 import { GameButton, PixelPanel, Pill, ProgressBar, useUiSound } from '../components/ui';
 import { CARE_FOODS, COLORS, MEMBERS, MOOD_GAMES_PER_DAY } from '../utils/constants';
 import { useGameStore } from '../store/gameStore';
 import { getLevelProgress } from '../services/ProgressService';
+import { isOpen } from '../quests/catalog';
+import { useNow } from '../quests/useQuestClock';
 
 const DIALOGUES = {
   yui: ['Давай сегодня сыграем что-нибудь весёлое!', 'После репетиции устроим чаепитие?', 'Я готова! Только где моя гитара?'],
@@ -84,6 +87,8 @@ export default function ClubRoomScreen() {
   const [reaction, setReaction] = useState('idle');
   const [dialogue, setDialogue] = useState('Нажми на участницу, чтобы пообщаться.');
   const [backgroundPickerVisible, setBackgroundPickerVisible] = useState(false);
+  useHoldMissionToasts(backgroundPickerVisible);
+  const now = useNow();
 
   useEffect(() => {
     if (profile?.selected_member_id) setSelected(profile.selected_member_id);
@@ -96,7 +101,9 @@ export default function ClubRoomScreen() {
   }, [refreshCare]));
 
   const progress = getLevelProgress(club?.total_xp || 0);
-  const todayQuest = quests.find((quest) => quest.quest_type === 'daily' && quest.local_date === localDateKey() && quest.status === 'active');
+  // Daily missions first, then weekly ones.
+  const openQuests = quests.filter((quest) => isOpen(quest, now));
+  const nextQuest = openQuests.find((quest) => quest.quest_type === 'daily') || openQuests[0];
   const unlockedMembers = members.filter((member) => member.is_unlocked === 1 || member.is_unlocked === true);
   const selectedMember = members.find((member) => member.id === selected && (member.is_unlocked === 1 || member.is_unlocked === true))
     || unlockedMembers[0] || members[0];
@@ -366,17 +373,17 @@ export default function ClubRoomScreen() {
         <GameButton title="АРКАДА" icon="♫" variant="pixel" compact style={{ flex: 1 }} onPress={() => navigation.navigate('Arcade')} />
         <GameButton title="МАГАЗИН" icon="★" variant="pixel" compact style={{ flex: 1 }} onPress={() => navigation.navigate('Shop')} />
       </View>
-      {todayQuest ? (
+      {nextQuest ? (
         <Pressable onPress={() => navigation.navigate('Missions')} style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 10, paddingVertical: 7, backgroundColor: '#EDE4F2', borderWidth: 1, borderColor: '#B7A2C3', borderRadius: 3 }}>
           <Ionicons name="document-text-outline" size={17} color={COLORS.plum} />
           <View style={{ flex: 1 }}>
-            <Text style={{ color: COLORS.plum, fontSize: 9, fontWeight: '900' }}>МИССИЯ ДНЯ</Text>
-            <Text style={{ color: COLORS.ink, fontSize: 9 }} numberOfLines={1}>{todayQuest.title}</Text>
+            <Text style={{ color: COLORS.plum, fontSize: 9, fontWeight: '900' }}>{nextQuest.quest_type === 'daily' ? 'МИССИЯ ДНЯ' : 'МИССИЯ НЕДЕЛИ'}{nextQuest.target > 1 ? ` · ${nextQuest.progress}/${nextQuest.target}` : ''}</Text>
+            <Text style={{ color: COLORS.ink, fontSize: 9 }} numberOfLines={1}>{nextQuest.title}</Text>
           </View>
-          <Text style={{ color: COLORS.plum, fontSize: 9, fontWeight: '900' }}>+{todayQuest.reward_xp} XP →</Text>
+          <Text style={{ color: COLORS.plum, fontSize: 9, fontWeight: '900' }}>+{nextQuest.reward_coins} монет →</Text>
         </Pressable>
       ) : (
-        <Text style={{ color: COLORS.muted, fontSize: 9, textAlign: 'center' }}>На сегодня все миссии выполнены. Можно сыграть в аркаде!</Text>
+        <Text style={{ color: COLORS.muted, fontSize: 9, textAlign: 'center' }}>Все миссии выполнены. Можно сыграть в аркаде!</Text>
       )}
     </ScrollView>
     </SafeAreaView>

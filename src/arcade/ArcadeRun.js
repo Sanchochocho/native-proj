@@ -2,19 +2,19 @@
 import React, { useEffect, useReducer, useRef, useState } from 'react';
 import { Alert, Pressable, Text, View } from 'react-native';
 import { arcadeReducer, beatConfig, createRun, FEEDBACK_MS, feedbackDelay, mixerConfig, PADS, rulesFor } from './engine';
-import { ARCADE_DIFFICULTIES } from '../utils/constants';
+import { ARCADE_DIFFICULTIES, ARCADE_GAMES } from '../utils/constants';
 import {
   AnimatedProgress, BeatTrack, ComboBadge, Countdown, FaderSweep, FloatingNotes, JudgementPopup,
   ListeningWave, Lives, PadGrid, RoundDots, STAGE,
 } from './ArcadeFx';
 
 export const GAME_INFO = {
-  rhythm: { title: 'Ритм-репетиция', label: 'RHYTHM PRACTICE', icon: '🥁', tile: '#F6CFD6', blurb: (r) => `${r.rounds} тактов. Жми инструмент, когда нота входит в золотой круг.${r.hint ? '' : ' Без подсветки.'}` },
-  soundcheck: { title: 'Инструментальный детектив', label: 'SOUND DETECTIVE', icon: '🎧', tile: '#D7E0F4', blurb: (r) => (r.clip > 1 ? `${r.rounds} раундов: звучат ${r.clip} инструмента подряд — назови нужный по счёту.` : `${r.rounds} раундов на слух: узнай инструмент по звуку.`) + ` ${livesText(r.strikes)}.` },
-  chord: { title: 'Собери аккорд', label: 'CHORD BUILDER', icon: '🎼', tile: '#D9EAD7', blurb: (r) => `${r.sizes.length} аккордов: ${r.blind ? 'услышь состав только на слух' : 'запомни состав'} и собери его. ${livesText(r.strikes)}.` },
-  mixer: { title: 'Сведение микса', label: 'MIX ENGINEER', icon: '🎚️', tile: '#D3E8E3', blurb: (r) => `${r.rounds} раундов: фейдер бегает вверх-вниз — останови его в золотой зоне.` },
-  memory: { title: 'Музыкальная память', label: 'MUSIC MEMORY', icon: '🧠', tile: '#E2DDF2', blurb: (r) => `${r.levels} уровней: цепочка от ${r.start} до ${r.start + r.levels - 1} нот${r.fresh ? ', каждый раз новая' : ''}${r.blind ? ', только на слух' : ''}. ${livesText(r.strikes)}.` },
-  gauntlet: { title: 'Скоростной раунд', label: 'SPEED RUSH', icon: '⚡', tile: '#F6E0C2', blurb: (r) => `${r.rounds} тактов, темп ускоряется. Держи точность до финала.` },
+  rhythm: { title: ARCADE_GAMES.rhythm.title, label: 'RHYTHM PRACTICE', icon: '🥁', tile: '#F6CFD6', blurb: (r) => `${r.rounds} тактов. Жми инструмент, когда нота входит в золотой круг.${r.hint ? '' : ' Без подсветки.'}` },
+  soundcheck: { title: ARCADE_GAMES.soundcheck.title, label: 'SOUND DETECTIVE', icon: '🎧', tile: '#D7E0F4', blurb: (r) => (r.clip > 1 ? `${r.rounds} раундов: звучат ${r.clip} инструмента подряд — назови нужный по счёту.` : `${r.rounds} раундов на слух: узнай инструмент по звуку.`) + ` ${livesText(r.strikes)}.` },
+  chord: { title: ARCADE_GAMES.chord.title, label: 'CHORD BUILDER', icon: '🎼', tile: '#D9EAD7', blurb: (r) => `${r.sizes.length} аккордов: ${r.blind ? 'услышь состав только на слух' : 'запомни состав'} и собери его. ${livesText(r.strikes)}.` },
+  mixer: { title: ARCADE_GAMES.mixer.title, label: 'MIX ENGINEER', icon: '🎚️', tile: '#D3E8E3', blurb: (r) => `${r.rounds} раундов: фейдер бегает вверх-вниз — останови его в золотой зоне.` },
+  memory: { title: ARCADE_GAMES.memory.title, label: 'MUSIC MEMORY', icon: '🧠', tile: '#E2DDF2', blurb: (r) => `${r.levels} уровней: цепочка от ${r.start} до ${r.start + r.levels - 1} нот${r.fresh ? ', каждый раз новая' : ''}${r.blind ? ', только на слух' : ''}. ${livesText(r.strikes)}.` },
+  gauntlet: { title: ARCADE_GAMES.gauntlet.title, label: 'SPEED RUSH', icon: '⚡', tile: '#F6E0C2', blurb: (r) => `${r.rounds} тактов, темп ускоряется. Держи точность до финала.` },
 };
 
 function livesText(count) {

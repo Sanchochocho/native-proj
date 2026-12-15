@@ -370,7 +370,7 @@ function ChanceRow({ label, chance, color }) {
   return (
     <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 3 }}>
       <Text style={{ color: '#DCCFE2', fontSize: 9 }}>{label}</Text>
-      <Text style={{ color, fontSize: 10, fontWeight: '900' }}>{chance * 100}%</Text>
+      <Text style={{ color, fontSize: 10, fontWeight: '900' }}>{Math.round(chance * 100)}%</Text>
     </View>
   );
 }

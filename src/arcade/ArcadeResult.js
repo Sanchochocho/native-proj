@@ -91,18 +91,6 @@ export default function ArcadeResult({ code, result, busy, sound, reduceMotion =
           <Text style={{ color: STAGE.soft, fontSize: 10 }}>{result.saveError ? `Не удалось сохранить: ${result.saveError}` : 'Сохраняем результат…'}</Text>
         )}
         {reward && !reward.rewarded ? <Text style={{ color: STAGE.soft, fontSize: 10, textAlign: 'center' }}>Лимит наград на сегодня исчерпан — но играть можно сколько угодно!</Text> : null}
-
-        {result.linkedQuestTitle ? (
-          <View style={{ alignSelf: 'stretch', borderRadius: 12, padding: 10, gap: 4, backgroundColor: result.questPassed ? '#35513F' : '#4A3B55', borderWidth: 1, borderColor: result.questPassed ? STAGE.good : STAGE.line }}>
-            <Text style={{ color: STAGE.gold, fontSize: 9, fontWeight: '900', letterSpacing: 1 }}>МУЗЫКАЛЬНАЯ МИССИЯ</Text>
-            <Text style={{ color: STAGE.cream, fontSize: 11 }}>{result.linkedQuestTitle}</Text>
-            <Text style={{ color: result.questPassed ? '#CDEFD5' : '#F1DDC0', fontSize: 10, fontWeight: '900' }}>
-              {result.questPassed
-                ? `ВЫПОЛНЕНА · +${result.questReward.xp} XP · +${result.questReward.coins} МОНЕТ · +${result.questReward.bond} BOND`
-                : result.questError ? `Не удалось закрыть миссию: ${result.questError}` : 'Нужно набрать не меньше 60% — попробуй ещё раз.'}
-            </Text>
-          </View>
-        ) : null}
       </View>
 
       <BigButton testID="arcade-again" title={busy ? 'СОХРАНЯЕМ…' : 'ИГРАТЬ ЕЩЁ РАЗ'} icon="↻" tone="gold" disabled={busy} onPress={onAgain} />

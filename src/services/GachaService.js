@@ -1,5 +1,6 @@
 import { getDatabase } from '../database/connection';
 import { getIsoNow } from '../utils/date';
+import { trackQuestEvent } from './QuestService';
 import { withMemberProfile } from '../repositories/MemberRepository';
 import {
   CARE_FOODS, GACHA_BATCH_SIZE, GACHA_CHARACTER_CHANCE, GACHA_FOOD_CHANCE,
@@ -112,15 +113,22 @@ export async function pullCharacters(count = 1) {
       );
     }
 
+    const allCollected = remainingMembers.length === 0;
+    const itemsWon = pulls.filter((pull) => pull.type === 'item').length;
+    const missions = [await trackQuestEvent(db, { type: 'radio', amount: totalPulls, finishes: allCollected })];
+    if (itemsWon) missions.push(await trackQuestEvent(db, { type: 'item_obtained', amount: itemsWon }));
+    const missionCoins = missions.flatMap((entry) => entry.completed).reduce((sum, quest) => sum + quest.coins, 0);
+
     result = {
       pulls,
       unlockedMembers,
       pullsSinceCharacter: pity,
       totalPulls: state.total_pulls + totalPulls,
       coinsSpent: spent,
-      coinsRemaining: (club?.coins || 0) - spent + duplicateCoins,
+      coinsRemaining: (club?.coins || 0) - spent + duplicateCoins + missionCoins,
       duplicateCoins,
-      allCollected: remainingMembers.length === 0,
+      allCollected,
+      missions,
     };
   });
   return result;

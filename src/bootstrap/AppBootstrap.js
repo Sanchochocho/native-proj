@@ -6,6 +6,8 @@ import { NavigationContainer, DefaultTheme } from '@react-navigation/native';
 import { StatusBar } from 'expo-status-bar';
 import RootNavigator from '../navigation/RootNavigator';
 import { SoundProvider } from '../components/ui';
+import MissionToast from '../components/MissionToast';
+import { QuestClock } from '../quests/useQuestClock';
 import { useGameStore } from '../store/gameStore';
 import { COLORS } from '../utils/constants';
 
@@ -56,6 +58,8 @@ function AppContent() {
       <NavigationContainer theme={navigationTheme}>
         <RootNavigator profile={profile} />
       </NavigationContainer>
+      <QuestClock />
+      <MissionToast />
     </SoundProvider>
   );
 }

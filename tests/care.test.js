@@ -63,7 +63,7 @@ describe('club care (tamagotchi loop)', () => {
   test('daily check-in gives 5 coins once per day', async () => {
     const db = await bootGame();
     const { claimDailyClubVisit } = require('../src/services/ClubCareService');
-    await expect(claimDailyClubVisit()).resolves.toEqual({ coins: 5 });
+    await expect(claimDailyClubVisit()).resolves.toMatchObject({ coins: 5 });
     await expect(claimDailyClubVisit()).rejects.toThrow('уже отметилась');
     expect(await getClub(db)).toMatchObject({ coins: 55 });
   });
@@ -110,7 +110,7 @@ describe('achievements and reset', () => {
     const { resetGameData } = require('../src/services/SettingsService');
     await resetGameData();
     expect(await db.getFirstAsync('SELECT * FROM app_profile')).toBeNull();
-    for (const table of ['quests', 'inventory', 'transactions', 'member_care', 'quest_focus_sessions']) {
+    for (const table of ['quests', 'inventory', 'transactions', 'member_care']) {
       expect((await db.getFirstAsync(`SELECT COUNT(*) AS c FROM ${table}`)).c).toBe(0);
     }
     const keys = (await db.getAllAsync('SELECT key FROM app_settings ORDER BY key')).map((r) => r.key);

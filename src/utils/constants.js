@@ -28,23 +28,8 @@ export const MEMBERS = [
   { id: 'azusa', name: 'Адзуса Накано', shortName: 'Адзуса', instrument: 'Гитара', description: 'Серьёзная и трудолюбивая. Любит практиковаться и помогает клубу не терять музыкальную форму.', accent: '#A88AAB' },
 ];
 
-export const CATEGORIES = [
-  { id: 'Study', label: 'Учёба', icon: 'book-outline' },
-  { id: 'Health', label: 'Здоровье', icon: 'heart-outline' },
-  { id: 'Creative', label: 'Творчество', icon: 'color-palette-outline' },
-  { id: 'Daily Life', label: 'Повседневное', icon: 'home-outline' },
-  { id: 'Music Practice', label: 'Музыка', icon: 'musical-notes-outline' },
-];
-
-export const DIFFICULTIES = {
-  Easy: { label: 'Лёгкое', xp: 20, coins: 10, color: COLORS.mint },
-  Medium: { label: 'Среднее', xp: 35, coins: 15, color: COLORS.gold },
-  Hard: { label: 'Сложное', xp: 50, coins: 25, color: COLORS.rose },
-};
-
 export const LEVEL_THRESHOLDS = [0, 100, 250, 450, 700, 1000, 1350, 1750, 2200, 2700];
 
-export const DAILY_QUEST_COUNT = 6;
 export const GACHA_PULL_COST = 10;
 export const GACHA_BATCH_SIZE = 10;
 export const GACHA_CHARACTER_CHANCE = 0.01;
@@ -70,12 +55,12 @@ export const MOOD_GAMES = [
 
 // Base rewards for a perfect run on the easy level.
 export const ARCADE_GAMES = {
-  rhythm: { maxXp: 8, maxCoins: 5 },
-  soundcheck: { maxXp: 9, maxCoins: 6 },
-  memory: { maxXp: 12, maxCoins: 7 },
-  chord: { maxXp: 14, maxCoins: 8 },
-  mixer: { maxXp: 17, maxCoins: 10 },
-  gauntlet: { maxXp: 20, maxCoins: 12 },
+  rhythm: { title: 'Ритм-репетиция', maxXp: 8, maxCoins: 5 },
+  soundcheck: { title: 'Инструментальный детектив', maxXp: 9, maxCoins: 6 },
+  memory: { title: 'Музыкальная память', maxXp: 12, maxCoins: 7 },
+  chord: { title: 'Собери аккорд', maxXp: 14, maxCoins: 8 },
+  mixer: { title: 'Сведение микса', maxXp: 17, maxCoins: 10 },
+  gauntlet: { title: 'Скоростной раунд', maxXp: 20, maxCoins: 12 },
 };
 
 // Player-chosen arcade difficulty. `reward` multiplies the reward for a perfect run.
@@ -88,8 +73,7 @@ export const ARCADE_DIFFICULTIES = {
 };
 
 // XP and coins for a run: 40% of the easy reward for taking part, the rest
-// scales with accuracy up to the difficulty multiplier, so failing a hard run
-// never pays more than finishing an easy one.
+// scales with accuracy up to the difficulty multiplier.
 export function arcadeReward(gameCode, difficulty, accuracy) {
   const base = ARCADE_GAMES[gameCode] || ARCADE_GAMES.rhythm;
   const level = ARCADE_DIFFICULTIES[difficulty] || ARCADE_DIFFICULTIES.easy;
@@ -97,35 +81,6 @@ export function arcadeReward(gameCode, difficulty, accuracy) {
   const factor = 0.4 + (level.reward - 0.4) * ratio;
   return { xp: Math.round(base.maxXp * factor), coins: Math.round(base.maxCoins * factor) };
 }
-
-export const QUEST_TEMPLATES = [
-  { title: 'Повторить одну изученную тему', description: 'Выдели время, чтобы закрепить материал.', category: 'Study', difficulty: 'Easy' },
-  { title: 'Сделать небольшую тренировку', description: 'Немного движения для хорошего настроения.', category: 'Health', difficulty: 'Medium' },
-  { title: 'Практиковать музыкальный инструмент', description: 'Проведи короткую тренировку или разбор материала.', category: 'Music Practice', difficulty: 'Medium' },
-  { title: 'Навести порядок на рабочем месте', description: 'Подготовь пространство для новых идей.', category: 'Daily Life', difficulty: 'Easy' },
-  { title: 'Завершить большой учебный блок', description: 'Раздели большую цель на понятные шаги.', category: 'Study', difficulty: 'Hard' },
-  { title: 'Создать небольшой творческий проект', description: 'Нарисуй, напиши или придумай что-нибудь новое.', category: 'Creative', difficulty: 'Hard' },
-  { title: 'Прочитать 10 страниц', description: 'Выбери книгу или учебный материал и прочитай без спешки.', category: 'Study', difficulty: 'Easy' },
-  { title: 'Прогуляться 15 минут', description: 'Сделай короткий круг на свежем воздухе.', category: 'Health', difficulty: 'Easy' },
-  { title: 'Разобрать сложный музыкальный фрагмент', description: 'Потренируй сложное место медленно и внимательно.', category: 'Music Practice', difficulty: 'Hard' },
-  { title: 'Подготовить вещи на завтра', description: 'Собери рюкзак или одежду заранее.', category: 'Daily Life', difficulty: 'Easy' },
-  { title: 'Нарисовать предмет вокруг себя', description: 'Сделай быстрый набросок, не стараясь добиться идеала.', category: 'Creative', difficulty: 'Easy' },
-  { title: 'Повторить пять карточек или терминов', description: 'Проверь себя по памяти, а не перечитывай ответы.', category: 'Study', difficulty: 'Medium' },
-  { title: 'Сделать разминку для спины и плеч', description: 'Потрать несколько минут на мягкую растяжку.', category: 'Health', difficulty: 'Easy' },
-  { title: 'Потренировать гамму или аккорды', description: 'Выбери одну технику и сыграй её несколько раз.', category: 'Music Practice', difficulty: 'Medium' },
-  { title: 'Разобрать одну небольшую зону', description: 'Наведи порядок в ящике, на полке или в папке.', category: 'Daily Life', difficulty: 'Medium' },
-  { title: 'Записать три идеи', description: 'Придумай идеи для рисунка, истории, мелодии или проекта.', category: 'Creative', difficulty: 'Medium' },
-  { title: 'Составить краткий конспект', description: 'Запиши главные мысли темы своими словами.', category: 'Study', difficulty: 'Medium' },
-  { title: 'Выйти на короткую прогулку', description: 'Пройдись в спокойном темпе и отдохни от экрана.', category: 'Health', difficulty: 'Medium' },
-  { title: 'Сыграть ровно под метроном', description: 'Выбери простой ритм и держи темп до конца упражнения.', category: 'Music Practice', difficulty: 'Medium' },
-  { title: 'Освободить рабочий стол', description: 'Убери лишнее и оставь только нужное для следующего дела.', category: 'Daily Life', difficulty: 'Easy' },
-  { title: 'Сделать мини-фотоисторию', description: 'Собери три кадра на одну простую тему.', category: 'Creative', difficulty: 'Medium' },
-  { title: 'Решить три практических задания', description: 'Выбери короткие упражнения по текущей теме.', category: 'Study', difficulty: 'Hard' },
-  { title: 'Устроить паузу без экрана', description: 'Отдохни десять минут без телефона и компьютера.', category: 'Health', difficulty: 'Easy' },
-  { title: 'Сыграть короткую репетицию', description: 'Сосредоточься на чистоте и ровном темпе.', category: 'Music Practice', difficulty: 'Easy' },
-  { title: 'Довести маленькое дело до конца', description: 'Выбери одно бытовое дело, которое давно откладывалось.', category: 'Daily Life', difficulty: 'Medium' },
-  { title: 'Написать короткий текст', description: 'Придумай мини-историю или опиши сегодняшний день.', category: 'Creative', difficulty: 'Easy' },
-];
 
 export const ITEMS = [
   { id: 'pastel_ribbon', name: 'Пастельная лента', category: 'accessories', price: 30, requiredLevel: 1, assetKey: 'pastel_ribbon', targetType: 'member', slot: 'hair', description: 'Нежная лента для причёски.' },

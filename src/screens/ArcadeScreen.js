@@ -30,11 +30,9 @@ export function bestScore(sessions, gameCode, difficulty = 'easy', records = nul
   return Math.min(max, Math.round(ratio * max));
 }
 
-export default function ArcadeScreen({ route }) {
+export default function ArcadeScreen() {
   const navigation = useNavigation();
   const playArcade = useGameStore((s) => s.playArcade);
-  const finishQuest = useGameStore((s) => s.finishQuest);
-  const linkedQuest = useGameStore((s) => s.quests.find((quest) => quest.id === route?.params?.questId));
   const arcadeSessions = useGameStore((s) => s.arcadeSessions);
   const arcadeRecords = useGameStore((s) => s.arcadeRecords);
   const difficulty = normalizeDifficulty(useGameStore((s) => s.arcadeDifficulty));
@@ -56,7 +54,6 @@ export default function ArcadeScreen({ route }) {
   const todayGames = arcadeSessions.filter((session) => session.local_date === todayKey());
   const rewardedToday = todayGames.filter((session) => session.xp_awarded > 0 || session.coins_awarded > 0).length;
   const rewardsLeft = Math.max(0, DAILY_REWARDED_PLAYS - rewardedToday);
-  const activeQuest = linkedQuest?.status === 'active' ? linkedQuest : null;
 
   // A run must not keep playing (and spend a rewarded attempt) while the player
   // is on another tab or the app is in the background: abort it without saving.
@@ -84,7 +81,6 @@ export default function ArcadeScreen({ route }) {
   };
 
   const backToMenu = () => {
-    if (route?.params?.questId && !activeQuest) navigation.setParams({ questId: undefined });
     setMode('menu');
     setGame(null);
     setResult(null);
@@ -99,20 +95,10 @@ export default function ArcadeScreen({ route }) {
     try {
       const reward = await playArcade({
         gameCode: run.code, score: run.score, maxScore: run.maxScore, difficulty: run.difficulty,
-        linkedQuestId: activeQuest ? activeQuest.id : null,
       });
-      let questReward = null;
-      let questError = null;
-      if (activeQuest && run.score / Math.max(1, run.maxScore) >= 0.6) {
-        try {
-          questReward = await finishQuest(activeQuest.id, { arcadeSessionId: reward.sessionId });
-        } catch (error) {
-          questError = error.message || 'Не удалось завершить связанную миссию.';
-        }
-      }
       if (!mountedRef.current) return;
-      setResult({ ...base, reward, questReward, questError, linkedQuestTitle: activeQuest?.title || null, questPassed: Boolean(questReward) });
-      if (reward.coins > 0 || questReward?.coins > 0) setTimeout(() => sound('coin'), 900);
+      setResult({ ...base, reward });
+      if (reward.coins > 0) setTimeout(() => sound('coin'), 900);
     } catch (error) {
       if (mountedRef.current) setResult({ ...base, saveError: error.message || 'Попробуй ещё раз.' });
     } finally {
@@ -151,7 +137,6 @@ export default function ArcadeScreen({ route }) {
           onDifficulty={chooseDifficulty}
           rewardsLeft={rewardsLeft}
           interrupted={interrupted}
-          quest={activeQuest}
           reduceMotion={reduceMotion}
           onStart={startGame}
           onAchievements={() => navigation.navigate('Achievements')}
@@ -161,7 +146,7 @@ export default function ArcadeScreen({ route }) {
   );
 }
 
-function ArcadeMenu({ sessions, records, difficulty, onDifficulty, rewardsLeft, interrupted, quest, reduceMotion, onStart, onAchievements }) {
+function ArcadeMenu({ sessions, records, difficulty, onDifficulty, rewardsLeft, interrupted, reduceMotion, onStart, onAchievements }) {
   return (
     <>
       <View style={{ borderRadius: 18, backgroundColor: STAGE.bg, borderWidth: 3, borderColor: '#1E1626', padding: 16, alignItems: 'center', overflow: 'hidden' }}>
@@ -185,14 +170,6 @@ function ArcadeMenu({ sessions, records, difficulty, onDifficulty, rewardsLeft, 
       </View>
 
       <DifficultyPicker value={difficulty} onChange={onDifficulty} />
-
-      {quest ? (
-        <View style={{ borderRadius: 14, padding: 12, backgroundColor: '#EFE5F4', borderWidth: 2, borderColor: COLORS.plum, gap: 3 }}>
-          <Text style={{ color: COLORS.plum, fontSize: 9, fontWeight: '900', letterSpacing: 1 }}>🎯 МУЗЫКАЛЬНАЯ МИССИЯ</Text>
-          <Text style={{ color: COLORS.ink, fontSize: 12, fontWeight: '900' }}>{quest.title}</Text>
-          <Text style={{ color: COLORS.muted, fontSize: 10 }}>Набери не меньше 60% в любой игре — миссия засчитается автоматически.</Text>
-        </View>
-      ) : null}
 
       <View style={{ gap: 11 }}>
         {MENU_ORDER.filter((code) => GAME_CODES.includes(code)).map((code, index) => (

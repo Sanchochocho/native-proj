@@ -3,11 +3,10 @@ import { getIsoNow } from '../utils/date';
 
 export async function evaluateAchievements(db) {
   const club = await db.getFirstAsync('SELECT * FROM club_state WHERE id = 1');
-  const completed = await db.getFirstAsync("SELECT COUNT(*) AS count FROM quests WHERE status = 'completed'");
   const purchased = await db.getFirstAsync('SELECT COUNT(*) AS count FROM inventory');
   const bestBond = await db.getFirstAsync('SELECT MAX(bond_points) AS points FROM members');
   const level = getClubLevel(club?.total_xp || 0);
-  const count = completed?.count || 0;
+  const count = club?.total_completed_quests || 0;
   const bond = bestBond?.points || 0;
   const conditions = [
     ['FIRST_QUEST', count >= 1],

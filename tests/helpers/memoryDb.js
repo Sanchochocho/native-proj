@@ -49,12 +49,15 @@ function freshDb() {
 }
 
 // Boots the database and creates a player profile, like the onboarding screen.
-async function bootGame({ nickname = 'Tester', memberId = 'yui' } = {}) {
+// Missions are closed unless a test asks for them, so that their rewards do not
+// mix into the coins and XP that other tests check.
+async function bootGame({ nickname = 'Tester', memberId = 'yui', missions = false } = {}) {
   const db = freshDb();
   const { initializeDatabase } = require('../../src/database/init');
   await initializeDatabase();
   const { createProfile } = require('../../src/repositories/ProfileRepository');
   await createProfile(nickname, memberId);
+  if (!missions) await db.runAsync("UPDATE quests SET status = 'completed', completed_at = starts_at");
   return db;
 }
 

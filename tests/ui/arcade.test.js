@@ -14,8 +14,6 @@ function makeStore(overrides = {}) {
     playArcade: jest.fn(async (run) => ({
       score: run.score, maxScore: run.maxScore, sessionId: 41, xp: 8, coins: 5, difficulty: 'Лёгкая', rewarded: true,
     })),
-    finishQuest: jest.fn(async () => ({ xp: 30, coins: 12, bond: 5 })),
-    quests: [],
     arcadeSessions: [],
     arcadeRecords: {},
     arcadeDifficulty: 'easy',
@@ -334,19 +332,4 @@ describe('difficulty levels', () => {
     await press((second[0] + 1) % 4);
     await expectResult('memory', 1, 6);
   });
-});
-
-test('a linked music mission is completed by a run of 60% or more', async () => {
-  global.__store = makeStore({ quests: [{ id: 7, status: 'active', title: 'Разобрать сложный фрагмент' }] });
-  await openGame('chord', { params: { questId: 7 } });
-  for (let round = 0; round < 5; round += 1) {
-    global.__sounds.length = 0;
-    await advance(2050);
-    for (const pad of [...new Set(heardPads())]) await press(pad); // eslint-disable-line no-await-in-loop
-    await advance(900);
-  }
-  await expectResult('chord', 5, 5);
-  expect(global.__store.playArcade).toHaveBeenCalledWith(expect.objectContaining({ linkedQuestId: 7 }));
-  expect(global.__store.finishQuest).toHaveBeenCalledWith(7, { arcadeSessionId: 41 });
-  expect(screen.getByText(/ВЫПОЛНЕНА/)).toBeTruthy();
 });

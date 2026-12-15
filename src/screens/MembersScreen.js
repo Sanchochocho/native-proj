@@ -2,6 +2,7 @@ import React from 'react';
 import { Alert, Pressable, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useNavigation } from '@react-navigation/native';
+import { useHoldMissionToasts } from '../components/MissionToast';
 import PixelCharacter from '../components/PixelCharacter';
 import GachaRevealModal from '../components/GachaRevealModal';
 import { GameButton, PixelPanel, Pill, ProgressBar, Screen } from '../components/ui';
@@ -27,6 +28,7 @@ export default function MembersScreen() {
   const lockedMembers = MEMBERS.filter((member) => !members.some((row) => row.id === member.id && (row.is_unlocked === 1 || row.is_unlocked === true)));
 
   const confirmPull = (count) => setActivePull(count);
+  useHoldMissionToasts(activePull !== null);
 
   return (
     <Screen>
@@ -45,7 +47,7 @@ export default function MembersScreen() {
           </View>
           <Pill label={`◉ ${coins}`} color={COLORS.goldLight} textColor="#8C682F" />
         </View>
-        <Text style={{ color: '#FFF7EF', fontSize: 10, fontWeight: '800' }}>Персонаж {GACHA_CHARACTER_CHANCE * 100}% · предмет {GACHA_ITEM_CHANCE * 100}% · еда {GACHA_FOOD_CHANCE * 100}% за крутку</Text>
+        <Text style={{ color: '#FFF7EF', fontSize: 10, fontWeight: '800' }}>Персонаж {Math.round(GACHA_CHARACTER_CHANCE * 100)}% · предмет {Math.round(GACHA_ITEM_CHANCE * 100)}% · еда {Math.round(GACHA_FOOD_CHANCE * 100)}% за крутку</Text>
         <View style={{ gap: 4 }}>
           <ProgressBar value={(pityCount / GACHA_PITY_LIMIT) * 100} color={COLORS.gold} track="#6B596E" height={9} />
           <Text style={{ color: '#DFD2E3', fontSize: 9 }}>{allCollected ? `${gacha?.total_pulls || 0} круток всего` : `Гарантия нового персонажа: ${pityCount}/${GACHA_PITY_LIMIT}`}</Text>
@@ -69,7 +71,7 @@ export default function MembersScreen() {
           return (
             <Pressable key={member.id} onPress={() => {
               if (unlocked) navigation.navigate('MemberDetails', { memberId: member.id });
-              else Alert.alert('Героиня пока закрыта', `${member.shortName} может выпасть из Радио клуба. Шанс персонажа — ${GACHA_CHARACTER_CHANCE * 100}% за крутку, гарантия — после ${GACHA_PITY_LIMIT} попыток.`);
+              else Alert.alert('Героиня пока закрыта', `${member.shortName} может выпасть из Радио клуба. Шанс персонажа — ${Math.round(GACHA_CHARACTER_CHANCE * 100)}% за крутку, гарантия — после ${GACHA_PITY_LIMIT} попыток.`);
             }} style={{ width: '48.5%' }}>
               <View style={{ backgroundColor: unlocked ? '#FFF9EF' : '#E7E0E2', borderWidth: selected ? 3 : 2, borderColor: selected ? COLORS.rose : COLORS.plumDark, borderRadius: 4, padding: 9, minHeight: 236 }}>
                 <View style={{ alignItems: 'center', backgroundColor: unlocked ? member.accent + '25' : '#D2C9CF', borderWidth: 1, borderColor: '#C8B6BE', paddingTop: 3, marginBottom: 8, minHeight: 120, justifyContent: 'center' }}>
