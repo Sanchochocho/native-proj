@@ -48,6 +48,8 @@ export const DAILY_QUEST_COUNT = 6;
 export const GACHA_PULL_COST = 10;
 export const GACHA_BATCH_SIZE = 10;
 export const GACHA_CHARACTER_CHANCE = 0.01;
+export const GACHA_ITEM_CHANCE = 0.12;
+export const GACHA_FOOD_CHANCE = 0.28;
 export const GACHA_PITY_LIMIT = 100;
 export const MOOD_GAMES_PER_DAY = 3;
 

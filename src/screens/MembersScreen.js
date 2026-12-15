@@ -5,7 +5,7 @@ import { useNavigation } from '@react-navigation/native';
 import PixelCharacter from '../components/PixelCharacter';
 import GachaRevealModal from '../components/GachaRevealModal';
 import { GameButton, PixelPanel, Pill, ProgressBar, Screen } from '../components/ui';
-import { COLORS, GACHA_BATCH_SIZE, GACHA_CHARACTER_CHANCE, GACHA_PITY_LIMIT, GACHA_PULL_COST, MEMBERS } from '../utils/constants';
+import { COLORS, GACHA_BATCH_SIZE, GACHA_CHARACTER_CHANCE, GACHA_FOOD_CHANCE, GACHA_ITEM_CHANCE, GACHA_PITY_LIMIT, GACHA_PULL_COST, MEMBERS } from '../utils/constants';
 import { useGameStore } from '../store/gameStore';
 import { getBondRank } from '../services/ProgressService';
 
@@ -45,7 +45,7 @@ export default function MembersScreen() {
           </View>
           <Pill label={`◉ ${coins}`} color={COLORS.goldLight} textColor="#8C682F" />
         </View>
-        <Text style={{ color: '#FFF7EF', fontSize: 10, fontWeight: '800' }}>Шанс персонажа: {GACHA_CHARACTER_CHANCE * 100}% за крутку</Text>
+        <Text style={{ color: '#FFF7EF', fontSize: 10, fontWeight: '800' }}>Персонаж {GACHA_CHARACTER_CHANCE * 100}% · предмет {GACHA_ITEM_CHANCE * 100}% · еда {GACHA_FOOD_CHANCE * 100}% за крутку</Text>
         <View style={{ gap: 4 }}>
           <ProgressBar value={(pityCount / GACHA_PITY_LIMIT) * 100} color={COLORS.gold} track="#6B596E" height={9} />
           <Text style={{ color: '#DFD2E3', fontSize: 9 }}>{allCollected ? `${gacha?.total_pulls || 0} круток всего` : `Гарантия нового персонажа: ${pityCount}/${GACHA_PITY_LIMIT}`}</Text>
