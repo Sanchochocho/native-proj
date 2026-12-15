@@ -192,13 +192,23 @@ export const useGameStore = create((set, get) => ({
   },
 
   equipItem: async (id, memberId) => {
-    await equipItemService(id, memberId);
-    await get().refresh();
+    set({ busy: true });
+    try {
+      await equipItemService(id, memberId);
+      await get().refresh();
+    } finally {
+      set({ busy: false });
+    }
   },
 
   unequipItem: async (id) => {
-    await unequipItemService(id);
-    await get().refresh();
+    set({ busy: true });
+    try {
+      await unequipItemService(id);
+      await get().refresh();
+    } finally {
+      set({ busy: false });
+    }
   },
 
   changeSetting: async (key, value) => {

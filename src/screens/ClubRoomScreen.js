@@ -26,23 +26,16 @@ const ROOM_ITEMS = {
   music_stand: require('../../assets/items/music_stand.png'),
   metronome: require('../../assets/items/metronome.png'),
 };
-const MEMBER_ITEMS = {
-  pastel_ribbon: require('../../assets/items/pastel_ribbon.png'),
-  star_hairpin: require('../../assets/items/star_hairpin.png'),
-  music_badge: require('../../assets/items/music_badge.png'),
-  pick_charm: require('../../assets/items/pick_charm.png'),
-};
-
 function localDateKey() {
   const date = new Date();
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
 }
 
-function getRoomPosition(slot) {
-  if (slot === 'wall') return { left: '46%', top: '12%' };
-  if (slot === 'table') return { left: '43%', bottom: '24%' };
-  if (slot === 'floor') return { right: '5%', bottom: '9%' };
-  return { left: '5%', bottom: '18%' };
+function getRoomPosition(slot, index = 0) {
+  if (slot === 'wall') return { left: `${44 + index * 8}%`, top: '12%' };
+  if (slot === 'table') return { left: `${39 + index * 11}%`, bottom: '23%' };
+  if (slot === 'floor') return { right: `${5 + index * 8}%`, bottom: '8%' };
+  return { left: `${5 + index * 9}%`, bottom: '18%' };
 }
 
 function careStatus(care) {
@@ -203,9 +196,10 @@ export default function ClubRoomScreen() {
             <Text style={{ color: '#FFF4DF', fontSize: 8, fontWeight: '900', letterSpacing: 1 }}>LIGHT MUSIC CLUB</Text>
           </View>
           <RoomAmbientEffects reduceMotion={settings.reducedAnimations} />
-          {roomDecor.map((item) => ROOM_ITEMS[item.asset_key] ? (
-            <Image key={item.item_id} source={ROOM_ITEMS[item.asset_key]} style={[{ position: 'absolute', width: 38, height: 38 }, getRoomPosition(item.slot)]} resizeMode="contain" fadeDuration={0} />
-          ) : null)}
+          {roomDecor.map((item) => {
+            const slotIndex = roomDecor.filter((other) => other.slot === item.slot).findIndex((other) => other.item_id === item.item_id);
+            return ROOM_ITEMS[item.asset_key] ? <Image key={item.item_id} source={ROOM_ITEMS[item.asset_key]} style={[{ position: 'absolute', width: 38, height: 38 }, getRoomPosition(item.slot, slotIndex)]} resizeMode="contain" fadeDuration={0} /> : null;
+          })}
           {MEMBERS.map((member, index) => {
             const data = members.find((row) => row.id === member.id);
             const memberCare = careStates.find((row) => row.member_id === member.id);
@@ -221,14 +215,10 @@ export default function ClubRoomScreen() {
                 style={{ position: 'absolute', left, bottom: 3, width: '20%', alignItems: 'center', justifyContent: 'flex-end', minHeight: characterSize + 23 }}
               >
                 <View style={{ width: '100%', alignItems: 'center', justifyContent: 'flex-end' }}>
-                  <PixelCharacter memberId={member.id} state={active && reaction !== 'idle' ? reaction : 'idle'} size={characterSize} reduceMotion={settings.reducedAnimations} style={{ opacity: isUnlocked ? 1 : 0.18 }} />
+                  <PixelCharacter memberId={member.id} state={active && reaction !== 'idle' ? reaction : 'idle'} size={characterSize} reduceMotion={settings.reducedAnimations} accessories={memberItems} style={{ opacity: isUnlocked ? 1 : 0.18 }} />
                   {!isUnlocked ? (
                     <View style={{ position: 'absolute', top: '34%', backgroundColor: '#4B3A4B', borderWidth: 2, borderColor: '#FFF0D8', padding: 4 }}>
                       <Ionicons name="lock-closed" size={14} color="#FFF0D8" />
-                    </View>
-                  ) : memberItems.length > 0 ? (
-                    <View style={{ position: 'absolute', top: 0, right: 0, flexDirection: 'row' }}>
-                      {memberItems.slice(0, 2).map((item) => MEMBER_ITEMS[item.asset_key] ? <Image key={item.item_id} source={MEMBER_ITEMS[item.asset_key]} style={{ width: 17, height: 17 }} resizeMode="contain" /> : null)}
                     </View>
                   ) : null}
                   {isUnlocked && careIcon ? <View style={{ position: 'absolute', top: 1, left: 1, width: 23, height: 23, alignItems: 'center', justifyContent: 'center', backgroundColor: '#FFF8E9', borderWidth: 1, borderColor: COLORS.danger, borderRadius: 12 }}><Text style={{ fontSize: 13 }}>{careIcon}</Text></View> : null}

@@ -15,6 +15,7 @@ export default function MemberDetailsScreen() {
   const member = MEMBERS.find((m) => m.id === memberId) || MEMBERS[0];
   const data = useGameStore((s) => s.members.find((m) => m.id === member.id)) || { bond_points: 0 };
   const profile = useGameStore((s) => s.profile);
+  const inventory = useGameStore((s) => s.inventory);
   const chooseDefault = useGameStore((s) => s.chooseDefaultMember);
   const settings = useGameStore((s) => s.settings);
   const isUnlocked = data.is_unlocked === 1 || data.is_unlocked === true;
@@ -45,7 +46,7 @@ export default function MemberDetailsScreen() {
       <Pressable onPress={() => navigation.goBack()} style={{ flexDirection: 'row', alignItems: 'center', gap: 7, marginBottom: 4 }}><Ionicons name="arrow-back" size={19} color={COLORS.ink} /><Text style={{ color: COLORS.ink, fontWeight: '800', fontSize: 13 }}>Назад к участницам</Text></Pressable>
       <Card style={{ alignItems: 'center', padding: 18 }}>
         <View style={{ width: 190, height: 185, backgroundColor: member.accent + '22', borderRadius: 25, alignItems: 'center', justifyContent: 'center' }}>
-          <PixelCharacter memberId={member.id} size={175} state="happy" reduceMotion={settings.reducedAnimations} />
+          <PixelCharacter memberId={member.id} size={175} state="happy" reduceMotion={settings.reducedAnimations} accessories={inventory.filter((item) => item.is_equipped && item.equipped_member_id === member.id)} />
         </View>
         <Text style={{ color: COLORS.ink, fontSize: 22, fontWeight: '900', marginTop: 12 }}>{member.name}</Text>
         <Pill label={member.instrument} color={COLORS.lavenderLight} style={{ marginTop: 7 }} />

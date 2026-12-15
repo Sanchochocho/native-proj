@@ -12,6 +12,7 @@ import { getBondRank } from '../services/ProgressService';
 export default function MembersScreen() {
   const navigation = useNavigation();
   const members = useGameStore((s) => s.members);
+  const inventory = useGameStore((s) => s.inventory);
   const profile = useGameStore((s) => s.profile);
   const club = useGameStore((s) => s.club);
   const gacha = useGameStore((s) => s.gacha);
@@ -72,7 +73,7 @@ export default function MembersScreen() {
             }} style={{ width: '48.5%' }}>
               <View style={{ backgroundColor: unlocked ? '#FFF9EF' : '#E7E0E2', borderWidth: selected ? 3 : 2, borderColor: selected ? COLORS.rose : COLORS.plumDark, borderRadius: 4, padding: 9, minHeight: 236 }}>
                 <View style={{ alignItems: 'center', backgroundColor: unlocked ? member.accent + '25' : '#D2C9CF', borderWidth: 1, borderColor: '#C8B6BE', paddingTop: 3, marginBottom: 8, minHeight: 120, justifyContent: 'center' }}>
-                  <PixelCharacter memberId={member.id} size={108} state={unlocked ? 'idle' : 'idle'} reduceMotion={settings.reducedAnimations} style={{ opacity: unlocked ? 1 : 0.15 }} />
+                  <PixelCharacter memberId={member.id} size={108} state="idle" reduceMotion={settings.reducedAnimations} accessories={inventory.filter((item) => item.is_equipped && item.equipped_member_id === member.id)} style={{ opacity: unlocked ? 1 : 0.15 }} />
                   {!unlocked ? <View style={{ position: 'absolute', width: 39, height: 39, alignItems: 'center', justifyContent: 'center', backgroundColor: '#4E3D52', borderWidth: 2, borderColor: '#FFF1E4' }}><Ionicons name="lock-closed" size={20} color="#FFF1E4" /></View> : null}
                   {selected && unlocked ? <Pill label="ФОКУС" color={COLORS.roseLight} textColor={COLORS.plum} style={{ position: 'absolute', top: 5, right: 5 }} /> : null}
                 </View>
