@@ -153,11 +153,15 @@ export default function ClubRoomScreen() {
         </View>
         <View style={{ alignItems: 'flex-end', gap: 5 }}>
           <Pill label={`КЛУБ · УР. ${progress.level}`} color={COLORS.plum} textColor="#FFF" />
-          <Pressable onPress={() => navigation.navigate('Settings')} style={{ flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 8, paddingVertical: 4, backgroundColor: COLORS.goldLight, borderWidth: 1, borderColor: '#D9B975', borderRadius: 3 }}>
-            <Ionicons name="sparkles" color="#9A7135" size={13} />
-            <Text style={{ color: '#8C682F', fontSize: 12, fontWeight: '900' }}>{club?.coins || 0}</Text>
-            <Ionicons name="settings-outline" size={15} color={COLORS.plum} style={{ marginLeft: 4 }} />
-          </Pressable>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
+            <View accessibilityRole="text" accessibilityLabel={`Баланс: ${club?.coins || 0} монет`} style={{ flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 8, paddingVertical: 6, backgroundColor: COLORS.goldLight, borderWidth: 1, borderColor: '#D9B975', borderRadius: 3 }}>
+              <Ionicons name="cash-outline" color="#9A7135" size={15} />
+              <Text style={{ color: '#8C682F', fontSize: 12, fontWeight: '900' }}>{club?.coins || 0} монет</Text>
+            </View>
+            <Pressable accessibilityRole="button" accessibilityLabel="Настройки" onPress={() => navigation.navigate('Settings')} style={{ width: 32, height: 32, alignItems: 'center', justifyContent: 'center', backgroundColor: COLORS.goldLight, borderWidth: 1, borderColor: '#D9B975', borderRadius: 3 }}>
+              <Ionicons name="settings-outline" size={16} color={COLORS.plum} />
+            </Pressable>
+          </View>
         </View>
       </View>
 
