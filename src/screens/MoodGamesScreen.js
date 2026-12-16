@@ -1,8 +1,10 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Alert, Pressable, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
+import { showDialog, showError } from '../components/GameDialog';
 import { useFocusEffect, useNavigation, useRoute } from '@react-navigation/native';
 import PixelCharacter from '../components/PixelCharacter';
-import { Card, GameButton, Pill, ProgressBar, Screen, useUiSound } from '../components/ui';
+import { HeroPanel, IconTile, LOOK, PageHeader, Tag } from '../components/ClubUi';
+import { Card, cardStyle, EmptyState, GameButton, Pill, ProgressBar, Screen, SectionTitle, useUiSound } from '../components/ui';
 import { COLORS, MEMBERS, MOOD_GAMES, MOOD_GAMES_PER_DAY } from '../utils/constants';
 import { useGameStore } from '../store/gameStore';
 
@@ -74,6 +76,9 @@ function makeRound(gameId) {
   return { prompt: 'Открой три пары открыток', tiles: shuffle([...pairSymbols, ...pairSymbols]) };
 }
 
+// Square or word the player taps during a game.
+const tile = (pressed, style) => ({ alignItems: 'center', justifyContent: 'center', borderRadius: 13, borderWidth: 2, borderColor: COLORS.plumDark, backgroundColor: '#F4EBF6', transform: [{ scale: pressed ? 0.95 : 1 }], ...style });
+
 function todayKey() {
   const date = new Date();
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
@@ -133,17 +138,17 @@ export default function MoodGamesScreen() {
     } catch (error) {
       finishedRef.current = false;
       setPhase('menu');
-      Alert.alert('Не удалось сохранить игру', error.message || 'Попробуй ещё раз.');
+      showError('Не удалось сохранить игру', error);
     }
   };
 
   const startGame = (id) => {
     if (!care || care.mood >= 100) {
-      Alert.alert('Настроение уже отличное', 'Сыграй, когда настроение участницы немного снизится.');
+      showDialog({ memberId: member.id, title: 'Настроение уже отличное', message: 'Сыграй, когда настроение участницы немного снизится.' });
       return;
     }
     if (playsLeft <= 0) {
-      Alert.alert('Лимит на сегодня', 'Три игры для настроения уже сыграны. Загляни завтра!');
+      showDialog({ icon: '🌙', title: 'На сегодня всё', message: 'Три игры для настроения уже сыграны. Загляни завтра!' });
       return;
     }
     clearTimeout(timerRef.current);
@@ -246,74 +251,74 @@ export default function MoodGamesScreen() {
       : (round / 5) * 100;
 
   return (
-    <Screen contentStyle={{ gap: 12 }}>
-      <Pressable onPress={() => navigation.goBack()} style={{ flexDirection: 'row', alignItems: 'center', gap: 7 }}>
-        <Text style={{ color: COLORS.plum, fontSize: 13, fontWeight: '900' }}>‹ Назад в клуб</Text>
-      </Pressable>
+    <Screen>
+      <PageHeader eyebrow="LIGHT MUSIC CLUB / MOOD" title={`Игры · ${member.shortName}`} subtitle="Поднимают настроение, но не дают монеты." onBack={() => navigation.goBack()} right={<Tag label={`🎮 ${playsLeft}/${MOOD_GAMES_PER_DAY}`} />} />
 
-      <Card style={{ flexDirection: 'row', alignItems: 'center', gap: 11 }}>
-        <PixelCharacter memberId={member.id} state={phase === 'result' ? 'happy' : 'idle'} size={64} reduceMotion={settings.reducedAnimations} />
-        <View style={{ flex: 1, gap: 4 }}>
-          <Text style={{ color: COLORS.ink, fontSize: 15, fontWeight: '900' }}>Игры для {member.shortName}</Text>
-          <Text style={{ color: COLORS.muted, fontSize: 10 }}>Короткие игры поднимают настроение, но не дают монеты.</Text>
-          <ProgressBar value={care?.mood || 0} color={COLORS.rose} height={8} />
-          <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-            <Text style={{ color: COLORS.plum, fontSize: 9, fontWeight: '900' }}>Настроение: {care?.mood || 0}%</Text>
-            <Pill label={`${playsLeft}/${MOOD_GAMES_PER_DAY} ИГР`} color={COLORS.goldLight} textColor="#8C682F" />
+      <HeroPanel>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 13 }}>
+          <PixelCharacter memberId={member.id} state={phase === 'result' ? 'happy' : 'idle'} size={84} reduceMotion={settings.reducedAnimations} />
+          <View style={{ flex: 1, gap: 7 }}>
+            <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+              <Text style={{ color: LOOK.cream, fontSize: 15, fontWeight: '900' }}>Настроение</Text>
+              <Text style={{ color: LOOK.gold, fontSize: 15, fontWeight: '900' }}>{care?.mood || 0}%</Text>
+            </View>
+            <ProgressBar value={care?.mood || 0} color={COLORS.rose} track={LOOK.darkDeep} border="#1E1626" />
+            <Text style={{ color: LOOK.soft, fontSize: 12, lineHeight: 17 }}>{`Осталось игр сегодня: ${playsLeft}`}</Text>
           </View>
         </View>
-      </Card>
+      </HeroPanel>
 
       {!isUnlocked ? (
-        <Card><Text style={{ color: COLORS.ink, fontWeight: '900' }}>Эта участница ещё не в клубе.</Text></Card>
+        <EmptyState emoji="🔒" title="Эта участница ещё не в клубе" description="Её можно найти в Радио клуба." />
       ) : phase === 'menu' ? (
         <>
-          <Text style={{ color: COLORS.ink, fontSize: 17, fontWeight: '900' }}>Выбери мини-игру</Text>
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 10 }}>
-            {MOOD_GAMES.map((entry) => (
-              <Pressable key={entry.id} disabled={busy || playsLeft <= 0 || (care?.mood || 0) >= 100} onPress={() => startGame(entry.id)} style={{ width: '48.5%', opacity: busy || playsLeft <= 0 || (care?.mood || 0) >= 100 ? 0.55 : 1 }}>
-                <Card style={{ minHeight: 128, gap: 6 }} padding={11}>
-                  <Text style={{ fontSize: 26 }}>{entry.icon}</Text>
-                  <Text style={{ color: COLORS.ink, fontSize: 11, fontWeight: '900' }}>{entry.title}</Text>
-                  <Text style={{ color: COLORS.muted, fontSize: 9, lineHeight: 13 }}>{entry.description}</Text>
-                </Card>
-              </Pressable>
-            ))}
+          <SectionTitle title="Выбери мини-игру" />
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 12 }}>
+            {MOOD_GAMES.map((entry) => {
+              const closed = busy || playsLeft <= 0 || (care?.mood || 0) >= 100;
+              return (
+                <Pressable key={entry.id} testID={`mood-${entry.id}`} accessibilityRole="button" disabled={closed} onPress={() => startGame(entry.id)} style={({ pressed }) => ({ ...cardStyle(pressed), width: '48.3%', minHeight: 148, padding: 12, gap: 6, opacity: closed ? 0.55 : 1 })}>
+                  <IconTile icon={entry.icon} color="#EBDDF3" />
+                  <Text style={{ color: COLORS.ink, fontSize: 14, fontWeight: '900' }}>{entry.title}</Text>
+                  <Text style={{ color: COLORS.muted, fontSize: 12, lineHeight: 16 }}>{entry.description}</Text>
+                </Pressable>
+              );
+            })}
           </View>
-          {care?.mood >= 100 ? <Card><Text style={{ color: COLORS.plum, fontSize: 11, textAlign: 'center' }}>Настроение на максимуме! Приходи снова, когда она соскучится по играм.</Text></Card> : playsLeft <= 0 ? <Card><Text style={{ color: COLORS.plum, fontSize: 11, textAlign: 'center' }}>Все три игры на сегодня пройдены. Настроение понемногу снижается со временем — загляни завтра.</Text></Card> : null}
+          {care?.mood >= 100 ? <Card><Text style={{ color: COLORS.plum, fontSize: 13, lineHeight: 19, textAlign: 'center' }}>Настроение на максимуме! Приходи снова, когда она соскучится по играм.</Text></Card> : playsLeft <= 0 ? <Card><Text style={{ color: COLORS.plum, fontSize: 13, lineHeight: 19, textAlign: 'center' }}>Все три игры на сегодня пройдены. Настроение понемногу снижается со временем — загляни завтра.</Text></Card> : null}
         </>
       ) : phase === 'playing' || phase === 'saving' ? (
         <Card style={{ alignItems: 'center', gap: 10 }}>
-          <Text style={{ color: COLORS.plum, fontSize: 9, fontWeight: '900', letterSpacing: 1.2 }}>{game?.title?.toUpperCase()}</Text>
-          <Text style={{ color: COLORS.ink, fontSize: 17, fontWeight: '900' }}>{gameId === 'pairs' ? `ПОПЫТКА ${pairMoves}/6` : gameId === 'phrase' ? `СЛОВО ${Math.min(phraseProgress + 1, roundData?.words?.length || 4)}/${roundData?.words?.length || 4}` : `РАУНД ${round + 1}/5`}</Text>
-          <ProgressBar value={progressValue} color={COLORS.gold} height={9} />
-          <Text style={{ color: COLORS.muted, fontSize: 10, textAlign: 'center' }}>{message}</Text>
+          <Text style={{ color: COLORS.plum, fontSize: 13, fontWeight: '900' }}>{game?.icon} {game?.title}</Text>
+          <Text style={{ color: COLORS.ink, fontSize: 17, fontWeight: '900' }}>{gameId === 'pairs' ? `Попытка ${pairMoves}/6` : gameId === 'phrase' ? `Слово ${Math.min(phraseProgress + 1, roundData?.words?.length || 4)}/${roundData?.words?.length || 4}` : `Раунд ${round + 1}/5`}</Text>
+          <ProgressBar value={progressValue} color={COLORS.gold} />
+          <Text style={{ color: COLORS.muted, fontSize: 13, lineHeight: 18, textAlign: 'center' }}>{message}</Text>
 
           {gameId === 'star' || gameId === 'odd' ? (
             <>
-              <Text style={{ color: COLORS.plum, fontSize: 12, fontWeight: '900' }}>{roundData?.prompt}</Text>
+              <Text style={{ color: COLORS.plum, fontSize: 15, fontWeight: '900' }}>{roundData?.prompt}</Text>
               <View style={{ width: '100%', flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 7 }}>
-                {roundData?.tiles.map((symbol, index) => <Pressable key={index} onPress={() => selectChoice(index)} style={{ width: '30%', aspectRatio: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: '#F2E8F2', borderWidth: 2, borderColor: COLORS.plumDark }}><Text style={{ fontSize: 26 }}>{symbol}</Text></Pressable>)}
+                {roundData?.tiles.map((symbol, index) => <Pressable key={index} onPress={() => selectChoice(index)} style={({ pressed }) => tile(pressed, { width: '30%', aspectRatio: 1 })}><Text style={{ fontSize: 26 }}>{symbol}</Text></Pressable>)}
               </View>
             </>
           ) : null}
 
           {gameId === 'count' ? (
             <>
-              <Text style={{ color: COLORS.plum, fontSize: 12, fontWeight: '900', textAlign: 'center' }}>{roundData?.prompt}</Text>
+              <Text style={{ color: COLORS.plum, fontSize: 15, fontWeight: '900', textAlign: 'center' }}>{roundData?.prompt}</Text>
               <View style={{ width: '100%', flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 5 }}>
-                {roundData?.tiles.map((symbol, index) => <View key={index} style={{ width: '22%', aspectRatio: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: '#F2E8F2', borderWidth: 1, borderColor: COLORS.line }}><Text style={{ fontSize: 21 }}>{symbol}</Text></View>)}
+                {roundData?.tiles.map((symbol, index) => <View key={index} style={{ width: '22%', aspectRatio: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: '#F4EBF6', borderWidth: 1.5, borderRadius: 10, borderColor: '#CDB9C6' }}><Text style={{ fontSize: 21 }}>{symbol}</Text></View>)}
               </View>
               <View style={{ width: '100%', flexDirection: 'row', justifyContent: 'center', gap: 7 }}>
-                {roundData?.choices.map((choice, index) => <Pressable key={`${choice}-${index}`} onPress={() => selectChoice(index)} style={{ minWidth: 52, minHeight: 44, alignItems: 'center', justifyContent: 'center', backgroundColor: COLORS.goldLight, borderWidth: 2, borderColor: '#A77C40' }}><Text style={{ color: COLORS.ink, fontWeight: '900', fontSize: 15 }}>{choice}</Text></Pressable>)}
+                {roundData?.choices.map((choice, index) => <Pressable key={`${choice}-${index}`} onPress={() => selectChoice(index)} style={({ pressed }) => tile(pressed, { minWidth: 56, minHeight: 48, backgroundColor: '#FBE9BF' })}><Text style={{ color: COLORS.ink, fontWeight: '900', fontSize: 15 }}>{choice}</Text></Pressable>)}
               </View>
             </>
           ) : null}
 
           {gameId === 'quiz' ? (
             <View style={{ width: '100%', gap: 8 }}>
-              <Text style={{ color: COLORS.plum, fontSize: 13, fontWeight: '900', textAlign: 'center' }}>{roundData?.prompt}</Text>
-              {roundData?.choices.map((choice, index) => <Pressable key={choice} onPress={() => selectChoice(index)} style={{ padding: 11, backgroundColor: '#F2E8F2', borderWidth: 1, borderColor: COLORS.plum }}><Text style={{ color: COLORS.ink, fontSize: 11, fontWeight: '800', textAlign: 'center' }}>{choice}</Text></Pressable>)}
+              <Text style={{ color: COLORS.plum, fontSize: 15, fontWeight: '900', textAlign: 'center' }}>{roundData?.prompt}</Text>
+              {roundData?.choices.map((choice, index) => <Pressable key={choice} onPress={() => selectChoice(index)} style={({ pressed }) => tile(pressed, { minHeight: 48, paddingHorizontal: 12 })}><Text style={{ color: COLORS.ink, fontSize: 14, fontWeight: '800', textAlign: 'center' }}>{choice}</Text></Pressable>)}
             </View>
           ) : null}
 
@@ -321,7 +326,7 @@ export default function MoodGamesScreen() {
             <View style={{ width: '100%', flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 8 }}>
               {roundData?.tiles.map((symbol, index) => {
                 const visible = revealed.includes(index) || matched.includes(index);
-                return <Pressable key={index} disabled={visible || revealed.length >= 2 || phase === 'saving'} onPress={() => selectPairCard(index)} style={{ width: '29%', aspectRatio: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: matched.includes(index) ? COLORS.mintLight : visible ? COLORS.goldLight : COLORS.lavenderLight, borderWidth: 2, borderColor: COLORS.plumDark }}><Text style={{ fontSize: 27 }}>{visible ? symbol : '♫'}</Text></Pressable>;
+                return <Pressable key={index} disabled={visible || revealed.length >= 2 || phase === 'saving'} onPress={() => selectPairCard(index)} style={({ pressed }) => tile(pressed, { width: '30%', aspectRatio: 1, backgroundColor: matched.includes(index) ? '#DDF0E1' : visible ? '#FBE9BF' : '#EBDDF3' })}><Text style={{ fontSize: 27 }}>{visible ? symbol : '♫'}</Text></Pressable>;
               })}
             </View>
           ) : null}
@@ -329,28 +334,27 @@ export default function MoodGamesScreen() {
           {gameId === 'phrase' ? (
             <View style={{ width: '100%', gap: 10, alignItems: 'center' }}>
               <View style={{ minHeight: 45, flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 6 }}>
-                {roundData?.words.map((word, index) => <Pill key={`${word}-${index}`} label={index < phraseProgress ? word : '···'} color={index < phraseProgress ? COLORS.mintLight : '#EEE8F6'} />)}
+                {roundData?.words.map((word, index) => <Pill key={`${word}-${index}`} label={index < phraseProgress ? word : '···'} color={index < phraseProgress ? '#DDF0E1' : '#EBDDF3'} textColor={index < phraseProgress ? '#2F6340' : '#6A4A86'} />)}
               </View>
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 7 }}>
-                {roundData?.tiles.map((word, index) => <Pressable key={`${word}-${index}`} disabled={phraseWordsUsed.includes(index) || phase === 'saving'} onPress={() => selectPhraseWord(word, index)} style={{ paddingHorizontal: 12, paddingVertical: 10, backgroundColor: phraseWordsUsed.includes(index) ? '#E5DFDB' : COLORS.roseLight, borderWidth: 1, borderColor: COLORS.plum }}><Text style={{ color: COLORS.ink, fontWeight: '900', fontSize: 11 }}>{word}</Text></Pressable>)}
+                {roundData?.tiles.map((word, index) => <Pressable key={`${word}-${index}`} disabled={phraseWordsUsed.includes(index) || phase === 'saving'} onPress={() => selectPhraseWord(word, index)} style={({ pressed }) => tile(pressed, { minHeight: 46, paddingHorizontal: 13, backgroundColor: phraseWordsUsed.includes(index) ? '#EFE7E4' : '#FBE0E6', opacity: phraseWordsUsed.includes(index) ? 0.5 : 1 })}><Text style={{ color: COLORS.ink, fontWeight: '900', fontSize: 14 }}>{word}</Text></Pressable>)}
               </View>
-              <Text style={{ color: COLORS.muted, fontSize: 9 }}>Ошибки: {misses}/3</Text>
             </View>
           ) : null}
 
-          <Text style={{ color: COLORS.muted, fontSize: 9 }}>Очки: {score} · Ошибки: {misses}</Text>
-          {phase === 'saving' ? <Text style={{ color: COLORS.plum, fontSize: 10, fontWeight: '900' }}>Сохраняем настроение…</Text> : <GameButton title="ВЫЙТИ ИЗ ИГРЫ" variant="ghost" compact onPress={leaveGame} />}
+          <Text style={{ color: COLORS.muted, fontSize: 13 }}>Очки: {score} · Ошибки: {misses}{gameId === 'phrase' ? '/3' : ''}</Text>
+          {phase === 'saving' ? <Text style={{ color: COLORS.plum, fontSize: 13, fontWeight: '900' }}>Сохраняем настроение…</Text> : <GameButton title="Выйти из игры" variant="quiet" style={{ alignSelf: 'stretch' }} onPress={leaveGame} />}
         </Card>
       ) : (
         <Card style={{ alignItems: 'center', gap: 10 }}>
           <Text style={{ fontSize: 38 }}>{game?.icon || '🎉'}</Text>
           <Text style={{ color: COLORS.ink, fontSize: 22, fontWeight: '900' }}>{result?.score}/{result?.maxScore}</Text>
-          <Text style={{ color: COLORS.muted, fontSize: 11, textAlign: 'center' }}>Настроение {result?.reward?.moodGain > 0 ? `выросло на ${result.reward.moodGain}%` : 'уже на максимуме'}.</Text>
-          <ProgressBar value={result?.reward?.mood || care?.mood || 0} color={COLORS.rose} height={10} />
-          <Pill label={`НАСТРОЕНИЕ · ${result?.reward?.mood || care?.mood || 0}%`} color={COLORS.roseLight} textColor={COLORS.plum} />
-          <Text style={{ color: COLORS.muted, fontSize: 9, textAlign: 'center' }}>За одну игру можно получить до +25% настроения. Осталось игр сегодня: {playsLeft}.</Text>
-          {playsLeft > 0 && (care?.mood || 0) < 100 ? <GameButton title="ВЫБРАТЬ ЕЩЁ ИГРУ" variant="soft" onPress={leaveGame} /> : null}
-          <GameButton title="ВЕРНУТЬСЯ В КЛУБ" variant="ghost" onPress={() => navigation.goBack()} />
+          <Text style={{ color: COLORS.muted, fontSize: 14, textAlign: 'center' }}>Настроение {result?.reward?.moodGain > 0 ? `выросло на ${result.reward.moodGain}%` : 'уже на максимуме'}.</Text>
+          <ProgressBar value={result?.reward?.mood || care?.mood || 0} color={COLORS.rose} />
+          <Pill label={`Настроение · ${result?.reward?.mood || care?.mood || 0}%`} color="#FBE0E6" textColor="#93375A" style={{ alignSelf: 'center' }} />
+          <Text style={{ color: COLORS.muted, fontSize: 12, lineHeight: 17, textAlign: 'center' }}>За одну игру можно получить до +25% настроения. Осталось игр сегодня: {playsLeft}.</Text>
+          {playsLeft > 0 && (care?.mood || 0) < 100 ? <GameButton title="Выбрать ещё игру" style={{ alignSelf: 'stretch' }} onPress={leaveGame} /> : null}
+          <GameButton title="Вернуться в клуб" variant="quiet" style={{ alignSelf: 'stretch' }} onPress={() => navigation.goBack()} />
         </Card>
       )}
     </Screen>

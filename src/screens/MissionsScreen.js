@@ -2,16 +2,16 @@ import React, { useState } from 'react';
 import { useNavigation } from '@react-navigation/native';
 import { Text, View } from 'react-native';
 import QuestCard from '../components/QuestCard';
-import { Card, EmptyState, GameButton, ProgressBar, Screen } from '../components/ui';
+import { Chip, HeroPanel, LOOK, Meter, PageHeader } from '../components/ClubUi';
+import { EmptyState, Screen } from '../components/ui';
 import { COLORS } from '../utils/constants';
 import { useGameStore } from '../store/gameStore';
-import { getDateLabel } from '../utils/date';
 import { formatTimeLeft, isOpen, isRecentlyCompleted } from '../quests/catalog';
 import { useNow } from '../quests/useQuestClock';
 
 const SECTIONS = [
   { type: 'daily', title: 'Ежедневные', icon: '☀️', color: COLORS.rose, done: 'Все ежедневные миссии выполнены!' },
-  { type: 'weekly', title: 'Еженедельные', icon: '📅', color: COLORS.gold, done: 'Все еженедельные миссии выполнены!' },
+  { type: 'weekly', title: 'Еженедельные', icon: '📅', color: LOOK.gold, done: 'Все еженедельные миссии выполнены!' },
 ];
 
 export default function MissionsScreen() {
@@ -26,22 +26,18 @@ export default function MissionsScreen() {
 
   return (
     <Screen>
-      <View>
-        <Text style={{ color: COLORS.muted, fontSize: 11, textTransform: 'capitalize' }}>{getDateLabel()}</Text>
-        <Text style={{ color: COLORS.ink, fontSize: 25, fontWeight: '900', marginTop: 2 }}>Миссии клуба</Text>
-        <Text style={{ color: COLORS.muted, fontSize: 11, marginTop: 2 }}>Просто играй: прогресс и награды засчитываются сами.</Text>
-      </View>
+      <PageHeader eyebrow="LIGHT MUSIC CLUB / MISSIONS" title="Миссии клуба" subtitle="Просто играй: награды засчитываются сами." />
 
-      <View style={{ flexDirection: 'row', gap: 7 }}>
-        <GameButton title="Задания" variant={tab === 'open' ? 'primary' : 'ghost'} compact style={{ flex: 1 }} onPress={() => setTab('open')} />
-        <GameButton title={`Выполненные · ${completed.length}`} variant={tab === 'completed' ? 'primary' : 'ghost'} compact style={{ flex: 1 }} onPress={() => setTab('completed')} />
+      <View style={{ flexDirection: 'row', gap: 8 }}>
+        <Chip label="Задания" selected={tab === 'open'} style={{ flex: 1 }} onPress={() => setTab('open')} />
+        <Chip label={`Выполненные · ${completed.length}`} selected={tab === 'completed'} style={{ flex: 1.3 }} onPress={() => setTab('completed')} />
       </View>
 
       {tab === 'open' ? SECTIONS.map((section) => (
         <QuestSection key={section.type} section={section} quests={quests.filter((quest) => quest.quest_type === section.type && Date.parse(quest.expires_at) > now)} now={now} onOpen={openQuest} />
       )) : completed.length ? (
         <View style={{ gap: 10 }}>
-          <Text style={{ color: COLORS.muted, fontSize: 11 }}>Выполненные миссии хранятся здесь сутки, потом исчезают.</Text>
+          <Text style={{ color: COLORS.muted, fontSize: 13, lineHeight: 18 }}>Выполненные миссии хранятся здесь сутки, потом исчезают.</Text>
           {completed.map((quest) => <QuestCard key={quest.id} quest={quest} now={now} />)}
         </View>
       ) : (
@@ -59,20 +55,22 @@ function QuestSection({ section, quests, now, onOpen }) {
   const timeLeft = formatTimeLeft(Date.parse(quests[0].expires_at) - now);
   return (
     <View testID={`section-${section.type}`} style={{ gap: 10 }}>
-      <Card padding={13}>
+      <HeroPanel style={{ gap: 10 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 11 }}>
-          <Text style={{ fontSize: 25 }}>{section.icon}</Text>
+          <View style={{ width: 46, height: 46, borderRadius: 13, borderWidth: 2, borderColor: LOOK.gold, backgroundColor: '#64496F', alignItems: 'center', justifyContent: 'center' }}><Text style={{ fontSize: 23 }}>{section.icon}</Text></View>
           <View style={{ flex: 1 }}>
-            <Text style={{ color: COLORS.ink, fontWeight: '900', fontSize: 17 }}>{section.title}</Text>
-            <Text style={{ color: COLORS.muted, fontSize: 11, marginTop: 2 }}>{`Обновятся через ${timeLeft}`}</Text>
-          </View>
-          <View style={{ alignItems: 'flex-end' }}>
-            <Text style={{ color: COLORS.ink, fontWeight: '900', fontSize: 15 }}>{`${done.length} из ${quests.length}`}</Text>
-            <Text style={{ color: '#9A6B22', fontWeight: '900', fontSize: 11, marginTop: 2 }}>{`● ${coins(done)}/${coins(quests)} монет`}</Text>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+              <Text style={{ flex: 1, color: LOOK.cream, fontWeight: '900', fontSize: 17 }}>{section.title}</Text>
+              <Text style={{ color: LOOK.cream, fontWeight: '900', fontSize: 16 }}>{`${done.length} из ${quests.length}`}</Text>
+            </View>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', columnGap: 8, marginTop: 1 }}>
+              <Text style={{ color: LOOK.soft, fontSize: 12 }}>{`Обновятся через ${timeLeft}`}</Text>
+              <Text style={{ color: LOOK.gold, fontWeight: '900', fontSize: 12 }}>{`◉ ${coins(done)}/${coins(quests)} монет`}</Text>
+            </View>
           </View>
         </View>
-        <View style={{ marginTop: 10 }}><ProgressBar value={(done.length / quests.length) * 100} color={section.color} /></View>
-      </Card>
+        <Meter value={(done.length / quests.length) * 100} color={section.color} track={LOOK.darkDeep} border="#1E1626" />
+      </HeroPanel>
       {open.length ? open.map((quest) => <QuestCard key={quest.id} quest={quest} now={now} onOpen={onOpen} />) : (
         <EmptyState emoji="🎉" title={section.done} description={`Новые появятся через ${timeLeft}.`} />
       )}

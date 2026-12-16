@@ -149,7 +149,7 @@ export default function GachaRevealModal({ visible, count, coins = 0, pityCount 
           <View style={{ width: panelWidth, gap: 12 }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', minHeight: 40 }}>
               <View style={{ flex: 1 }}>
-                <Text style={{ color: NIGHT.gold, fontSize: 10, fontWeight: '900', letterSpacing: 2 }}>LIGHT MUSIC CLUB · RADIO</Text>
+                <Text style={{ color: NIGHT.gold, fontSize: 11, fontWeight: '900', letterSpacing: 2 }}>LIGHT MUSIC CLUB · RADIO</Text>
                 <Text testID="gacha-title" style={{ color: NIGHT.cream, fontSize: 25, fontWeight: '900', marginTop: 2 }}>{title}</Text>
               </View>
               {phase === 'confirm' || phase === 'revealed' || phase === 'error' ? (
@@ -186,7 +186,7 @@ export default function GachaRevealModal({ visible, count, coins = 0, pityCount 
                     <ProgressBar value={(pityCount / GACHA_PITY_LIMIT) * 100} color={COLORS.gold} track="#3A2947" height={9} />
                   </View>
                 </View>
-                <BigButton testID="gacha-start" title={`${single ? 'КРУТИТЬ' : 'КРУТИТЬ ×10'} · ${price} МОНЕТ`} icon="✦" disabled={coins < price} onPress={() => { start(); }} />
+                <BigButton testID="gacha-start" title={`${single ? 'Крутить' : 'Крутить ×10'} · ${price} монет`} icon="✦" disabled={coins < price} onPress={() => { start(); }} />
                 <Text style={{ color: NIGHT.soft, fontSize: 11, textAlign: 'center' }}>{`Баланс: ${coins} · останется ${Math.max(0, coins - price)}`}</Text>
               </>
             ) : null}
@@ -200,7 +200,7 @@ export default function GachaRevealModal({ visible, count, coins = 0, pityCount 
             {phase === 'error' ? (
               <>
                 <Text style={{ color: NIGHT.cream, fontSize: 14, lineHeight: 20, textAlign: 'center' }}>{error}</Text>
-                <BigButton testID="gacha-continue" title="ЗАКРЫТЬ" icon="✕" onPress={onClose} />
+                <BigButton testID="gacha-continue" title="Закрыть" icon="✕" onPress={onClose} />
               </>
             ) : null}
 
@@ -216,7 +216,7 @@ export default function GachaRevealModal({ visible, count, coins = 0, pityCount 
                   </View>
                 )}
                 <Text style={{ color: NIGHT.soft, fontSize: 11, textAlign: 'center' }}>{result.allCollected ? 'Весь состав клуба собран!' : `Гарантия участницы: ${result.pullsSinceCharacter}/${GACHA_PITY_LIMIT} · баланс ${coins}`}</Text>
-                <BigButton testID="gacha-continue" title="ЗАБРАТЬ" icon="♫" onPress={onClose} />
+                <BigButton testID="gacha-continue" title="Забрать" icon="♫" onPress={onClose} />
                 {canRepeat ? <GameButton title={`Крутить ещё${single ? '' : ' ×10'} · ${price} монет`} variant="soft" onPress={() => { start(); }} /> : null}
               </>
             ) : null}

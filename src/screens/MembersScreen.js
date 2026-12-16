@@ -1,17 +1,28 @@
 import React from 'react';
-import { Alert, Pressable, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useNavigation } from '@react-navigation/native';
+import { HeroPanel, LOOK, Meter, PageHeader, Spotlight, Tag } from '../components/ClubUi';
+import { showDialog } from '../components/GameDialog';
+import { PopupButton } from '../components/Popup';
 import { useHoldMissionToasts } from '../components/MissionToast';
 import PixelCharacter from '../components/PixelCharacter';
 import GachaRevealModal from '../components/GachaRevealModal';
-import { GameButton, PixelPanel, Pill, ProgressBar, Screen } from '../components/ui';
+import { Screen, useUiSound } from '../components/ui';
+import { INSTRUMENT_ICONS, INSTRUMENT_SOUNDS } from '../utils/characters';
 import { COLORS, GACHA_BACKGROUND_CHANCE, GACHA_BATCH_SIZE, GACHA_CHARACTER_CHANCE, GACHA_FOOD_CHANCE, GACHA_ITEM_CHANCE, GACHA_PITY_LIMIT, GACHA_PULL_COST, MEMBERS } from '../utils/constants';
 import { useGameStore } from '../store/gameStore';
 import { getBondRank } from '../services/ProgressService';
 
+const percent = (chance) => `${Math.round(chance * 100)}%`;
+const CHANCES = [
+  ['Героиня', GACHA_CHARACTER_CHANCE, '#FFD166'], ['Фон', GACHA_BACKGROUND_CHANCE, '#FF8FC7'],
+  ['Предмет', GACHA_ITEM_CHANCE, '#C4AEFF'], ['Еда', GACHA_FOOD_CHANCE, '#7FE0A8'],
+];
+
 export default function MembersScreen() {
   const navigation = useNavigation();
+  const play = useUiSound();
   const members = useGameStore((s) => s.members);
   const inventory = useGameStore((s) => s.inventory);
   const profile = useGameStore((s) => s.profile);
@@ -21,76 +32,97 @@ export default function MembersScreen() {
   const busy = useGameStore((s) => s.busy);
   const pullCharacters = useGameStore((s) => s.pullCharacters);
   const [activePull, setActivePull] = React.useState(null);
+  const [shakes, setShakes] = React.useState({}); // taps on members who have not joined
   const unlockedCount = members.filter((member) => member.is_unlocked === 1 || member.is_unlocked === true).length;
   const pityCount = gacha?.pulls_since_character || 0;
   const coins = club?.coins || 0;
   const allCollected = unlockedCount >= MEMBERS.length;
-
-  const confirmPull = (count) => setActivePull(count);
   useHoldMissionToasts(activePull !== null);
+
+  const openMember = (member, unlocked) => {
+    if (unlocked) {
+      play(INSTRUMENT_SOUNDS[member.id]);
+      navigation.navigate('MemberDetails', { memberId: member.id });
+      return;
+    }
+    setShakes((value) => ({ ...value, [member.id]: (value[member.id] || 0) + 1 }));
+    showDialog({
+      tone: 'locked', memberId: member.id, silhouette: true, title: 'Она ещё не в клубе',
+      message: 'Поймай её сигнал в Радио клуба.',
+      rows: [{ label: 'Шанс за крутку', value: percent(GACHA_CHARACTER_CHANCE) }, { label: 'Круток до гарантии', value: String(Math.max(0, GACHA_PITY_LIMIT - pityCount)) }],
+    });
+  };
 
   return (
     <Screen>
-      <View>
-        <Text style={{ color: COLORS.plum, fontSize: 9, fontWeight: '900', letterSpacing: 1.5 }}>LIGHT MUSIC CLUB / ROSTER</Text>
-        <Text style={{ color: COLORS.ink, fontSize: 25, fontWeight: '900', marginTop: 3 }}>Герои клуба</Text>
-        <Text style={{ color: COLORS.muted, fontSize: 11, marginTop: 3 }}>Знакомься с участницами и укрепляй дружбу.</Text>
-      </View>
+      <PageHeader eyebrow="LIGHT MUSIC CLUB / ROSTER" title="Герои клуба" subtitle="Знакомься и укрепляй дружбу." right={<Tag label={`${unlockedCount} из ${MEMBERS.length}`} color="#DDF0E1" textColor="#2F6340" />} />
 
-      <PixelPanel dark style={{ gap: 9 }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-          <View style={{ width: 42, height: 42, backgroundColor: '#75627A', borderWidth: 2, borderColor: '#F6DEDC', alignItems: 'center', justifyContent: 'center' }}><Text style={{ fontSize: 24 }}>📻</Text></View>
+      <HeroPanel style={{ gap: 12 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+          <View style={{ width: 52, height: 52, borderRadius: 15, borderWidth: 2, borderColor: LOOK.gold, backgroundColor: '#64496F', alignItems: 'center', justifyContent: 'center' }}><Text style={{ fontSize: 29 }}>📻</Text></View>
           <View style={{ flex: 1 }}>
-            <Text style={{ color: '#FFF7EF', fontWeight: '900', fontSize: 14 }}>Радио клуба</Text>
-            <Text style={{ color: '#DFD2E3', fontSize: 10, marginTop: 2 }}>{allCollected ? 'Весь состав собран!' : `Новые участницы из круток · ${unlockedCount}/${MEMBERS.length}`}</Text>
+            <Text style={{ color: LOOK.cream, fontWeight: '900', fontSize: 18 }}>Радио клуба</Text>
+            <Text style={{ color: LOOK.soft, fontSize: 12, marginTop: 2 }}>{allCollected ? 'Весь состав собран!' : 'Героини, фоны, предметы и еда'}</Text>
           </View>
-          <Pill label={`◉ ${coins}`} color={COLORS.goldLight} textColor="#8C682F" />
-        </View>
-        <Text style={{ color: '#FFF7EF', fontSize: 10, fontWeight: '800' }}>Персонаж {Math.round(GACHA_CHARACTER_CHANCE * 100)}% · фон {Math.round(GACHA_BACKGROUND_CHANCE * 100)}% · предмет {Math.round(GACHA_ITEM_CHANCE * 100)}% · еда {Math.round(GACHA_FOOD_CHANCE * 100)}% за крутку</Text>
-        <View style={{ gap: 4 }}>
-          <ProgressBar value={(pityCount / GACHA_PITY_LIMIT) * 100} color={COLORS.gold} track="#6B596E" height={9} />
-          <Text style={{ color: '#DFD2E3', fontSize: 9 }}>{allCollected ? `${gacha?.total_pulls || 0} круток всего` : `Гарантия нового персонажа: ${pityCount}/${GACHA_PITY_LIMIT}`}</Text>
+          <Tag label={`◉ ${coins}`} />
         </View>
         {!allCollected ? (
-          <View style={{ flexDirection: 'row', gap: 8 }}>
-            <GameButton title={`Крутка · ${GACHA_PULL_COST}`} icon="✦" variant="gold" compact style={{ flex: 1 }} disabled={busy || coins < GACHA_PULL_COST} loading={busy} onPress={() => confirmPull(1)} />
-            <GameButton title={`${GACHA_BATCH_SIZE} круток · ${GACHA_BATCH_SIZE * GACHA_PULL_COST}`} icon="✦" variant="soft" compact style={{ flex: 1 }} disabled={busy || coins < GACHA_BATCH_SIZE * GACHA_PULL_COST} onPress={() => confirmPull(GACHA_BATCH_SIZE)} />
-          </View>
-        ) : null}
-        <Text style={{ color: '#DFD2E3', fontSize: 9, lineHeight: 14 }}>Монеты за задания можно тратить на крутки. После выпадения гарантия начинается заново.</Text>
-      </PixelPanel>
+          <>
+            <View style={{ flexDirection: 'row', gap: 6 }}>
+              {CHANCES.map(([label, chance, color]) => (
+                <View key={label} style={{ flex: 1, alignItems: 'center', borderRadius: 11, backgroundColor: LOOK.darkDeep, borderWidth: 1.5, borderColor: `${color}88`, paddingVertical: 6 }}>
+                  <Text style={{ color, fontSize: 15, fontWeight: '900' }}>{percent(chance)}</Text>
+                  <Text numberOfLines={1} adjustsFontSizeToFit style={{ color: LOOK.soft, fontSize: 11, marginTop: 1 }}>{label}</Text>
+                </View>
+              ))}
+            </View>
+            <View style={{ gap: 5 }}>
+              <Meter value={(pityCount / GACHA_PITY_LIMIT) * 100} color={LOOK.gold} track={LOOK.darkDeep} border="#1E1626" />
+              <Text style={{ color: LOOK.soft, fontSize: 12 }}>{`Гарантия новой героини: ${pityCount}/${GACHA_PITY_LIMIT}`}</Text>
+            </View>
+            <View style={{ flexDirection: 'row', gap: 9 }}>
+              <PopupButton testID="pull-1" title={`Крутка · ${GACHA_PULL_COST}`} variant="quiet" style={{ flex: 1 }} disabled={busy || coins < GACHA_PULL_COST} onPress={() => setActivePull(1)} />
+              <PopupButton testID="pull-10" title={`${GACHA_BATCH_SIZE} круток · ${GACHA_BATCH_SIZE * GACHA_PULL_COST}`} style={{ flex: 1.3 }} disabled={busy || coins < GACHA_BATCH_SIZE * GACHA_PULL_COST} onPress={() => setActivePull(GACHA_BATCH_SIZE)} />
+            </View>
+          </>
+        ) : <Text style={{ color: LOOK.soft, fontSize: 12 }}>{`Круток сделано: ${gacha?.total_pulls || 0}`}</Text>}
+      </HeroPanel>
 
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 10 }}>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 13 }}>
         {MEMBERS.map((member) => {
           const data = members.find((row) => row.id === member.id) || { bond_points: 0, is_unlocked: 0 };
           const unlocked = data.is_unlocked === 1 || data.is_unlocked === true;
           const rank = getBondRank(data.bond_points);
           const pct = rank.next ? ((data.bond_points - rank.from) / (rank.next - rank.from)) * 100 : 100;
-          const selected = profile?.selected_member_id === member.id;
+          const selected = unlocked && profile?.selected_member_id === member.id;
           return (
-            <Pressable key={member.id} onPress={() => {
-              if (unlocked) navigation.navigate('MemberDetails', { memberId: member.id });
-              else Alert.alert('Героиня пока закрыта', `${member.shortName} может выпасть из Радио клуба. Шанс персонажа — ${Math.round(GACHA_CHARACTER_CHANCE * 100)}% за крутку, гарантия — после ${GACHA_PITY_LIMIT} попыток.`);
-            }} style={{ width: '48.5%' }}>
-              <View style={{ backgroundColor: unlocked ? '#FFF9EF' : '#E7E0E2', borderWidth: selected ? 3 : 2, borderColor: selected ? COLORS.rose : COLORS.plumDark, borderRadius: 4, padding: 9, minHeight: 236 }}>
-                <View style={{ alignItems: 'center', backgroundColor: unlocked ? member.accent + '25' : '#D2C9CF', borderWidth: 1, borderColor: '#C8B6BE', paddingTop: 3, marginBottom: 8, minHeight: 120, justifyContent: 'center' }}>
-                  <PixelCharacter memberId={member.id} size={108} state="idle" reduceMotion={settings.reducedAnimations} accessories={inventory.filter((item) => item.is_equipped && item.equipped_member_id === member.id)} style={{ opacity: unlocked ? 1 : 0.15 }} />
-                  {!unlocked ? <View style={{ position: 'absolute', width: 39, height: 39, alignItems: 'center', justifyContent: 'center', backgroundColor: '#4E3D52', borderWidth: 2, borderColor: '#FFF1E4' }}><Ionicons name="lock-closed" size={20} color="#FFF1E4" /></View> : null}
-                  {selected && unlocked ? <Pill label="ФОКУС" color={COLORS.roseLight} textColor={COLORS.plum} style={{ position: 'absolute', top: 5, right: 5 }} /> : null}
-                </View>
-                <Text style={{ color: COLORS.ink, fontSize: 12, fontWeight: '900' }}>{unlocked ? member.name : '???'}</Text>
-                <Text style={{ color: COLORS.muted, fontSize: 9, marginTop: 3 }}>{unlocked ? member.instrument : 'Персонаж из Радио клуба'}</Text>
+            <Pressable
+              key={member.id}
+              testID={`member-${member.id}`}
+              accessibilityRole="button"
+              accessibilityLabel={unlocked ? member.name : 'Ещё не в клубе'}
+              onPress={() => openMember(member, unlocked)}
+              style={({ pressed }) => ({ width: '48.3%', borderRadius: LOOK.radius, borderWidth: selected ? 3 : 2, borderBottomWidth: 5, borderColor: selected ? '#C2577A' : COLORS.plumDark, backgroundColor: unlocked ? COLORS.paper : '#DDD4DE', overflow: 'hidden', transform: [{ scale: pressed ? 0.96 : 1 }] })}
+            >
+              <View style={{ height: 146, alignItems: 'center', justifyContent: 'flex-end', backgroundColor: unlocked ? `${member.accent}45` : '#B9AABF', overflow: 'hidden' }}>
+                <Spotlight color={unlocked ? member.accent : '#FFFFFF'} size={168} />
+                <PixelCharacter memberId={member.id} size={132} reduceMotion={settings.reducedAnimations} accessories={inventory.filter((item) => item.is_equipped && item.equipped_member_id === member.id)} lively={unlocked} shadow silhouette={!unlocked} reactionKey={shakes[member.id] || 0} style={{ opacity: unlocked ? 1 : 0.75 }} />
+                {!unlocked ? <View style={{ position: 'absolute', bottom: 10, width: 38, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center', backgroundColor: COLORS.plumDark, borderWidth: 2, borderColor: LOOK.gold }}><Ionicons name="lock-closed" size={18} color={LOOK.gold} /></View> : null}
+                {selected ? <Tag label="★ В фокусе" color="#FBE0E6" textColor="#93375A" style={{ position: 'absolute', top: 7, left: 7 }} /> : null}
+              </View>
+              <View style={{ height: 5, backgroundColor: unlocked ? member.accent : '#8E7CA6' }} />
+              <View style={{ padding: 10, gap: 5, minHeight: 96 }}>
+                <Text numberOfLines={1} adjustsFontSizeToFit style={{ color: COLORS.ink, fontSize: 15, fontWeight: '900' }}>{unlocked ? member.name : '???'}</Text>
+                <Text numberOfLines={1} style={{ color: LOOK.text, fontSize: 12 }}>{unlocked ? `${INSTRUMENT_ICONS[member.id]} ${member.instrument}` : 'Ждёт в Радио клуба'}</Text>
                 {unlocked ? (
-                  <>
-                    <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 9, marginBottom: 5 }}>
-                      <Text style={{ color: COLORS.muted, fontSize: 8 }}>♡ {data.bond_points} BP</Text>
-                      <Text style={{ color: COLORS.plum, fontSize: 8, fontWeight: '900' }}>{rank.title}</Text>
+                  <View style={{ gap: 5, marginTop: 3 }}>
+                    <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+                      <Text style={{ color: '#93375A', fontSize: 11, fontWeight: '900' }}>{rank.title}</Text>
+                      <Text style={{ color: LOOK.text, fontSize: 11 }}>♥ {data.bond_points}</Text>
                     </View>
-                    <ProgressBar value={pct} color={COLORS.rose} height={6} />
-                  </>
-                ) : (
-                  <Text style={{ color: COLORS.plum, fontSize: 8, fontWeight: '900', marginTop: 12 }}>★ ПОПРОБУЙ КРУТКУ</Text>
-                )}
+                    <Meter value={pct} height={9} />
+                  </View>
+                ) : null}
               </View>
             </Pressable>
           );

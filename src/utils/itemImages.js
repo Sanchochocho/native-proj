@@ -12,6 +12,7 @@ const ITEM_IMAGES = {
   flower_pot: require('../../assets/items/flower_pot.png'),
   music_stand: require('../../assets/items/music_stand.png'),
   metronome: require('../../assets/items/metronome.png'),
+  clubroom_bg: require('../../assets/room/clubroom_bg.png'),
   spring_room_bg: require('../../assets/room/spring_room_bg.png'),
   evening_room_bg: require('../../assets/room/evening_room_bg.png'),
   autumn_room_bg: require('../../assets/room/autumn_room_bg.png'),
@@ -20,6 +21,7 @@ const ITEM_IMAGES = {
 // Small copies of the room backgrounds: the radio reel shows dozens of cards
 // at once and full-size pictures would make it stutter.
 const THUMBNAILS = {
+  clubroom_bg: require('../../assets/room/thumbs/clubroom_bg.png'),
   spring_room_bg: require('../../assets/room/thumbs/spring_room_bg.png'),
   evening_room_bg: require('../../assets/room/thumbs/evening_room_bg.png'),
   autumn_room_bg: require('../../assets/room/thumbs/autumn_room_bg.png'),

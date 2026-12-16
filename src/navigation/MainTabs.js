@@ -28,20 +28,20 @@ export default function MainTabs() {
         headerShown: false,
         tabBarShowLabel: true,
         tabBarHideOnKeyboard: true,
-        tabBarActiveTintColor: COLORS.plum,
-        tabBarInactiveTintColor: '#A99AA5',
+        tabBarActiveTintColor: COLORS.plumDark,
+        tabBarInactiveTintColor: '#8E7F90',
         tabBarLabel: TITLES[route.name],
-        tabBarLabelStyle: { fontSize: 9, fontWeight: '900', marginBottom: 1 },
+        tabBarLabelStyle: { fontSize: 10, lineHeight: 14, fontWeight: '900', marginTop: 2 },
         tabBarStyle: {
-          height: 61 + insets.bottom,
+          height: 68 + insets.bottom,
           paddingTop: 5,
           paddingBottom: Math.max(5, insets.bottom),
-          backgroundColor: '#FFF9EF',
-          borderTopColor: '#4B394D',
+          backgroundColor: COLORS.paper,
+          borderTopColor: COLORS.plumDark,
           borderTopWidth: 2,
         },
         tabBarIcon: ({ color, focused }) => (
-          <View style={{ width: 31, height: 25, borderWidth: focused ? 1 : 0, borderColor: COLORS.plum, borderRadius: 3, alignItems: 'center', justifyContent: 'center', backgroundColor: focused ? '#E9DDEE' : 'transparent' }}>
+          <View style={{ width: 40, height: 27, borderWidth: focused ? 2 : 0, borderColor: COLORS.plumDark, borderRadius: 10, alignItems: 'center', justifyContent: 'center', backgroundColor: focused ? '#F2CF7E' : 'transparent' }}>
             <Ionicons name={`${ICONS[route.name]}${focused ? '' : '-outline'}`} size={19} color={color} />
           </View>
         ),

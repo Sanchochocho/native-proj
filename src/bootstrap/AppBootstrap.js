@@ -5,11 +5,12 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { NavigationContainer, DefaultTheme } from '@react-navigation/native';
 import { StatusBar } from 'expo-status-bar';
 import RootNavigator from '../navigation/RootNavigator';
-import { SoundProvider } from '../components/ui';
+import { GameButton, SoundProvider } from '../components/ui';
+import DialogHost from '../components/GameDialog';
 import MissionToast from '../components/MissionToast';
 import { QuestClock } from '../quests/useQuestClock';
 import { useGameStore } from '../store/gameStore';
-import { COLORS } from '../utils/constants';
+import { COLORS, LOOK } from '../utils/constants';
 
 const navigationTheme = {
   ...DefaultTheme,
@@ -33,11 +34,11 @@ function AppContent() {
 
   if (booting) {
     return (
-      <View style={{ flex: 1, backgroundColor: COLORS.plum, alignItems: 'center', justifyContent: 'center' }}>
+      <View style={{ flex: 1, backgroundColor: LOOK.dark, alignItems: 'center', justifyContent: 'center' }}>
         <Text style={{ color: '#FFF7EC', fontSize: 32, fontWeight: '900' }}>After School</Text>
         <Text style={{ color: COLORS.roseLight, fontSize: 25, fontWeight: '900', marginTop: -4 }}>Quest ♫</Text>
         <ActivityIndicator color="#F6D9D9" style={{ marginTop: 25 }} />
-        <Text style={{ color: '#EADFE5', fontSize: 11, marginTop: 10 }}>Загружаем игровой мир...</Text>
+        <Text style={{ color: '#EADFE5', fontSize: 13, marginTop: 10 }}>Загружаем игровой мир...</Text>
       </View>
     );
   }
@@ -47,8 +48,8 @@ function AppContent() {
       <View style={{ flex: 1, backgroundColor: COLORS.bg, alignItems: 'center', justifyContent: 'center', padding: 24 }}>
         <Text style={{ fontSize: 36 }}>🎵</Text>
         <Text style={{ color: COLORS.ink, fontWeight: '900', fontSize: 18, marginTop: 10 }}>Не удалось загрузить игру</Text>
-        <Text style={{ color: COLORS.muted, fontSize: 12, textAlign: 'center', marginTop: 8 }}>{error}</Text>
-        <Text onPress={boot} style={{ marginTop: 18, backgroundColor: COLORS.plum, color: '#FFF', paddingHorizontal: 20, paddingVertical: 12, borderRadius: 4, overflow: 'hidden', fontWeight: '900' }}>Повторить</Text>
+        <Text style={{ color: COLORS.muted, fontSize: 13, lineHeight: 19, textAlign: 'center', marginTop: 8 }}>{error}</Text>
+        <GameButton title="Повторить" onPress={boot} style={{ marginTop: 18, minWidth: 160 }} />
       </View>
     );
   }
@@ -59,6 +60,7 @@ function AppContent() {
         <RootNavigator profile={profile} />
       </NavigationContainer>
       <QuestClock />
+      <DialogHost />
       <MissionToast />
     </SoundProvider>
   );

@@ -1,4 +1,4 @@
-const { isEquipmentSelectionDisabled } = require('../src/utils/equipment');
+const { isEquipmentSelectionDisabled, isMemberCompatibleWithItem } = require('../src/utils/equipment');
 
 describe('member equipment selection state', () => {
   test('SQLite zero is normalized to boolean false for an available member', () => {
@@ -11,5 +11,14 @@ describe('member equipment selection state', () => {
     expect(isEquipmentSelectionDisabled(true, { is_equipped: 0 }, 'yui')).toBe(true);
     expect(isEquipmentSelectionDisabled(false, { is_equipped: 1, equipped_member_id: 'yui' }, 'yui')).toBe(true);
     expect(isEquipmentSelectionDisabled(false, { is_equipped: 1, equipped_member_id: 'mio' }, 'yui')).toBe(false);
+  });
+
+  test('pick charm is compatible only with guitar and bass players', () => {
+    expect(isMemberCompatibleWithItem('pick_charm', 'yui')).toBe(true);
+    expect(isMemberCompatibleWithItem('pick_charm', 'mio')).toBe(true);
+    expect(isMemberCompatibleWithItem('pick_charm', 'azusa')).toBe(true);
+    expect(isMemberCompatibleWithItem('pick_charm', 'ritsu')).toBe(false);
+    expect(isMemberCompatibleWithItem('pick_charm', 'tsumugi')).toBe(false);
+    expect(isMemberCompatibleWithItem('pastel_ribbon', 'ritsu')).toBe(true);
   });
 });

@@ -51,8 +51,8 @@ test('shows 7 daily and 5 weekly missions with timers and no session buttons', a
   expect(screen.getAllByText(/^\d+\/\d+$/)).toHaveLength(12);
   expect(screen.getByText('Обновятся через 23 ч')).toBeTruthy();
   expect(screen.getByText('Обновятся через 6 д 23 ч')).toBeTruthy();
-  expect(screen.getByText('● 0/100 монет')).toBeTruthy();
-  expect(screen.getByText('● 0/120 монет')).toBeTruthy();
+  expect(screen.getByText('◉ 0/100 монет')).toBeTruthy();
+  expect(screen.getByText('◉ 0/120 монет')).toBeTruthy();
   expect(screen.queryByText(/сесси|фокус|подтверд/i)).toBeNull();
 });
 

@@ -1,16 +1,31 @@
 import React, { useState } from 'react';
-import { Alert, Pressable, Switch, Text, View, Platform } from 'react-native';
+import { Platform, Pressable, Text, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
-import { Ionicons } from '@expo/vector-icons';
-import { Card, Pill, Screen } from '../components/ui';
-import { COLORS } from '../utils/constants';
+import { ListeningWave } from '../arcade/ArcadeFx';
+import { HeroPanel, IconTile, LOOK, PageHeader, Panel, Spotlight, ToggleSwitch } from '../components/ClubUi';
+import { showDialog, showError } from '../components/GameDialog';
+import PixelCharacter from '../components/PixelCharacter';
+import { Screen, useUiSound } from '../components/ui';
+import { INSTRUMENT_SOUNDS } from '../utils/characters';
+import { COLORS, MEMBERS } from '../utils/constants';
 import { useGameStore } from '../store/gameStore';
+import { version as VERSION } from '../../package.json';
+
+const INSTRUMENTS = [
+  { sound: 'guitar', icon: '🎸', label: 'Гитара', color: '#F9D9C2' },
+  { sound: 'bass', icon: '🎵', label: 'Бас', color: '#D6DFF2' },
+  { sound: 'drums', icon: '🥁', label: 'Барабан', color: '#F8E6B8' },
+  { sound: 'keys', icon: '🎹', label: 'Клавиши', color: '#E9DCF3' },
+];
 
 export default function SettingsScreen() {
   const navigation = useNavigation();
   const settings = useGameStore((s) => s.settings);
   const changeSetting = useGameStore((s) => s.changeSetting);
   const [saving, setSaving] = useState(false);
+  const play = useUiSound();
+  const memberId = useGameStore((s) => s.profile?.selected_member_id);
+  const member = MEMBERS.find((entry) => entry.id === memberId) || MEMBERS[0];
 
   const updateReminder = async (enabled) => {
     setSaving(true);
@@ -32,7 +47,7 @@ export default function SettingsScreen() {
       const permission = await Notifications.requestPermissionsAsync();
       if (!permission.granted) {
         await changeSetting('reminders', false);
-        Alert.alert('Разрешение не получено', 'Приложение продолжит работать. Напоминания можно включить позже в настройках устройства.');
+        showDialog({ icon: '🔕', title: 'Уведомления выключены', message: 'Играть можно и без них. Разрешить уведомления можно позже в настройках телефона.' });
         return;
       }
       if (Platform.OS === 'android') {
@@ -53,32 +68,79 @@ export default function SettingsScreen() {
       await changeSetting('reminders', true);
     } catch (e) {
       await changeSetting('reminders', false);
-      Alert.alert('Напоминания недоступны', e.message || 'Попробуй включить их позже.');
+      showError('Напоминания недоступны', e, 'Попробуй включить их позже.');
     } finally { setSaving(false); }
   };
 
+  const line = !settings.sound ? 'Тсс… Репетируем в тишине.' : settings.reducedAnimations ? 'Спокойный режим: стою смирно!' : 'Раз-два, раз-два, проверка звука!';
+  const playing = settings.sound && !settings.reducedAnimations;
+
   return (
     <Screen>
-      <Pressable onPress={() => navigation.goBack()} style={{ flexDirection: 'row', alignItems: 'center', gap: 7 }}><Ionicons name="arrow-back" size={18} color={COLORS.ink} /><Text style={{ color: COLORS.ink, fontWeight: '800', fontSize: 13 }}>Назад</Text></Pressable>
-      <View><Text style={{ color: COLORS.muted, fontSize: 11 }}>PREFERENCES</Text><Text style={{ color: COLORS.ink, fontSize: 25, fontWeight: '900', marginTop: 2 }}>Настройки</Text></View>
-      <Card padding={0}>
-        <SettingRow icon="volume-high-outline" title="Звуки интерфейса" description="Короткий оригинальный звук при нажатиях." value={settings.sound} onChange={(value) => changeSetting('sound', value)} />
+      <PageHeader eyebrow="LIGHT MUSIC CLUB / SETUP" title="Настройки" subtitle="Настрой клуб под себя." onBack={() => navigation.goBack()} />
+
+      <HeroPanel>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+          <View style={{ width: 112, height: 112, alignItems: 'center', justifyContent: 'center' }}>
+            <Spotlight color={member.accent} size={124} />
+            <PixelCharacter testID="settings-member" accessibilityLabel={`Проверить анимацию: ${member.shortName}`} memberId={member.id} size={108} state={playing ? 'practice' : 'idle'} reduceMotion={settings.reducedAnimations} shadow onPress={() => play(INSTRUMENT_SOUNDS[member.id])} />
+          </View>
+          <View style={{ flex: 1, gap: 8 }}>
+            <View style={{ borderRadius: 12, backgroundColor: LOOK.cream, paddingHorizontal: 11, paddingVertical: 9 }}>
+              <Text testID="settings-line" style={{ color: COLORS.plumDark, fontSize: 13, lineHeight: 18, fontWeight: '800' }}>{line}</Text>
+            </View>
+            <View style={{ height: 44, justifyContent: 'center', overflow: 'hidden' }}><ListeningWave active={settings.sound} reduceMotion={settings.reducedAnimations} /></View>
+          </View>
+        </View>
+      </HeroPanel>
+
+      <Panel title="Звук и движение" icon="🎚️" accent="#EBDDF0" bodyStyle={{ padding: 0 }}>
+        <SettingRow testID="toggle-sound" icon="🔊" color="#F8E3C4" title="Звуки" description="Кнопки, инструменты и мини-игры." value={settings.sound} onChange={(value) => changeSetting('sound', value)} />
+        <View style={{ flexDirection: 'row', gap: 7, paddingHorizontal: 14, paddingBottom: 14 }}>
+          {INSTRUMENTS.map((item) => (
+            <Pressable key={item.sound} testID={`try-${item.sound}`} accessibilityRole="button" accessibilityLabel={`Послушать: ${item.label}`} disabled={!settings.sound} onPress={() => play(item.sound)} style={({ pressed }) => ({ flex: 1, minHeight: 60, alignItems: 'center', justifyContent: 'center', gap: 3, borderRadius: 12, borderWidth: 2, borderBottomWidth: pressed ? 2 : 4, marginTop: pressed ? 2 : 0, borderColor: COLORS.plumDark, backgroundColor: item.color, opacity: settings.sound ? 1 : 0.4 })}>
+              <Text style={{ fontSize: 20 }}>{item.icon}</Text>
+              <Text numberOfLines={1} adjustsFontSizeToFit style={{ color: COLORS.plumDark, fontSize: 11, fontWeight: '900' }}>{item.label}</Text>
+            </Pressable>
+          ))}
+        </View>
         <Divider />
-        <SettingRow icon="sparkles-outline" title="Уменьшить анимации" description="Отключает покачивание и прыжки персонажей." value={settings.reducedAnimations} onChange={(value) => changeSetting('reducedAnimations', value)} />
-        <Divider />
-        <SettingRow icon="notifications-outline" title="Ежедневное напоминание" description="Один локальный сигнал в 20:00 по времени устройства." value={settings.reminders} onChange={updateReminder} disabled={saving} />
-      </Card>
-      <Card>
-        <Text style={{ color: COLORS.ink, fontSize: 13, fontWeight: '900' }}>О приложении</Text>
-        <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 10 }}><Text style={{ color: COLORS.muted, fontSize: 11 }}>Название</Text><Text style={{ color: COLORS.ink, fontSize: 11, fontWeight: '800' }}>After School Quest</Text></View>
-        <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 8 }}><Text style={{ color: COLORS.muted, fontSize: 11 }}>Версия</Text><Pill label="1.1.0" /></View>
-        <Text style={{ color: COLORS.muted, fontSize: 10, lineHeight: 15, marginTop: 12 }}>Все обязательные игровые функции доступны офлайн. Разрешение на уведомления необязательно и может быть отозвано в настройках устройства.</Text>
-      </Card>
+        <SettingRow testID="toggle-motion" icon="🍃" color="#DCEFE0" title="Уменьшить анимации" description="Персонажи стоят спокойно, радио и окна открываются без эффектов." value={settings.reducedAnimations} onChange={(value) => changeSetting('reducedAnimations', value)} />
+      </Panel>
+
+      <Panel title="Напоминания" icon="🔔" accent="#F9E7BF" bodyStyle={{ padding: 0 }}>
+        <SettingRow testID="toggle-reminders" icon="⏰" color="#FBE0E6" title="Позвать в клуб" description={settings.reminders ? 'Придёт каждый день в 20:00.' : 'Одно уведомление в день, в 20:00.'} value={settings.reminders} onChange={updateReminder} disabled={saving} />
+      </Panel>
+
+      <Panel title="Об игре" icon="🎸" accent="#DDE9F2">
+        <InfoRow label="Название" value="After School Quest" />
+        <InfoRow label="Версия" value={VERSION} />
+        <Text style={{ color: LOOK.text, fontSize: 12, lineHeight: 18, marginTop: 10 }}>Игра работает без интернета, он нужен только для мирового рейтинга. Уведомления включать необязательно.</Text>
+      </Panel>
     </Screen>
   );
 }
 
-function Divider() { return <View style={{ height: 1, backgroundColor: COLORS.line, marginHorizontal: 14 }} />; }
-function SettingRow({ icon, title, description, value, onChange, disabled }) {
-  return <View style={{ flexDirection: 'row', alignItems: 'center', gap: 11, padding: 14 }}><View style={{ width: 40, height: 40, borderRadius: 13, backgroundColor: COLORS.lavenderLight, alignItems: 'center', justifyContent: 'center' }}><Ionicons name={icon} size={19} color={COLORS.plum} /></View><View style={{ flex: 1 }}><Text style={{ color: COLORS.ink, fontSize: 12, fontWeight: '900' }}>{title}</Text><Text style={{ color: COLORS.muted, fontSize: 10, lineHeight: 14, marginTop: 3 }}>{description}</Text></View><Switch value={Boolean(value)} onValueChange={onChange} disabled={disabled} trackColor={{ false: '#DCCFD1', true: '#D99BA8' }} thumbColor={value ? COLORS.plum : '#F9F4F0'} /></View>;
+function Divider() { return <View style={{ borderTopWidth: 2, borderStyle: 'dashed', borderColor: '#E6D8DF', marginHorizontal: 14 }} />; }
+
+function InfoRow({ label, value }) {
+  return (
+    <View style={{ flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 5 }}>
+      <Text style={{ color: LOOK.text, fontSize: 13 }}>{label}</Text>
+      <Text style={{ color: COLORS.ink, fontSize: 13, fontWeight: '900' }}>{value}</Text>
+    </View>
+  );
+}
+
+function SettingRow({ icon, color, title, description, value, onChange, disabled, testID }) {
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14 }}>
+      <IconTile icon={icon} color={color} />
+      <View style={{ flex: 1 }}>
+        <Text style={{ color: COLORS.ink, fontSize: 15, fontWeight: '900' }}>{title}</Text>
+        <Text style={{ color: LOOK.text, fontSize: 12, lineHeight: 17, marginTop: 2 }}>{description}</Text>
+      </View>
+      <ToggleSwitch testID={testID} label={title} value={value} onChange={onChange} disabled={disabled} />
+    </View>
+  );
 }

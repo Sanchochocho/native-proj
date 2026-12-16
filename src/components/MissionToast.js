@@ -51,12 +51,12 @@ export default function MissionToast() {
   return (
     <View pointerEvents="box-none" style={{ position: 'absolute', left: 14, right: 14, top: insets.top + 8 }}>
       <EntranceView key={toast.key} reduceMotion={reduceMotion}>
-        <Pressable testID="mission-toast" accessibilityRole="alert" onPress={dismiss} style={{ flexDirection: 'row', alignItems: 'center', gap: 11, padding: 11, borderRadius: 12, backgroundColor: COLORS.plumDark, borderWidth: 2, borderColor: COLORS.gold, elevation: 8 }}>
+        <Pressable testID="mission-toast" accessibilityRole="alert" onPress={dismiss} style={{ flexDirection: 'row', alignItems: 'center', gap: 11, padding: 11, borderRadius: 16, backgroundColor: COLORS.plumDark, borderWidth: 2, borderColor: COLORS.gold, elevation: 8 }}>
           <Text style={{ fontSize: 26 }}>{view.icon}</Text>
           <View style={{ flex: 1, gap: 2 }}>
-            <Text style={{ color: COLORS.gold, fontSize: 9, fontWeight: '900', letterSpacing: 0.8 }}>{view.label}</Text>
-            <Text style={{ color: '#FFF7EC', fontSize: 13, fontWeight: '900' }}>{view.title}</Text>
-            {view.reward ? <Text style={{ color: '#E6DAE8', fontSize: 11, fontWeight: '800' }}>{view.reward}</Text> : null}
+            <Text style={{ color: COLORS.gold, fontSize: 11, fontWeight: '900', letterSpacing: 0.8 }}>{view.label}</Text>
+            <Text style={{ color: '#FFF7EC', fontSize: 14, fontWeight: '900' }}>{view.title}</Text>
+            {view.reward ? <Text style={{ color: '#E6DAE8', fontSize: 12, fontWeight: '800' }}>{view.reward}</Text> : null}
           </View>
         </Pressable>
       </EntranceView>

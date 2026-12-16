@@ -3,6 +3,7 @@ import { getIsoNow } from '../utils/date';
 import { evaluateAchievements } from './AchievementService';
 import { trackQuestEvent } from './QuestService';
 import { getClubLevel } from './ProgressService';
+import { getItemCompatibilityLabel, isMemberCompatibleWithItem } from '../utils/equipment';
 
 export async function purchaseItem(itemId) {
   const db = getDatabase();
@@ -37,6 +38,9 @@ export async function equipItem(itemId, memberId = null) {
     const owned = await db.getFirstAsync('SELECT id FROM inventory WHERE item_id = ?', itemId);
     if (!item || !owned) throw new Error('Предмет не найден в инвентаре.');
     if (item.target_type === 'member' && !memberId) throw new Error('Выбери участницу для экипировки.');
+    if (item.target_type === 'member' && !isMemberCompatibleWithItem(item.id, memberId)) {
+      throw new Error(getItemCompatibilityLabel(item.id) || 'Этот аксессуар не подходит участнице.');
+    }
     if (item.target_type === 'room') memberId = null;
 
     if (item.target_type === 'member') {

@@ -1,12 +1,12 @@
 import React from 'react';
-import { Pressable, Text, View } from 'react-native';
-import { Card, Pill, ProgressBar } from './ui';
+import { Text, View } from 'react-native';
+import { Meter, RowCard, Tag } from './ClubUi';
 import { COLORS } from '../utils/constants';
 import { COMPLETED_VISIBLE_MS, formatTimeLeft } from '../quests/catalog';
 
 const TYPE_STYLE = {
-  daily: { label: 'Ежедневное', tile: COLORS.blueLight, bar: COLORS.rose, pill: COLORS.blueLight, text: '#4E7283' },
-  weekly: { label: 'Еженедельное', tile: COLORS.goldLight, bar: COLORS.gold, pill: COLORS.goldLight, text: '#8C682F' },
+  daily: { label: 'Ежедневное', tile: '#D9E8F5', bar: COLORS.rose, text: '#35597C' },
+  weekly: { label: 'Еженедельное', tile: '#FBE9BF', bar: COLORS.gold, text: '#765417' },
 };
 
 // A mission. An open one shows its progress and opens the right screen when
@@ -16,44 +16,32 @@ export default function QuestCard({ quest, now, onOpen }) {
   const completed = quest.status === 'completed';
   const canOpen = !completed && Boolean(quest.route && onOpen);
   return (
-    <Pressable
-      testID={`quest-${quest.id}`}
-      disabled={!canOpen}
-      accessibilityRole={canOpen ? 'button' : undefined}
-      onPress={() => onOpen?.(quest)}
-      style={({ pressed }) => ({ opacity: pressed ? 0.8 : 1 })}
+    <RowCard
+      testID={`quest-${quest.id}`} icon={quest.icon} color={completed ? '#DDF0E1' : look.tile}
+      title={quest.title} subtitle={quest.description} onPress={canOpen ? () => onOpen(quest) : undefined}
     >
-      <Card padding={12}>
-        <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 11 }}>
-          <View style={{ width: 44, height: 44, borderRadius: 13, alignItems: 'center', justifyContent: 'center', backgroundColor: completed ? COLORS.mintLight : look.tile }}>
-            <Text style={{ fontSize: 22 }}>{quest.icon}</Text>
+      <View style={{ gap: 8, marginTop: 10 }}>
+        {completed ? (
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+            <Tag label="✓ Награда получена" color="#DDF0E1" textColor="#2F6340" />
+            <Tag label={look.label} color={look.tile} textColor={look.text} />
           </View>
-          <View style={{ flex: 1, gap: 5 }}>
-            <Text style={{ color: COLORS.ink, fontSize: 14, fontWeight: '900', lineHeight: 19 }}>{quest.title}</Text>
-            <Text style={{ color: COLORS.muted, fontSize: 11, lineHeight: 16 }}>{quest.description}</Text>
-            {completed ? (
-              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
-                <Pill label="✓ Награда получена" color={COLORS.mintLight} textColor="#527B5D" />
-                <Pill label={look.label} color={look.pill} textColor={look.text} />
-              </View>
-            ) : (
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 9 }}>
-                <View style={{ flex: 1 }}><ProgressBar value={(quest.progress / quest.target) * 100} color={look.bar} height={10} /></View>
-                <Text testID={`quest-progress-${quest.id}`} style={{ color: COLORS.ink, fontSize: 11, fontWeight: '900' }}>{`${quest.progress}/${quest.target}`}</Text>
-              </View>
-            )}
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 11 }}>
-              <Text style={{ color: '#9A6B22', fontWeight: '900', fontSize: 12 }}>{`● ${quest.reward_coins} монет`}</Text>
-              <Text style={{ color: '#55759A', fontWeight: '900', fontSize: 12 }}>{`✦ ${quest.reward_xp} XP`}</Text>
-              <View style={{ flex: 1 }} />
-              {canOpen ? <Text style={{ color: COLORS.plum, fontWeight: '900', fontSize: 11 }}>Перейти →</Text> : null}
-            </View>
-            {completed ? (
-              <Text style={{ color: COLORS.muted, fontSize: 10 }}>{`Исчезнет через ${formatTimeLeft(Date.parse(quest.completed_at) + COMPLETED_VISIBLE_MS - now)}`}</Text>
-            ) : null}
+        ) : (
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 9 }}>
+            <View style={{ flex: 1 }}><Meter value={(quest.progress / quest.target) * 100} color={look.bar} /></View>
+            <Text testID={`quest-progress-${quest.id}`} style={{ color: COLORS.ink, fontSize: 13, fontWeight: '900' }}>{`${quest.progress}/${quest.target}`}</Text>
           </View>
+        )}
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 11 }}>
+          <Text style={{ color: '#8A5E1C', fontWeight: '900', fontSize: 13 }}>{`◉ ${quest.reward_coins} монет`}</Text>
+          <Text style={{ color: '#45668C', fontWeight: '900', fontSize: 13 }}>{`✦ ${quest.reward_xp} XP`}</Text>
+          <View style={{ flex: 1 }} />
+          {canOpen ? <Text style={{ color: COLORS.plum, fontWeight: '900', fontSize: 13 }}>Перейти ›</Text> : null}
         </View>
-      </Card>
-    </Pressable>
+        {completed ? (
+          <Text style={{ color: COLORS.muted, fontSize: 12 }}>{`Исчезнет через ${formatTimeLeft(Date.parse(quest.completed_at) + COMPLETED_VISIBLE_MS - now)}`}</Text>
+        ) : null}
+      </View>
+    </RowCard>
   );
 }

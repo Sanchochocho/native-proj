@@ -2,7 +2,7 @@ export const COLORS = {
   bg: '#F7F1E9',
   paper: '#FFFDF8',
   ink: '#3F3346',
-  muted: '#8B7D8C',
+  muted: '#6F6074',
   plum: '#5A465F',
   plumDark: '#3F3148',
   rose: '#D9879A',
@@ -19,6 +19,9 @@ export const COLORS = {
   danger: '#C96D78',
   white: '#FFFFFF',
 };
+
+// Shape and extra colours of the shared look: every page is built from them.
+export const LOOK = { radius: 16, text: COLORS.muted, dark: '#4A3755', darkDeep: '#2F2339', cream: '#FFF6E8', soft: '#DCCFE3', gold: '#F2CF7E' };
 
 export const MEMBERS = [
   { id: 'yui', name: 'Юи Хирасава', shortName: 'Юи', instrument: 'Гитара / вокал', description: 'Энергичная, добрая и немного рассеянная. Обожает сладкое, музыку и весёлые занятия вместе с клубом.', accent: '#E79A73' },
@@ -87,7 +90,7 @@ export const ITEMS = [
   { id: 'pastel_ribbon', name: 'Пастельная лента', category: 'accessories', price: 30, requiredLevel: 1, assetKey: 'pastel_ribbon', targetType: 'member', slot: 'hair', description: 'Нежная лента для причёски.' },
   { id: 'star_hairpin', name: 'Заколка-звёздочка', category: 'accessories', price: 40, requiredLevel: 1, assetKey: 'star_hairpin', targetType: 'member', slot: 'hair', description: 'Маленькая звезда для яркого образа.' },
   { id: 'music_badge', name: 'Значок музыкального клуба', category: 'accessories', price: 45, requiredLevel: 2, assetKey: 'music_badge', targetType: 'member', slot: 'accessory', description: 'Знак принадлежности к клубу.' },
-  { id: 'pick_charm', name: 'Подвеска-медиатор', category: 'accessories', price: 50, requiredLevel: 2, assetKey: 'pick_charm', targetType: 'member', slot: 'neck', description: 'Музыкальный талисман.' },
+  { id: 'pick_charm', name: 'Подвеска-медиатор', category: 'accessories', price: 50, requiredLevel: 2, assetKey: 'pick_charm', targetType: 'member', slot: 'neck', description: 'Украшение для тех, кто играет на гитаре или бас-гитаре.', compatibleMemberIds: ['yui', 'mio', 'azusa'], compatibilityLabel: 'Только для гитаристок и басистки.' },
   { id: 'tea_set', name: 'Чайный набор', category: 'room', price: 60, requiredLevel: 1, assetKey: 'tea_set', targetType: 'room', slot: 'table', description: 'Набор для уютного чаепития.' },
   { id: 'club_poster', name: 'Постер музыкального клуба', category: 'room', price: 80, requiredLevel: 1, assetKey: 'club_poster', targetType: 'room', slot: 'wall', description: 'Украшение для стены клубной комнаты.' },
   { id: 'warm_lamp', name: 'Настольная лампа', category: 'room', price: 70, requiredLevel: 2, assetKey: 'warm_lamp', targetType: 'room', slot: 'table', description: 'Мягкий свет для вечерних репетиций.' },

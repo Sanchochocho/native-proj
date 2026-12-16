@@ -2,8 +2,8 @@
 // all rounds → result, reading the target from the screen (or the sound it
 // plays) the way a player would.
 import React from 'react';
-import { Alert } from 'react-native';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import DialogHost from '../../src/components/GameDialog';
 import ArcadeScreen from '../../src/screens/ArcadeScreen';
 import { beatConfig, mixerConfig, PADS } from '../../src/arcade/engine';
 
@@ -55,7 +55,7 @@ const padFromSound = (name) => PAD_SOUNDS.indexOf(name);
 const heardPads = () => global.__sounds.filter((name) => PAD_SOUNDS.includes(name)).map(padFromSound);
 
 async function openGame(code, route = { params: {} }) {
-  await render(<ArcadeScreen route={route} />);
+  await render(<><ArcadeScreen route={route} /><DialogHost /></>);
   await fireEvent.press(screen.getByTestId(`arcade-game-${code}`));
   expect(screen.getByTestId('countdown')).toBeTruthy();
   expect(global.__sounds).toContain('whoosh');
@@ -72,7 +72,7 @@ async function expectResult(code, score, maxScore) {
   expect(global.__store.playArcade).toHaveBeenCalledWith(expect.objectContaining({ gameCode: code, score, maxScore }));
   await advance(1200);
   expect(textOf('result-score')).toBe(String(score));
-  expect(screen.getByText('В МЕНЮ АРКАДЫ')).toBeTruthy();
+  expect(screen.getByText('В меню аркады')).toBeTruthy();
 }
 
 describe('rhythm practice and speed rush', () => {
@@ -213,28 +213,27 @@ describe('mix engineer', () => {
 
 describe('leaving a game', () => {
   test.each(['rhythm', 'chord'])('%s: the exit button asks, then returns to the menu without saving', async (code) => {
-    const alert = jest.spyOn(Alert, 'alert').mockImplementation((title, message, buttons) => buttons.find((b) => b.style === 'destructive').onPress());
     await openGame(code);
     await fireEvent.press(screen.getByTestId('arcade-exit'));
-    expect(alert).toHaveBeenCalled();
+    expect(screen.getByText('Выйти из игры?')).toBeTruthy();
+    await fireEvent.press(screen.getByText('Выйти'));
     expect(screen.getByTestId('arcade-game-rhythm')).toBeTruthy();
     await advance(5000);
     expect(global.__store.playArcade).not.toHaveBeenCalled();
-    alert.mockRestore();
   });
 
   test('the ✕ chip on the stage also exits', async () => {
-    const alert = jest.spyOn(Alert, 'alert').mockImplementation((title, message, buttons) => buttons.find((b) => b.style === 'destructive').onPress());
     await openGame('soundcheck');
     await fireEvent.press(screen.getByTestId('arcade-exit-chip'));
+    expect(screen.getByText('Выйти из игры?')).toBeTruthy();
+    await fireEvent.press(screen.getByText('Выйти'));
     expect(screen.getByTestId('arcade-game-mixer')).toBeTruthy();
-    alert.mockRestore();
   });
 
   test('switching tabs mid-game aborts the run without spending a reward', async () => {
     await openGame('gauntlet');
     global.__focused = false;
-    await screen.rerender(<ArcadeScreen route={{ params: {} }} />);
+    await screen.rerender(<><ArcadeScreen route={{ params: {} }} /><DialogHost /></>);
     expect(screen.getByTestId('arcade-interrupted')).toBeTruthy();
     await advance(20000);
     expect(global.__store.playArcade).not.toHaveBeenCalled();
@@ -247,9 +246,9 @@ describe('leaving a game', () => {
     await fireEvent.press(screen.getByTestId('arcade-again'));
     expect(screen.getByTestId('countdown')).toBeTruthy();
     await advance(2600);
-    const alert = jest.spyOn(Alert, 'alert').mockImplementation((title, message, buttons) => buttons.find((b) => b.style === 'destructive').onPress());
     await fireEvent.press(screen.getByTestId('arcade-exit'));
-    alert.mockRestore();
+    expect(screen.getByText('Выйти из игры?')).toBeTruthy();
+    await fireEvent.press(screen.getByText('Выйти'));
     expect(screen.getByTestId('arcade-game-rhythm')).toBeTruthy();
   });
 });
@@ -265,7 +264,7 @@ describe('difficulty levels', () => {
     await fireEvent.press(screen.getByTestId('difficulty-master'));
     expect(global.__store.setArcadeDifficulty).toHaveBeenCalledWith('master');
     global.__store.arcadeDifficulty = 'master';
-    await screen.rerender(<ArcadeScreen route={{ params: {} }} />);
+    await screen.rerender(<><ArcadeScreen route={{ params: {} }} /><DialogHost /></>);
     expect(textOf('arcade-reward-rhythm')).toBe('до 24 XP · 15 монет');
     expect(textOf('arcade-reward-gauntlet')).toBe('до 60 XP · 36 монет');
     expect(screen.getByText(/14 тактов/)).toBeTruthy();

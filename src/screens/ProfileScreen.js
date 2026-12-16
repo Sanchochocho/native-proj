@@ -1,112 +1,149 @@
 import React, { useState } from 'react';
 import * as Notifications from 'expo-notifications';
-import { Alert, Modal, Pressable, Text, TextInput, View } from 'react-native';
+import { Pressable, Text, TextInput, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
-import { Card, GameButton, Pill, ProgressBar, Screen, SectionTitle } from '../components/ui';
+import { LOOK, Meter, PageHeader, Panel, Spotlight, Tag } from '../components/ClubUi';
+import { showDialog, showError } from '../components/GameDialog';
+import { PopupButton, PopupModal } from '../components/Popup';
 import PixelCharacter from '../components/PixelCharacter';
+import { Screen, useUiSound } from '../components/ui';
+import { INSTRUMENT_SOUNDS } from '../utils/characters';
 import { COLORS, MEMBERS } from '../utils/constants';
 import { useGameStore } from '../store/gameStore';
 import { getLevelProgress } from '../services/ProgressService';
 
 export default function ProfileScreen() {
   const navigation = useNavigation();
+  const play = useUiSound();
   const profile = useGameStore((s) => s.profile);
   const club = useGameStore((s) => s.club);
   const members = useGameStore((s) => s.members);
   const inventory = useGameStore((s) => s.inventory);
+  const achievements = useGameStore((s) => s.achievements);
+  const settings = useGameStore((s) => s.settings);
   const changeNickname = useGameStore((s) => s.changeNickname);
   const resetProgress = useGameStore((s) => s.resetProgress);
   const [editVisible, setEditVisible] = useState(false);
   const [nickname, setNickname] = useState(profile?.nickname || 'Player');
-  const selectedMember = MEMBERS.find((m) => m.id === profile?.selected_member_id) || MEMBERS[0];
+  const member = MEMBERS.find((m) => m.id === profile?.selected_member_id) || MEMBERS[0];
   const level = getLevelProgress(club?.total_xp || 0);
   const bestBond = Math.max(0, ...members.map((m) => m.bond_points || 0));
+  const heroes = members.filter((m) => m.is_unlocked === 1 || m.is_unlocked === true).length;
+  const opened = achievements.filter((entry) => entry.unlockedAt).length;
 
   const saveName = async () => {
-    if (nickname.trim().length > 20) { Alert.alert('Слишком длинное имя', 'Максимум 20 символов.'); return; }
-    try { await changeNickname(nickname); setEditVisible(false); }
-    catch (e) { Alert.alert('Ошибка', e.message); }
+    setEditVisible(false);
+    try { await changeNickname(nickname); } catch (e) { showError('Не удалось сменить имя', e); }
   };
 
-  const askReset = () => Alert.alert('Сбросить игровой прогресс?', 'Будут удалены профиль, задания, монеты, покупки, достижения и история. Это действие нельзя отменить.', [
-    { text: 'Отмена', style: 'cancel' },
-    { text: 'Сбросить', style: 'destructive', onPress: async () => {
-      try {
-        await Notifications.cancelAllScheduledNotificationsAsync();
-        await resetProgress();
-      } catch (e) { Alert.alert('Не удалось сбросить прогресс', e.message); }
-    } },
-  ]);
+  const askReset = () => showDialog({
+    tone: 'danger', title: 'Сбросить весь прогресс?', message: 'Профиль, миссии, монеты, покупки и достижения будут удалены. Вернуть их не получится.',
+    buttons: [
+      { text: 'Отмена', style: 'cancel' },
+      { text: 'Сбросить', style: 'destructive', onPress: async () => {
+        try {
+          await Notifications.cancelAllScheduledNotificationsAsync();
+          await resetProgress();
+        } catch (e) { showError('Не удалось сбросить прогресс', e); }
+      } },
+    ],
+  });
+
+  const tiles = [
+    { route: 'Achievements', icon: '🏆', title: 'Достижения', note: `Открыто ${opened} из ${achievements.length}`, color: '#FBE9BF', deep: '#B8873F' },
+    { route: 'Leaderboard', icon: '🌍', title: 'Рейтинг', note: 'Клубы со всего мира', color: '#D9E8F5', deep: '#5F86AD' },
+    { route: 'Inventory', icon: '🎒', title: 'Инвентарь', note: `Предметов: ${inventory.length}`, color: '#DDF0E1', deep: '#5E9A6F' },
+    { route: 'Settings', icon: '🎚️', title: 'Настройки', note: 'Звук и анимации', color: '#EBDDF3', deep: '#8A6BA5' },
+  ];
 
   return (
     <Screen>
-      <View><Text style={{ color: COLORS.muted, fontSize: 11 }}>PLAYER CARD</Text><Text style={{ color: COLORS.ink, fontSize: 25, fontWeight: '900', marginTop: 2 }}>Профиль</Text></View>
-      <Card padding={16}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-          <View style={{ width: 82, height: 82, backgroundColor: COLORS.roseLight, borderRadius: 20, alignItems: 'center', justifyContent: 'center' }}><PixelCharacter memberId={selectedMember.id} state="happy" size={79} reduceMotion /></View>
-          <View style={{ flex: 1 }}>
-            <Text style={{ color: COLORS.ink, fontSize: 18, fontWeight: '900' }}>{profile?.nickname || 'Player'}</Text>
-            <Text style={{ color: COLORS.muted, fontSize: 10, marginTop: 3 }}>В клубе с {profile?.created_at ? new Date(profile.created_at).toLocaleDateString('ru-RU') : 'сегодня'}</Text>
-            <Text style={{ color: COLORS.rose, fontSize: 10, fontWeight: '900', marginTop: 5 }}>Фокус: {selectedMember.shortName}</Text>
+      <PageHeader eyebrow="LIGHT MUSIC CLUB / CARD" title="Мой клуб" subtitle="Твоя карта, награды и настройки." right={<Tag label={`◉ ${club?.coins || 0}`} />} />
+
+      {/* Club member card */}
+      <View style={{ borderRadius: 20, borderWidth: 3, borderBottomWidth: 8, borderColor: LOOK.darkDeep, backgroundColor: LOOK.dark, overflow: 'hidden' }}>
+        <View style={{ flexDirection: 'row', justifyContent: 'space-between', backgroundColor: member.accent, paddingHorizontal: 14, paddingVertical: 6 }}>
+          <Text style={{ color: LOOK.darkDeep, fontSize: 11, fontWeight: '900', letterSpacing: 1.5 }}>КАРТА УЧАСТНИКА</Text>
+          <Text style={{ color: LOOK.darkDeep, fontSize: 12, fontWeight: '900' }}>♪ ♫ ♬</Text>
+        </View>
+        <View style={{ flexDirection: 'row', gap: 14, padding: 14 }}>
+          <View style={{ width: 112, height: 124, borderRadius: 14, borderWidth: 3, borderColor: LOOK.cream, backgroundColor: '#FFF3E4', alignItems: 'center', justifyContent: 'flex-end', overflow: 'hidden' }}>
+            <Spotlight color={member.accent} size={150} />
+            <PixelCharacter testID="profile-member" accessibilityLabel={member.name} memberId={member.id} size={108} reduceMotion={settings.reducedAnimations} accessories={inventory.filter((item) => item.is_equipped && item.equipped_member_id === member.id)} shadow lively onPress={() => play(INSTRUMENT_SOUNDS[member.id])} />
           </View>
-          <Pressable onPress={() => { setNickname(profile?.nickname || 'Player'); setEditVisible(true); }} style={{ width: 36, height: 36, backgroundColor: COLORS.lavenderLight, borderRadius: 12, alignItems: 'center', justifyContent: 'center' }}><Ionicons name="pencil" color={COLORS.plum} size={16} /></Pressable>
+          <View style={{ flex: 1, justifyContent: 'space-between' }}>
+            <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 8 }}>
+              <View style={{ flex: 1 }}>
+                <Text numberOfLines={1} adjustsFontSizeToFit style={{ color: LOOK.cream, fontSize: 22, fontWeight: '900' }}>{profile?.nickname || 'Player'}</Text>
+                <Text style={{ color: LOOK.soft, fontSize: 12, marginTop: 2 }}>В клубе с {profile?.created_at ? new Date(profile.created_at).toLocaleDateString('ru-RU') : 'сегодня'}</Text>
+              </View>
+              <Pressable testID="edit-name" accessibilityRole="button" accessibilityLabel="Изменить имя" hitSlop={8} onPress={() => { play('click'); setNickname(profile?.nickname || 'Player'); setEditVisible(true); }} style={({ pressed }) => ({ width: 38, height: 38, borderRadius: 12, borderWidth: 2, borderColor: LOOK.gold, backgroundColor: pressed ? '#6B5478' : '#5C476A', alignItems: 'center', justifyContent: 'center' })}><Ionicons name="pencil" color={LOOK.gold} size={17} /></Pressable>
+            </View>
+            <Text style={{ color: LOOK.gold, fontSize: 13, fontWeight: '900' }}>★ В фокусе: {member.shortName}</Text>
+            <View style={{ gap: 5 }}>
+              <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+                <Text style={{ color: LOOK.cream, fontSize: 13, fontWeight: '900' }}>Уровень {level.level}</Text>
+                <Text style={{ color: LOOK.soft, fontSize: 12 }}>{level.current}/{level.needed} XP</Text>
+              </View>
+              <Meter value={level.percentage} color={LOOK.gold} track="#2F2339" border="#1E1626" />
+            </View>
+          </View>
         </View>
-      </Card>
-
-      <Card>
-        <SectionTitle title="Статистика клуба" subtitle="Твой прогресс в цифрах" />
-        <View style={{ flexDirection: 'row', gap: 8 }}>
-          <StatBox icon="trophy-outline" label="Уровень" value={level.level} />
-          <StatBox icon="star-outline" label="Всего XP" value={club?.total_xp || 0} />
-          <StatBox icon="checkmark-done-outline" label="Задания" value={club?.total_completed_quests || 0} />
-        </View>
-        <View style={{ flexDirection: 'row', gap: 8, marginTop: 8 }}>
-          <StatBox icon="bag-handle-outline" label="Покупки" value={inventory.length} />
-          <StatBox icon="heart-outline" label="Дружба · BP" value={bestBond} />
-        </View>
-        <View style={{ marginTop: 14, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}><Text style={{ color: COLORS.muted, fontSize: 10 }}>До следующего уровня</Text><Text style={{ color: COLORS.ink, fontWeight: '900', fontSize: 10 }}>{level.current}/{level.needed} XP</Text></View>
-        <ProgressBar value={level.percentage} color={COLORS.rose} height={8} />
-        <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 13 }}>
-          <Text style={{ color: COLORS.muted, fontSize: 10 }}>Club Coins</Text><Text style={{ color: '#A77B3E', fontWeight: '900', fontSize: 11 }}>◉ {club?.coins || 0}</Text>
-        </View>
-        <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 8 }}>
-          <Text style={{ color: COLORS.muted, fontSize: 10 }}>Лучший прогресс дружбы</Text><Text style={{ color: COLORS.rose, fontWeight: '900', fontSize: 11 }}>♡ {bestBond} BP</Text>
-        </View>
-      </Card>
-
-      <View style={{ gap: 8 }}>
-        <SectionTitle title="Меню клуба" subtitle="Достижения, коллекция и настройки" />
-        <MenuRow icon="trophy-outline" title="Достижения клуба" subtitle="Открытые награды и игровые цели" onPress={() => navigation.navigate('Achievements')} />
-        <MenuRow icon="podium-outline" title="Мировой рейтинг" subtitle="Соревнуйся за место и уникальный недельный значок" onPress={() => navigation.navigate('Leaderboard')} />
-        <MenuRow icon="bag-handle-outline" title="Инвентарь" subtitle={`${inventory.length} предметов`} onPress={() => navigation.navigate('Inventory')} />
-        <MenuRow icon="settings-outline" title="Настройки" subtitle="Звук, анимации и напоминания" onPress={() => navigation.navigate('Settings')} />
       </View>
 
-      <Card style={{ borderColor: '#E8D8D7' }}>
-        <Text style={{ color: COLORS.ink, fontSize: 13, fontWeight: '900' }}>Данные игры</Text>
-        <Text style={{ color: COLORS.muted, fontSize: 10, lineHeight: 15, marginTop: 4 }}>Профиль и игровой прогресс хранятся локально на устройстве. Аккаунт и облачная синхронизация не используются.</Text>
-        <GameButton title="Сбросить игровой прогресс" variant="ghost" onPress={askReset} style={{ marginTop: 12, borderColor: '#E8C8CD' }} />
-      </Card>
-      <Text style={{ color: COLORS.muted, fontSize: 9, lineHeight: 14, textAlign: 'center' }}>After School Quest · Light Music Club · Учебный фанатский прототип</Text>
+      <View style={{ flexDirection: 'row', gap: 8 }}>
+        <Stat icon="✦" value={club?.total_completed_quests || 0} label="Миссии" color="#FBE0E6" />
+        <Stat icon="⭐" value={club?.total_xp || 0} label="Всего XP" color="#FBE9BF" />
+        <Stat icon="🎀" value={`${heroes}/${MEMBERS.length}`} label="Героини" color="#DDF0E1" />
+        <Stat icon="♥" value={bestBond} label="Дружба" color="#EBDDF3" />
+      </View>
 
-      <Modal visible={editVisible} transparent animationType="fade" onRequestClose={() => setEditVisible(false)}>
-        <View style={{ flex: 1, justifyContent: 'center', backgroundColor: 'rgba(44,34,49,0.48)', padding: 20 }}>
-          <Card padding={18}>
-            <Text style={{ color: COLORS.ink, fontSize: 17, fontWeight: '900' }}>Изменить имя игрока</Text>
-            <TextInput value={nickname} onChangeText={setNickname} maxLength={20} placeholder="Player" style={{ backgroundColor: '#F8F2EC', borderWidth: 1, borderColor: COLORS.line, borderRadius: 13, padding: 12, marginTop: 13, color: COLORS.ink }} />
-            <Text style={{ color: COLORS.muted, fontSize: 10, marginTop: 5 }}>До 20 символов. Пустое имя будет заменено на Player.</Text>
-            <View style={{ flexDirection: 'row', gap: 8, marginTop: 15 }}><GameButton title="Отмена" variant="ghost" style={{ flex: 1 }} onPress={() => setEditVisible(false)} /><GameButton title="Сохранить" style={{ flex: 1 }} onPress={saveName} /></View>
-          </Card>
-        </View>
-      </Modal>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 11 }}>
+        {tiles.map((tile) => (
+          <Pressable key={tile.route} testID={`menu-${tile.route}`} accessibilityRole="button" accessibilityLabel={tile.title} onPress={() => { play('click'); navigation.navigate(tile.route); }} style={({ pressed }) => ({ width: '48.4%', minHeight: 122, borderRadius: LOOK.radius, borderWidth: 2, borderBottomWidth: pressed ? 2 : 5, marginTop: pressed ? 3 : 0, borderColor: COLORS.plumDark, backgroundColor: tile.color, padding: 13, justifyContent: 'space-between', overflow: 'hidden' })}>
+            <View pointerEvents="none" style={{ position: 'absolute', right: -24, top: -24, width: 96, height: 96, borderRadius: 48, backgroundColor: tile.deep, opacity: 0.16 }} />
+            <Text style={{ fontSize: 32 }}>{tile.icon}</Text>
+            <View>
+              <Text style={{ color: COLORS.ink, fontSize: 16, fontWeight: '900' }}>{tile.title}</Text>
+              <Text numberOfLines={1} style={{ color: LOOK.text, fontSize: 12, marginTop: 2 }}>{tile.note}</Text>
+            </View>
+          </Pressable>
+        ))}
+      </View>
+
+      <Panel title="Сохранение" icon="💾" accent="#F3E6DA">
+        <Text style={{ color: LOOK.text, fontSize: 13, lineHeight: 19 }}>Прогресс хранится только на этом телефоне. В интернет уходят лишь имя и XP, и только если ты вступишь в мировой рейтинг.</Text>
+        <PopupButton testID="reset-progress" title="Сбросить прогресс" variant="quiet" onPress={askReset} style={{ marginTop: 13, borderColor: '#B9596A' }} />
+      </Panel>
+      <Text style={{ color: LOOK.text, fontSize: 11, lineHeight: 16, textAlign: 'center' }}>After School Quest · учебный фанатский прототип</Text>
+
+      <PopupModal
+        visible={editVisible}
+        onClose={() => setEditVisible(false)}
+        icon="✏️"
+        tone="question"
+        title="Как тебя зовут?"
+        subtitle="До 20 символов. Без имени будешь Player."
+        footer={(
+          <View style={{ flexDirection: 'row', gap: 10 }}>
+            <PopupButton title="Отмена" variant="quiet" style={{ flex: 1 }} onPress={() => setEditVisible(false)} />
+            <PopupButton testID="save-name" title="Сохранить" style={{ flex: 1 }} onPress={saveName} />
+          </View>
+        )}
+      >
+        <TextInput testID="name-input" accessibilityLabel="Имя игрока" value={nickname} onChangeText={setNickname} maxLength={20} placeholder="Player" placeholderTextColor="#A797A5" onSubmitEditing={saveName} returnKeyType="done" style={{ backgroundColor: '#FFFDF8', borderWidth: 2, borderColor: COLORS.plumDark, borderRadius: 13, paddingHorizontal: 14, paddingVertical: 12, marginTop: 14, color: COLORS.ink, fontSize: 17, fontWeight: '800', textAlign: 'center' }} />
+      </PopupModal>
     </Screen>
   );
 }
 
-function StatBox({ icon, label, value }) {
-  return <View style={{ flex: 1, backgroundColor: '#F8F1EC', borderRadius: 13, padding: 9, alignItems: 'center' }}><Ionicons name={icon} size={17} color={COLORS.plum} /><Text style={{ color: COLORS.ink, fontSize: 18, fontWeight: '900', marginTop: 4 }}>{value}</Text><Text style={{ color: COLORS.muted, fontSize: 9 }}>{label}</Text></View>;
-}
-function MenuRow({ icon, title, subtitle, onPress }) {
-  return <Pressable onPress={onPress} style={{ flexDirection: 'row', alignItems: 'center', gap: 11, backgroundColor: COLORS.paper, borderRadius: 16, borderWidth: 1, borderColor: COLORS.line, padding: 13 }}><View style={{ width: 40, height: 40, borderRadius: 13, backgroundColor: COLORS.lavenderLight, alignItems: 'center', justifyContent: 'center' }}><Ionicons name={icon} size={19} color={COLORS.plum} /></View><View style={{ flex: 1 }}><Text style={{ color: COLORS.ink, fontWeight: '900', fontSize: 12 }}>{title}</Text><Text style={{ color: COLORS.muted, fontSize: 10, marginTop: 3 }}>{subtitle}</Text></View><Ionicons name="chevron-forward" size={17} color={COLORS.muted} /></Pressable>;
+function Stat({ icon, value, label, color }) {
+  return (
+    <View style={{ flex: 1, alignItems: 'center', borderRadius: 14, borderWidth: 2, borderColor: COLORS.plumDark, backgroundColor: color, paddingVertical: 9, paddingHorizontal: 3 }}>
+      <Text style={{ fontSize: 17, color: COLORS.plum }}>{icon}</Text>
+      <Text numberOfLines={1} adjustsFontSizeToFit style={{ color: COLORS.ink, fontSize: 18, fontWeight: '900', marginTop: 2 }}>{value}</Text>
+      <Text numberOfLines={1} adjustsFontSizeToFit style={{ color: LOOK.text, fontSize: 11 }}>{label}</Text>
+    </View>
+  );
 }

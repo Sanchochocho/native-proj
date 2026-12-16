@@ -17,4 +17,17 @@ export async function seedStaticData(db) {
       item.id, item.name, item.category, item.price, item.requiredLevel, item.assetKey, item.targetType, item.slot
     );
   }
+
+  // Older saves may have equipped instrument-specific accessories before the
+  // compatibility rules existed. Clear only those invalid assignments.
+  for (const item of ITEMS) {
+    if (item.targetType !== 'member' || !item.compatibleMemberIds?.length) continue;
+    const placeholders = item.compatibleMemberIds.map(() => '?').join(', ');
+    await db.runAsync(
+      `UPDATE inventory SET is_equipped = 0, equipped_member_id = NULL
+       WHERE item_id = ? AND is_equipped = 1 AND equipped_member_id IS NOT NULL
+       AND equipped_member_id NOT IN (${placeholders})`,
+      item.id, ...item.compatibleMemberIds
+    );
+  }
 }

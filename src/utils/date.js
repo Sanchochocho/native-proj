@@ -5,10 +5,6 @@ export function getLocalDate(date = new Date()) {
   return `${year}-${month}-${day}`;
 }
 
-export function getDateLabel(date = new Date()) {
-  return date.toLocaleDateString('ru-RU', { weekday: 'long', day: 'numeric', month: 'long' });
-}
-
 export function getIsoNow() {
   return new Date().toISOString();
 }

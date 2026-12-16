@@ -1,6 +1,8 @@
 // One arcade run: drives the engine with timers, sounds and the game stage.
 import React, { useEffect, useReducer, useRef, useState } from 'react';
-import { Alert, Pressable, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
+import { showDialog } from '../components/GameDialog';
+import { GameButton } from '../components/ui';
 import { arcadeReducer, beatConfig, createRun, FEEDBACK_MS, feedbackDelay, mixerConfig, PADS, rulesFor } from './engine';
 import { ARCADE_DIFFICULTIES, ARCADE_GAMES } from '../utils/constants';
 import {
@@ -102,10 +104,13 @@ export default function ArcadeRun({ code, difficulty = 'easy', sound, reduceMoti
 
   const askExit = () => {
     if (phase === 'done') return;
-    Alert.alert('Выйти из игры?', 'Эта попытка не сохранится, и награда за неё не потратится.', [
-      { text: 'Играть дальше', style: 'cancel' },
-      { text: 'Выйти', style: 'destructive', onPress: () => onExit?.() },
-    ]);
+    showDialog({
+      tone: 'danger', icon: '🚪', title: 'Выйти из игры?', message: 'Эта попытка не сохранится, и награда за неё не потратится.',
+      buttons: [
+        { text: 'Играть дальше', style: 'cancel' },
+        { text: 'Выйти', style: 'destructive', onPress: () => onExit?.() },
+      ],
+    });
   };
 
   const info = GAME_INFO[state.code];
@@ -121,23 +126,23 @@ export default function ArcadeRun({ code, difficulty = 'easy', sound, reduceMoti
 
   return (
     <View style={{ gap: 12 }}>
-      <View testID="arcade-stage" style={{ borderRadius: 18, backgroundColor: STAGE.bg, borderWidth: 3, borderColor: '#1E1626', padding: 13, overflow: 'hidden', gap: 10 }}>
+      <View testID="arcade-stage" style={{ borderRadius: 20, backgroundColor: STAGE.bg, borderWidth: 3, borderBottomWidth: 8, borderColor: '#1E1626', padding: 13, overflow: 'hidden', gap: 10 }}>
         <FloatingNotes reduceMotion={reduceMotion} />
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
           <Pressable testID="arcade-exit-chip" accessibilityRole="button" accessibilityLabel="Выйти из игры" onPress={askExit} hitSlop={8} style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 11, paddingVertical: 7, borderRadius: 10, backgroundColor: pressed ? '#EAD9C2' : STAGE.cream, borderWidth: 2, borderColor: STAGE.gold })}>
             <Text style={{ color: '#4A3552', fontSize: 13, fontWeight: '900' }}>✕</Text>
-            <Text style={{ color: '#4A3552', fontSize: 11, fontWeight: '900' }}>ВЫЙТИ</Text>
+            <Text style={{ color: '#4A3552', fontSize: 11, fontWeight: '900' }}>Выйти</Text>
           </Pressable>
           <View style={{ flex: 1, alignItems: 'center' }}>
-            <Text style={{ color: STAGE.gold, fontSize: 9, fontWeight: '900', letterSpacing: 2 }}>{info.label}</Text>
+            <Text style={{ color: STAGE.gold, fontSize: 10, fontWeight: '900', letterSpacing: 2 }}>{info.label}</Text>
             <Text numberOfLines={1} style={{ color: STAGE.cream, fontSize: 15, fontWeight: '900' }}>{info.icon} {info.title}</Text>
             <View testID="arcade-difficulty" style={{ marginTop: 3, flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 8, paddingVertical: 2, borderRadius: 8, backgroundColor: level.id === 'master' ? '#F2C46D' : level.bg }}>
-              <Text style={{ fontSize: 9 }}>{level.icon}</Text>
-              <Text style={{ color: level.id === 'master' ? '#3A2C42' : level.text, fontSize: 9, fontWeight: '900', letterSpacing: 0.5 }}>{level.label.toUpperCase()} · НАГРАДА ×{level.reward}</Text>
+              <Text style={{ fontSize: 10 }}>{level.icon}</Text>
+              <Text style={{ color: level.id === 'master' ? '#3A2C42' : level.text, fontSize: 10, fontWeight: '900', letterSpacing: 0.5 }}>{level.label.toUpperCase()} · НАГРАДА ×{level.reward}</Text>
             </View>
           </View>
           <View style={{ alignItems: 'flex-end', minWidth: 62 }}>
-            <Text style={{ color: STAGE.soft, fontSize: 9, fontWeight: '900' }}>{state.code === 'memory' ? 'УРОВЕНЬ' : 'РАУНД'}</Text>
+            <Text style={{ color: STAGE.soft, fontSize: 10, fontWeight: '900' }}>{state.code === 'memory' ? 'УРОВЕНЬ' : 'РАУНД'}</Text>
             <Text testID="arcade-round" style={{ color: STAGE.cream, fontSize: 17, fontWeight: '900' }}>{roundNumber}/{state.totalRounds}</Text>
           </View>
         </View>
@@ -147,7 +152,7 @@ export default function ArcadeRun({ code, difficulty = 'easy', sound, reduceMoti
 
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
           <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 5 }}>
-            <Text style={{ color: STAGE.soft, fontSize: 10, fontWeight: '900' }}>ОЧКИ</Text>
+            <Text style={{ color: STAGE.soft, fontSize: 11, fontWeight: '900' }}>ОЧКИ</Text>
             <Text testID="arcade-score" style={{ color: STAGE.gold, fontSize: 22, fontWeight: '900' }}>{state.score}</Text>
             <Text style={{ color: STAGE.soft, fontSize: 12, fontWeight: '900' }}>/ {state.maxScore}</Text>
           </View>
@@ -181,10 +186,7 @@ export default function ArcadeRun({ code, difficulty = 'easy', sound, reduceMoti
         <PadGrid onPress={tap} disabled={!padsEnabled} litPad={null} flash={state.flash} selection={state.code === 'chord' ? state.selection : []} reduceMotion={reduceMotion} height={state.code === 'gauntlet' || state.code === 'rhythm' ? 104 : 112} litPads={litPads} />
       )}
 
-      <Pressable testID="arcade-exit" accessibilityRole="button" onPress={askExit} style={({ pressed }) => ({ minHeight: 50, borderRadius: 14, flexDirection: 'row', gap: 8, alignItems: 'center', justifyContent: 'center', backgroundColor: pressed ? '#F1E2CC' : '#FFF4E2', borderWidth: 3, borderColor: '#4A3552', borderBottomWidth: 6 })}>
-        <Text style={{ color: '#4A3552', fontSize: 16, fontWeight: '900' }}>⟵</Text>
-        <Text style={{ color: '#4A3552', fontSize: 14, fontWeight: '900', letterSpacing: 0.5 }}>ВЫЙТИ В МЕНЮ АРКАДЫ</Text>
-      </Pressable>
+      <GameButton testID="arcade-exit" title="Выйти в меню аркады" icon="⟵" variant="quiet" sound={null} onPress={askExit} />
     </View>
   );
 }
@@ -202,7 +204,7 @@ function GameDisplay({ state, reduceMotion, showLit, onReplay }) {
           {phase === 'done' ? 'Финальный аккорд!' : <>Жми <Text testID="beat-target" style={{ color: STAGE.gold }}>{PADS[pad]?.symbol} {PADS[pad]?.name}</Text> в золотом круге</>}
         </Text>
         <BeatTrack beatKey={state.token} running={phase === 'beat'} durationMs={config.durationMs} targetMs={config.targetMs} perfectMs={config.perfectMs} goodMs={config.goodMs} pad={phase === 'done' ? null : pad} />
-        <Text style={{ color: STAGE.soft, fontSize: 10, textAlign: 'center' }}>
+        <Text style={{ color: STAGE.soft, fontSize: 11, textAlign: 'center' }}>
           {code === 'gauntlet' ? `ТЕМП ×${tempo} · золото = +2, зелёная зона = +1` : 'Золотая середина = +2 очка, зелёная зона = +1'}
         </Text>
       </View>
@@ -281,7 +283,7 @@ function GameDisplay({ state, reduceMotion, showLit, onReplay }) {
             );
           })}
         </View>
-        <Text style={{ color: STAGE.soft, fontSize: 10 }}>{chord.length} инструмента в аккорде</Text>
+        <Text style={{ color: STAGE.soft, fontSize: 11 }}>{chord.length} инструмента в аккорде</Text>
       </View>
     );
   }
@@ -292,7 +294,7 @@ function GameDisplay({ state, reduceMotion, showLit, onReplay }) {
     <View style={{ alignItems: 'center', gap: 8 }}>
       <Text style={{ fontSize: 46 }}>🎛️</Text>
       <Text style={{ color: STAGE.gold, fontSize: 13, fontWeight: '900', letterSpacing: 1 }}>{phase === 'sweep' ? 'ЛОВИ МОМЕНТ И ЖМИ «СТОП»' : 'ПРОВЕРЯЕМ БАЛАНС…'}</Text>
-      <Text style={{ color: STAGE.soft, fontSize: 10 }}>Скорость фейдера: ×{(basePeriodMs / periodMs).toFixed(1)}</Text>
+      <Text style={{ color: STAGE.soft, fontSize: 11 }}>Скорость фейдера: ×{(basePeriodMs / periodMs).toFixed(1)}</Text>
     </View>
   );
 }

@@ -113,6 +113,33 @@ describe('shop and inventory', () => {
     await unequipItem('star_hairpin');
     expect(await db.getFirstAsync("SELECT is_equipped FROM inventory WHERE item_id = 'star_hairpin'")).toEqual({ is_equipped: 0 });
   });
+
+  test('pick charm rejects a drummer and equips to a bass player', async () => {
+    const db = await bootGame();
+    await setCoins(db, 1000);
+    await db.runAsync('UPDATE club_state SET total_xp = 100 WHERE id = 1');
+    const { purchaseItem, equipItem } = require('../src/services/ShopService');
+    await purchaseItem('pick_charm');
+
+    await expect(equipItem('pick_charm', 'ritsu')).rejects.toThrow('гитаристок и басистки');
+    expect(await db.getFirstAsync("SELECT is_equipped FROM inventory WHERE item_id = 'pick_charm'")).toEqual({ is_equipped: 0 });
+
+    await equipItem('pick_charm', 'mio');
+    expect(await db.getFirstAsync("SELECT is_equipped, equipped_member_id FROM inventory WHERE item_id = 'pick_charm'")).toEqual({ is_equipped: 1, equipped_member_id: 'mio' });
+  });
+
+  test('startup clears a previously saved incompatible wearer', async () => {
+    const db = await bootGame();
+    await setCoins(db, 1000);
+    await db.runAsync('UPDATE club_state SET total_xp = 100 WHERE id = 1');
+    const { purchaseItem } = require('../src/services/ShopService');
+    const { seedStaticData } = require('../src/database/seed');
+    await purchaseItem('pick_charm');
+    await db.runAsync("UPDATE inventory SET is_equipped = 1, equipped_member_id = 'ritsu' WHERE item_id = 'pick_charm'");
+
+    await seedStaticData(db);
+    expect(await db.getFirstAsync("SELECT is_equipped, equipped_member_id FROM inventory WHERE item_id = 'pick_charm'")).toEqual({ is_equipped: 0, equipped_member_id: null });
+  });
 });
 
 describe('gacha (club radio)', () => {
