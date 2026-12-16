@@ -68,6 +68,42 @@ async function runMigrations(db) {
       await db.execAsync('PRAGMA user_version = 7;');
     });
   }
+
+  const questColumns = await db.getAllAsync('PRAGMA table_info(quests)');
+  if (!version || version.user_version < 8 || !questColumns.some((column) => column.name === 'expires_at')) {
+    await db.withTransactionAsync(async () => {
+      const columns = await db.getAllAsync('PRAGMA table_info(quests)');
+      const hasExpiry = columns.some((column) => column.name === 'expires_at');
+      const currentMissionColumns = [
+        'quest_type', 'slot', 'code', 'params', 'status', 'progress', 'target', 'seen',
+        'reward_xp', 'reward_coins', 'starts_at', 'completed_at',
+      ];
+      const isCurrentMissionsTable = currentMissionColumns.every((name) => columns.some((column) => column.name === name));
+
+      if (!hasExpiry && isCurrentMissionsTable) {
+        await db.execAsync("ALTER TABLE quests ADD COLUMN expires_at TEXT NOT NULL DEFAULT '';");
+        await db.runAsync(`
+          UPDATE quests
+          SET expires_at = COALESCE(
+            strftime('%Y-%m-%dT%H:%M:%fZ', starts_at,
+              CASE quest_type WHEN 'daily' THEN '+24 hours' ELSE '+168 hours' END),
+            strftime('%Y-%m-%dT%H:%M:%fZ', 'now',
+              CASE quest_type WHEN 'daily' THEN '+24 hours' ELSE '+168 hours' END)
+          )
+          WHERE expires_at = ''
+        `);
+      } else if (!isCurrentMissionsTable) {
+        // A version 7 save may still contain the retired real-life task schema.
+        // Its rows cannot be represented as the new mission records.
+        await db.execAsync('DROP TABLE IF EXISTS quest_focus_sessions;');
+        await db.execAsync('DROP TABLE IF EXISTS quests;');
+        await db.execAsync(QUESTS_TABLE_SQL);
+        await db.execAsync('CREATE INDEX IF NOT EXISTS idx_quests_status ON quests(status);');
+      }
+
+      await db.execAsync('PRAGMA user_version = 8;');
+    });
+  }
 }
 
 export async function initializeDatabase() {

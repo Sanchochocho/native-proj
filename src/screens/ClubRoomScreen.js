@@ -176,29 +176,6 @@ export default function ClubRoomScreen() {
   };
 
   return (
-<<<<<<< HEAD
-    <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: COLORS.bg }}>
-    <ScrollView style={{ flex: 1, backgroundColor: COLORS.bg }} contentContainerStyle={{ paddingHorizontal: 12, paddingTop: 5, paddingBottom: 14, gap: 9 }} showsVerticalScrollIndicator={false}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 48 }}>
-        <View style={{ flex: 1 }}>
-          <Text style={{ color: COLORS.plum, fontSize: 9, fontWeight: '900', letterSpacing: 1.5 }}>AFTER SCHOOL QUEST</Text>
-          <Text numberOfLines={1} style={{ color: COLORS.ink, fontSize: 21, fontWeight: '900', marginTop: 1 }}>Привет, {profile?.nickname || 'Player'}!</Text>
-          <Text style={{ color: COLORS.muted, fontSize: 10 }}>Сегодня в клубе тебя ждут ♡</Text>
-        </View>
-        <View style={{ alignItems: 'flex-end', gap: 5 }}>
-          <Pill label={`КЛУБ · УР. ${progress.level}`} color={COLORS.plum} textColor="#FFF" />
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
-            <View accessibilityRole="text" accessibilityLabel={`Баланс: ${club?.coins || 0} монет`} style={{ flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 8, paddingVertical: 6, backgroundColor: COLORS.goldLight, borderWidth: 1, borderColor: '#D9B975', borderRadius: 3 }}>
-              <Ionicons name="cash-outline" color="#9A7135" size={15} />
-              <Text style={{ color: '#8C682F', fontSize: 12, fontWeight: '900' }}>{club?.coins || 0} монет</Text>
-            </View>
-            <Pressable accessibilityRole="button" accessibilityLabel="Настройки" onPress={() => navigation.navigate('Settings')} style={{ width: 32, height: 32, alignItems: 'center', justifyContent: 'center', backgroundColor: COLORS.goldLight, borderWidth: 1, borderColor: '#D9B975', borderRadius: 3 }}>
-              <Ionicons name="settings-outline" size={16} color={COLORS.plum} />
-            </Pressable>
-          </View>
-        </View>
-      </View>
-=======
     <Screen>
       <PageHeader
         eyebrow="LIGHT MUSIC CLUB / ROOM" title={`Привет, ${profile?.nickname || 'Player'}!`} subtitle="Сегодня в клубе тебя ждут ♡"
@@ -211,7 +188,6 @@ export default function ClubRoomScreen() {
           </View>
         )}
       />
->>>>>>> b48e70220bf70b85f4bd6a1b01f16030c739be62
 
       <Card padding={12} style={{ gap: 7 }}>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>

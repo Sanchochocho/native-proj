@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Platform, Pressable, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { ListeningWave } from '../arcade/ArcadeFx';
 import { HeroPanel, IconTile, LOOK, PageHeader, Panel, Spotlight, ToggleSwitch } from '../components/ClubUi';
@@ -10,6 +10,7 @@ import { INSTRUMENT_SOUNDS } from '../utils/characters';
 import { COLORS, MEMBERS } from '../utils/constants';
 import { useGameStore } from '../store/gameStore';
 import { version as VERSION } from '../../package.json';
+import { disableDailyClubReminder, enableDailyClubReminder } from '../services/ReminderService';
 
 const INSTRUMENTS = [
   { sound: 'guitar', icon: '🎸', label: 'Гитара', color: '#F9D9C2' },
@@ -28,50 +29,39 @@ export default function SettingsScreen() {
   const member = MEMBERS.find((entry) => entry.id === memberId) || MEMBERS[0];
 
   const updateReminder = async (enabled) => {
+    if (saving) return;
     setSaving(true);
     try {
-      const Notifications = await import('expo-notifications');
-      Notifications.setNotificationHandler({
-        handleNotification: async () => ({
-          shouldShowBanner: true,
-          shouldShowList: true,
-          shouldPlaySound: true,
-          shouldSetBadge: false,
-        }),
-      });
-      if (!enabled) {
-        await Notifications.cancelAllScheduledNotificationsAsync();
-        await changeSetting('reminders', false);
+      if (enabled) {
+        const permission = await enableDailyClubReminder();
+        if (!permission.granted) {
+          showDialog({
+            icon: '🔕',
+            title: 'Уведомления выключены',
+            message: permission.canAskAgain === false
+              ? 'Разреши напоминания в настройках телефона.'
+              : 'Играть можно и без них. Разрешить напоминания можно позже в настройках телефона.',
+          });
+          return;
+        }
+        await changeSetting('reminders', true);
         return;
       }
-      const permission = await Notifications.requestPermissionsAsync();
-      if (!permission.granted) {
-        await changeSetting('reminders', false);
-        showDialog({ icon: '🔕', title: 'Уведомления выключены', message: 'Играть можно и без них. Разрешить уведомления можно позже в настройках телефона.' });
-        return;
-      }
-      if (Platform.OS === 'android') {
-        await Notifications.setNotificationChannelAsync('club-reminders', {
-          name: 'Напоминания клуба',
-          importance: Notifications.AndroidImportance.DEFAULT,
-        });
-      }
-      await Notifications.cancelAllScheduledNotificationsAsync();
-      await Notifications.scheduleNotificationAsync({
-        content: {
-          title: 'Пора заглянуть в музыкальный клуб! ♫',
-          body: 'У тебя есть небольшие задания на сегодня. Сделай ещё один шаг к своей цели.',
-          sound: true,
-        },
-        trigger: { type: Notifications.SchedulableTriggerInputTypes.DAILY, hour: 20, minute: 0, ...(Platform.OS === 'android' ? { channelId: 'club-reminders' } : {}) },
-      });
-      await changeSetting('reminders', true);
-    } catch (e) {
-      await changeSetting('reminders', false);
-      showError('Напоминания недоступны', e, 'Попробуй включить их позже.');
-    } finally { setSaving(false); }
-  };
 
+      await disableDailyClubReminder();
+      await changeSetting('reminders', false);
+    } catch (error) {
+      try {
+        if (enabled) await disableDailyClubReminder();
+        else await enableDailyClubReminder();
+      } catch (_) {
+        // Keep the current setting when either the OS or storage rejects the change.
+      }
+      showError('Не удалось изменить напоминание', error, 'Попробуй ещё раз позже.');
+    } finally {
+      setSaving(false);
+    }
+  };
   const line = !settings.sound ? 'Тсс… Репетируем в тишине.' : settings.reducedAnimations ? 'Спокойный режим: стою смирно!' : 'Раз-два, раз-два, проверка звука!';
   const playing = settings.sound && !settings.reducedAnimations;
 

@@ -13,12 +13,12 @@ async function tableNames(db) {
 }
 
 describe('database initialisation', () => {
-  test('fresh install creates every table, seeds data and sets schema version 7', async () => {
+  test('fresh install creates every table, seeds data and sets schema version 8', async () => {
     const db = freshDb();
     const { initializeDatabase } = require('../src/database/init');
     await initializeDatabase();
     expect(await tableNames(db)).toEqual(EXPECTED_TABLES);
-    expect((await db.getFirstAsync('PRAGMA user_version')).user_version).toBe(7);
+    expect((await db.getFirstAsync('PRAGMA user_version')).user_version).toBe(8);
     expect((await db.getFirstAsync('SELECT COUNT(*) AS c FROM members')).c).toBe(MEMBERS.length);
     expect((await db.getFirstAsync('SELECT COUNT(*) AS c FROM items')).c).toBe(ITEMS.length);
     expect(await db.getFirstAsync('SELECT * FROM gacha_state WHERE id = 1')).toMatchObject({ pulls_since_character: 0, total_pulls: 0 });
@@ -54,7 +54,7 @@ describe('database initialisation', () => {
     const { initializeDatabase } = require('../src/database/init');
     await initializeDatabase();
 
-    expect((await db.getFirstAsync('PRAGMA user_version')).user_version).toBe(7);
+    expect((await db.getFirstAsync('PRAGMA user_version')).user_version).toBe(8);
     expect(await db.getFirstAsync('SELECT nickname FROM app_profile')).toEqual({ nickname: 'Old player' });
     const unlocked = await db.getAllAsync('SELECT id FROM members WHERE is_unlocked = 1');
     expect(unlocked.map((row) => row.id)).toEqual(['mio']);
@@ -96,7 +96,7 @@ describe('database initialisation', () => {
     `);
     const { initializeDatabase } = require('../src/database/init');
     await initializeDatabase();
-    expect((await db.getFirstAsync('PRAGMA user_version')).user_version).toBe(7);
+    expect((await db.getFirstAsync('PRAGMA user_version')).user_version).toBe(8);
     expect(await tableNames(db)).not.toContain('quest_focus_sessions');
     expect(await db.getFirstAsync('SELECT total_xp, coins, total_completed_quests FROM club_state')).toEqual({ total_xp: 420, coins: 77, total_completed_quests: 12 });
     expect((await db.getAllAsync('SELECT id FROM members WHERE is_unlocked = 1')).map((row) => row.id).sort()).toEqual(['mio', 'yui']);

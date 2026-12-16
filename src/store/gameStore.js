@@ -220,7 +220,7 @@ export const useGameStore = create((set, get) => ({
 
   changeSetting: async (key, value) => {
     await saveSetting(key, value);
-    await get().refresh();
+    set((state) => ({ settings: { ...state.settings, [key]: Boolean(value) } }));
   },
 
   setArcadeDifficulty: async (difficulty) => {
