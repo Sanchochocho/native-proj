@@ -13,7 +13,7 @@ jest.mock('expo-notifications', () => ({
   setNotificationHandler: jest.fn(),
 }));
 
-function renderSettings(reminders = false) {
+async function renderSettings(reminders = false) {
   global.__sound = jest.fn();
   global.__navigation = { navigate: jest.fn(), goBack: jest.fn() };
   global.__store = {
@@ -21,7 +21,7 @@ function renderSettings(reminders = false) {
     settings: { sound: true, reducedAnimations: false, reminders },
     changeSetting: jest.fn(async () => {}),
   };
-  render(<SettingsScreen />);
+  await render(<SettingsScreen />);
   return global.__store;
 }
 
@@ -35,9 +35,9 @@ beforeEach(() => {
 });
 
 test('enables a daily reminder after permission is granted', async () => {
-  const store = renderSettings();
+  const store = await renderSettings();
 
-  fireEvent.press(screen.getByTestId('toggle-reminders'));
+  await fireEvent.press(screen.getByTestId('toggle-reminders'));
 
   await waitFor(() => expect(store.changeSetting).toHaveBeenCalledWith('reminders', true));
   expect(Notifications.requestPermissionsAsync).toHaveBeenCalledTimes(1);
@@ -48,13 +48,13 @@ test('enables a daily reminder after permission is granted', async () => {
 });
 
 test('disables only the club reminder and keeps other scheduled notifications', async () => {
-  const store = renderSettings(true);
+  const store = await renderSettings(true);
   Notifications.getAllScheduledNotificationsAsync.mockResolvedValue([
     { identifier: 'unrelated', content: { title: 'Other notification' } },
     { identifier: 'legacy-club-reminder', content: { title: 'Пора заглянуть в музыкальный клуб! ♫' } },
   ]);
 
-  fireEvent.press(screen.getByTestId('toggle-reminders'));
+  await fireEvent.press(screen.getByTestId('toggle-reminders'));
 
   await waitFor(() => expect(store.changeSetting).toHaveBeenCalledWith('reminders', false));
   expect(Notifications.cancelScheduledNotificationAsync).toHaveBeenCalledTimes(1);
