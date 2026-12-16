@@ -30,9 +30,9 @@ function FloatingMark({ symbol, left, top, delay = 0, reduceMotion = false, colo
 export default function RoomAmbientEffects({ reduceMotion = false }) {
   return (
     <View pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0 }}>
-      <FloatingMark symbol="♪" left="31%" top="38%" delay={0} reduceMotion={reduceMotion} color="#FFF1D1" />
-      <FloatingMark symbol="♫" left="72%" top="23%" delay={450} reduceMotion={reduceMotion} color="#FFE7EB" />
-      <FloatingMark symbol="✦" left="53%" top="13%" delay={900} reduceMotion={reduceMotion} color="#FFF4D9" />
+      <FloatingMark symbol="♪" left="38%" top="30%" delay={0} reduceMotion={reduceMotion} color="#FFF1D1" />
+      <FloatingMark symbol="♫" left="71%" top="17%" delay={450} reduceMotion={reduceMotion} color="#FFE7EB" />
+      <FloatingMark symbol="✦" left="93%" top="36%" delay={900} reduceMotion={reduceMotion} color="#FFF4D9" />
     </View>
   );
 }

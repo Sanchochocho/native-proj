@@ -1,9 +1,12 @@
 import React, { useMemo, useState } from 'react';
-import { Alert, ScrollView, Text, View } from 'react-native';
+import { ScrollView, Text, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import ItemCard from '../components/ItemCard';
-import { Card, EmptyState, GameButton, Pill, PixelPanel, ProgressBar, Screen, useUiSound } from '../components/ui';
+import { showDialog, showError } from '../components/GameDialog';
+import { Chip, HeroPanel, LOOK, Meter, PageHeader, RowCard, Tag } from '../components/ClubUi';
+import { Card, EmptyState, GameButton, Screen, SectionTitle, useUiSound } from '../components/ui';
 import { CARE_FOODS, COLORS } from '../utils/constants';
+import { getItemImage, getItemThumbnail } from '../utils/itemImages';
 import { useGameStore } from '../store/gameStore';
 import { getLevelProgress } from '../services/ProgressService';
 
@@ -11,6 +14,7 @@ const FILTERS = [
   { id: 'all', label: 'Всё' },
   { id: 'accessories', label: 'Аксессуары' },
   { id: 'room', label: 'Комната' },
+  { id: 'backgrounds', label: 'Фоны' },
   { id: 'music', label: 'Музыка' },
   { id: 'food', label: 'Угощения' },
 ];
@@ -31,92 +35,84 @@ export default function ShopScreen() {
   const visible = useMemo(() => filter === 'food' ? CARE_FOODS : filter === 'all' ? items : items.filter((entry) => entry.category === filter), [items, filter]);
   const categoryLabel = FILTERS.find((entry) => entry.id === filter)?.label || 'Всё';
 
+  const coins = club?.coins || 0;
   const buy = (item) => {
-    Alert.alert('Купить предмет?', `${item.name}\nЦена: ${item.price} монет`, [
-      { text: 'Отмена', style: 'cancel' },
-      { text: 'Купить', onPress: async () => {
-        try {
-          const result = await buyItem(item.id);
-          playSound('coin');
-          Alert.alert('Покупка успешна!', `${item.name} добавлен в инвентарь.${result.newlyUnlocked?.length ? '\nОткрыто новое достижение!' : ''}`, [{ text: 'Отлично' }]);
-        } catch (error) { Alert.alert('Не удалось купить', error.message || 'Попробуй позже.'); }
-      } },
-    ]);
+    const picture = item.category === 'backgrounds' ? { wideImage: getItemThumbnail(item.asset_key) } : { image: getItemImage(item.asset_key) };
+    showDialog({
+      ...picture, tone: 'question', title: 'Купить предмет?', message: item.name,
+      rows: [{ label: 'Цена', value: `◉ ${item.price}` }, { label: 'Останется монет', value: `◉ ${coins - item.price}` }],
+      buttons: [
+        { text: 'Отмена', style: 'cancel' },
+        { text: 'Купить', onPress: async () => {
+          try {
+            const result = await buyItem(item.id);
+            playSound('coin');
+            showDialog({ ...picture, tone: 'success', title: 'Покупка успешна!', message: `«${item.name}» уже в инвентаре.${result.newlyUnlocked?.length ? '\nОткрыто новое достижение!' : ''}`, buttons: [{ text: 'Отлично' }] });
+          } catch (error) { showError('Не удалось купить', error); }
+        } },
+      ],
+    });
   };
 
   const buyFood = (food) => {
-    Alert.alert('Пополнить запас еды?', `${food.icon} ${food.name}\nСытость: +${food.hunger}\nЦена: ${food.price} монет`, [
-      { text: 'Отмена', style: 'cancel' },
-      { text: 'Купить 1 шт.', onPress: async () => {
-        try {
-          const result = await buyCareFood(food.id);
-          playSound('coin');
-          Alert.alert('Покупка успешна!', `${food.name} добавлено в запас клуба. Теперь в запасе: ${result.stock} шт.`);
-        } catch (error) { Alert.alert('Не удалось купить', error.message || 'Попробуй позже.'); }
-      } },
-    ]);
+    showDialog({
+      icon: food.icon, tone: 'question', title: 'Пополнить запас еды?', message: food.name,
+      rows: [{ label: 'Сытость', value: `+${food.hunger}` }, { label: 'Цена', value: `◉ ${food.price}` }, { label: 'Останется монет', value: `◉ ${coins - food.price}` }],
+      buttons: [
+        { text: 'Отмена', style: 'cancel' },
+        { text: 'Купить 1 шт.', onPress: async () => {
+          try {
+            const result = await buyCareFood(food.id);
+            playSound('coin');
+            showDialog({ icon: food.icon, tone: 'success', title: 'Запас пополнен!', message: `${food.name}: теперь в клубе ${result.stock} шт.`, buttons: [{ text: 'Отлично' }] });
+          } catch (error) { showError('Не удалось купить', error); }
+        } },
+      ],
+    });
   };
 
   return (
     <Screen>
-      <View style={{ flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', gap: 10 }}>
-        <View>
-          <Text style={{ color: COLORS.plum, fontSize: 9, fontWeight: '900', letterSpacing: 1.5 }}>LIGHT MUSIC CLUB / SHOP</Text>
-          <Text style={{ color: COLORS.ink, fontSize: 27, fontWeight: '900', marginTop: 2 }}>Магазин клуба</Text>
-        </View>
-        <Pill label={`◉ ${club?.coins || 0} монет`} color={COLORS.goldLight} textColor="#8D672E" />
-      </View>
+      <PageHeader eyebrow="LIGHT MUSIC CLUB / SHOP" title="Магазин клуба" subtitle="Украшай комнату и собирай образы." right={<Tag label={`◉ ${coins}`} />} />
 
-      <PixelPanel dark padding={14} style={{ gap: 10 }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 11 }}>
-          <View style={{ width: 47, height: 47, alignItems: 'center', justifyContent: 'center', backgroundColor: '#76617D', borderWidth: 2, borderColor: '#C5AEC6' }}>
-            <Text style={{ fontSize: 28 }}>🛍️</Text>
-          </View>
+      <HeroPanel style={{ gap: 12 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+          <View style={{ width: 52, height: 52, borderRadius: 15, borderWidth: 2, borderColor: LOOK.gold, backgroundColor: '#64496F', alignItems: 'center', justifyContent: 'center' }}><Text style={{ fontSize: 28 }}>🛍️</Text></View>
           <View style={{ flex: 1 }}>
-            <Text style={{ color: '#FFF8EF', fontSize: 14, fontWeight: '900' }}>Маленькие вещи для большого уюта</Text>
-            <Text style={{ color: '#E0D4E4', fontSize: 10, lineHeight: 15, marginTop: 3 }}>Украшай комнату и собирай образы для участниц.</Text>
+            <Text style={{ color: LOOK.cream, fontSize: 16, lineHeight: 21, fontWeight: '900' }}>Маленькие вещи для большого уюта</Text>
+            <Text style={{ color: LOOK.soft, fontSize: 12, marginTop: 2 }}>Новые товары открываются с уровнем.</Text>
           </View>
         </View>
-        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-          <Text style={{ color: '#FFF8EF', fontSize: 10, fontWeight: '800' }}>Уровень клуба · {level.level}</Text>
-          <Text style={{ color: '#E0D4E4', fontSize: 9 }}>{level.current}/{level.needed} XP</Text>
+        <View style={{ gap: 5 }}>
+          <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+            <Text style={{ color: LOOK.cream, fontSize: 13, fontWeight: '900' }}>Уровень {level.level}</Text>
+            <Text style={{ color: LOOK.soft, fontSize: 12 }}>{level.current}/{level.needed} XP</Text>
+          </View>
+          <Meter value={level.percentage} color={LOOK.gold} track={LOOK.darkDeep} border="#1E1626" />
         </View>
-        <ProgressBar value={level.percentage} color={COLORS.gold} track="#6E5C70" height={8} />
-      </PixelPanel>
+      </HeroPanel>
 
-      <Card style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }} padding={11}>
-        <View style={{ flex: 1 }}>
-          <Text style={{ color: COLORS.ink, fontSize: 12, fontWeight: '900' }}>Твоя коллекция</Text>
-          <Text style={{ color: COLORS.muted, fontSize: 10, marginTop: 3 }}>Предметов: {inventory.length} · надетые вещи видны в клубной комнате</Text>
-        </View>
-        <GameButton title="Открыть" variant="soft" compact onPress={() => navigation.navigate('Inventory')} />
-      </Card>
+      <RowCard icon="🎒" color="#DDF0E1" title="Твоя коллекция" subtitle={`Предметов: ${inventory.length}`} right={<GameButton title="Открыть" variant="quiet" compact onPress={() => navigation.navigate('Inventory')} />} />
 
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 7, paddingRight: 8 }}>
-        {FILTERS.map((entry) => {
-          const count = entry.id === 'food' ? CARE_FOODS.length : entry.id === 'all' ? items.length : items.filter((item) => item.category === entry.id).length;
-          return <GameButton key={entry.id} title={`${entry.label} · ${count}`} variant={filter === entry.id ? 'primary' : 'ghost'} compact onPress={() => setFilter(entry.id)} />;
-        })}
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -16 }} contentContainerStyle={{ gap: 8, paddingHorizontal: 16 }}>
+        {FILTERS.map((entry) => <Chip key={entry.id} testID={`filter-${entry.id}`} label={entry.label} selected={filter === entry.id} onPress={() => setFilter(entry.id)} />)}
       </ScrollView>
 
-      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: -5 }}>
-        <Text style={{ color: COLORS.ink, fontSize: 16, fontWeight: '900' }}>{categoryLabel}</Text>
-        <Text style={{ color: COLORS.muted, fontSize: 10 }}>{visible.length} поз.</Text>
-      </View>
+      <SectionTitle title={categoryLabel} right={<Text style={{ color: COLORS.muted, fontSize: 13 }}>Товаров: {visible.length}</Text>} />
 
       {filter === 'food' ? (
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 11 }}>
           {visible.map((food) => {
             const quantity = foodStock.find((entry) => entry.food_id === food.id)?.quantity || 0;
             return (
-              <Card key={food.id} style={{ width: '48.5%', gap: 8 }} padding={10}>
-                <View style={{ height: 88, alignItems: 'center', justifyContent: 'center', backgroundColor: '#F8EED7', borderWidth: 1, borderColor: '#E4D3B1' }}>
-                  <Text style={{ fontSize: 42 }}>{food.icon}</Text>
+              <Card key={food.id} style={{ width: '48.3%', gap: 8 }} padding={10}>
+                <View style={{ height: 92, alignItems: 'center', justifyContent: 'center', borderRadius: 11, backgroundColor: '#FBE9BF' }}>
+                  <Text style={{ fontSize: 44 }}>{food.icon}</Text>
                 </View>
-                <Text numberOfLines={2} style={{ minHeight: 32, color: COLORS.ink, fontWeight: '900', fontSize: 12, lineHeight: 16 }}>{food.name}</Text>
-                <Text style={{ color: COLORS.muted, fontSize: 10 }}>Сытость +{food.hunger}%</Text>
-                <Pill label={`В запасе · ${quantity}`} color={COLORS.mintLight} textColor="#4D7557" />
-                <GameButton title={(club?.coins || 0) < food.price ? 'Не хватает монет' : `Купить · ${food.price}`} icon={(club?.coins || 0) >= food.price ? '◉' : undefined} variant={(club?.coins || 0) < food.price ? 'soft' : 'gold'} compact disabled={busy || (club?.coins || 0) < food.price} onPress={() => buyFood(food)} />
+                <Text numberOfLines={2} style={{ color: COLORS.ink, fontWeight: '900', fontSize: 14, lineHeight: 18 }}>{food.name}</Text>
+                <Text style={{ color: COLORS.muted, fontSize: 12 }}>Сытость +{food.hunger}%</Text>
+                <Tag label={`В запасе: ${quantity}`} color="#DDF0E1" textColor="#2F6340" />
+                <GameButton title={coins < food.price ? 'Мало монет' : `Купить · ${food.price}`} variant={coins < food.price ? 'quiet' : 'gold'} compact disabled={busy || coins < food.price} onPress={() => buyFood(food)} />
               </Card>
             );
           })}
@@ -126,13 +122,13 @@ export default function ShopScreen() {
           {visible.map((item) => {
             const alreadyOwned = owned.has(item.id);
             const locked = level.level < item.required_level;
-            return <View key={item.id} style={{ width: '48.5%' }}><ItemCard item={item} owned={alreadyOwned} locked={locked} insufficientFunds={(club?.coins || 0) < item.price} busy={busy} onPress={() => buy(item)} /></View>;
+            return <View key={item.id} style={{ width: '48.3%' }}><ItemCard item={item} owned={alreadyOwned} locked={locked} insufficientFunds={coins < item.price} busy={busy} onPress={() => buy(item)} /></View>;
           })}
         </View>
       )}
 
       {!visible.length ? <EmptyState emoji="🎁" title="В этой категории пока пусто" description="Попробуй выбрать другой раздел." /> : null}
-      <Text style={{ color: COLORS.muted, fontSize: 10, lineHeight: 15, textAlign: 'center' }}>{filter === 'food' ? 'Еда хранится в запасе клуба. Покорми участницу в клубной комнате.' : 'Аксессуары надеваются на выбранную участницу, а декор размещается в клубной комнате.'}</Text>
+      <Text style={{ color: COLORS.muted, fontSize: 12, lineHeight: 18, textAlign: 'center' }}>{filter === 'food' ? 'Еда хранится в запасе клуба. Покорми участницу в клубной комнате.' : filter === 'backgrounds' ? 'Купленный фон можно менять в клубной комнате или в инвентаре. Исходная комната всегда доступна бесплатно.' : 'Аксессуары надеваются на выбранную участницу, а декор размещается в клубной комнате.'}</Text>
     </Screen>
   );
 }

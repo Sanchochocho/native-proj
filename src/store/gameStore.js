@@ -2,13 +2,14 @@ import { create } from 'zustand';
 import { initializeDatabase } from '../database/init';
 import { getDatabase } from '../database/connection';
 import { loadGameData } from '../repositories/GameRepository';
-import { createProfile, ensureDailyQuests, updateNickname, setDefaultMember } from '../repositories/ProfileRepository';
-import { completeQuest as completeQuestService } from '../services/QuestService';
+import { createProfile, updateNickname, setDefaultMember } from '../repositories/ProfileRepository';
+import { ensureQuests, loadQuests } from '../services/QuestService';
+import { questsNeedRefresh } from '../quests/catalog';
+import { ACHIEVEMENTS } from '../utils/constants';
 import { purchaseItem as purchaseItemService, equipItem as equipItemService, unequipItem as unequipItemService } from '../services/ShopService';
 import { saveSetting, saveArcadeDifficulty, resetGameData } from '../services/SettingsService';
 import { rewardArcadeRun } from '../services/ArcadeService';
 import { pullCharacters as pullCharactersService } from '../services/GachaService';
-import { startQuestFocusSession, recordQuestFocusSecond, cancelQuestFocusSession } from '../services/FocusSessionService';
 import { claimDailyClubVisit as claimDailyClubVisitService, finishMemberMoodGame, loadMemberCare, performMemberCare, purchaseCareFood } from '../services/ClubCareService';
 
 export const useGameStore = create((set, get) => ({
@@ -29,7 +30,8 @@ export const useGameStore = create((set, get) => ({
   arcadeSessions: [],
   arcadeRecords: {},
   arcadeDifficulty: 'easy',
-  focusSessions: {},
+  missionToasts: [],
+  toastsOnHold: false,
   care: [],
   foodStock: [],
   dailyCheckinClaimed: false,
@@ -39,7 +41,7 @@ export const useGameStore = create((set, get) => ({
     try {
       await initializeDatabase();
       const profile = await getDatabase().getFirstAsync('SELECT * FROM app_profile WHERE id = 1');
-      if (profile) await ensureDailyQuests(profile.selected_member_id);
+      if (profile) await ensureQuests();
       const data = await loadGameData();
       set({ ...data, initialized: true, booting: false, error: null });
     } catch (error) {
@@ -56,6 +58,35 @@ export const useGameStore = create((set, get) => ({
       throw error;
     }
   },
+
+  // New missions appear while the app is open too: called by useQuestClock.
+  refreshQuests: async () => {
+    if (!get().profile || get().busy || !questsNeedRefresh(get().quests)) return;
+    set({ busy: true });
+    try {
+      await ensureQuests();
+      set({ quests: await loadQuests() });
+    } finally {
+      set({ busy: false });
+    }
+  },
+
+  // Queues pop-ups for missions completed by the last action.
+  announceMissions: (reports) => {
+    const toasts = [reports].flat().filter(Boolean).flatMap((report) => [
+      ...report.completed.map((quest) => ({ kind: 'quest', key: `quest-${quest.id}`, ...quest })),
+      ...(report.levelUp ? [{ kind: 'level', key: `level-${report.levelUp}`, level: report.levelUp }] : []),
+      ...report.newlyUnlocked.map((code) => ({
+        kind: 'achievement', key: `achievement-${code}`, title: ACHIEVEMENTS.find((item) => item.code === code)?.title || code,
+      })),
+    ]);
+    if (toasts.length) set((state) => ({ missionToasts: [...state.missionToasts, ...toasts] }));
+  },
+
+  dismissMissionToast: () => set((state) => ({ missionToasts: state.missionToasts.slice(1) })),
+
+  // Full-screen modals cover the pop-ups, so they wait until the modal closes.
+  holdMissionToasts: (toastsOnHold) => set({ toastsOnHold }),
 
   refreshCare: async () => {
     const memberCare = await loadMemberCare();
@@ -82,43 +113,12 @@ export const useGameStore = create((set, get) => ({
     await get().refresh();
   },
 
-  startQuestFocus: async (id) => {
-    const session = await startQuestFocusSession(id);
-    set((state) => ({ focusSessions: { ...state.focusSessions, [id]: session } }));
-    return session;
-  },
-
-  recordFocusSecond: async (id) => {
-    const session = await recordQuestFocusSecond(id);
-    set((state) => ({ focusSessions: { ...state.focusSessions, [id]: session } }));
-    return session;
-  },
-
-  cancelQuestFocus: async (id) => {
-    await cancelQuestFocusSession(id);
-    set((state) => {
-      const focusSessions = { ...state.focusSessions };
-      delete focusSessions[id];
-      return { focusSessions };
-    });
-  },
-
-  finishQuest: async (id, completion = {}) => {
-    set({ busy: true });
-    try {
-      const reward = await completeQuestService(id, completion);
-      await get().refresh();
-      return reward;
-    } finally {
-      set({ busy: false });
-    }
-  },
-
   playArcade: async (run) => {
     set({ busy: true });
     try {
       const result = await rewardArcadeRun(run);
       await get().refresh();
+      get().announceMissions(result.missions);
       return result;
     } finally {
       set({ busy: false });
@@ -130,6 +130,7 @@ export const useGameStore = create((set, get) => ({
     try {
       const result = await claimDailyClubVisitService();
       await get().refresh();
+      get().announceMissions(result.missions);
       return result;
     } finally {
       set({ busy: false });
@@ -141,6 +142,7 @@ export const useGameStore = create((set, get) => ({
     try {
       const result = await performMemberCare(memberId, action, foodId);
       await get().refresh();
+      get().announceMissions(result.missions);
       return result;
     } finally {
       set({ busy: false });
@@ -152,6 +154,7 @@ export const useGameStore = create((set, get) => ({
     try {
       const result = await purchaseCareFood(foodId, quantity);
       await get().refresh();
+      get().announceMissions(result.missions);
       return result;
     } finally {
       set({ busy: false });
@@ -163,6 +166,7 @@ export const useGameStore = create((set, get) => ({
     try {
       const result = await finishMemberMoodGame(memberId, gameId, score, maxScore);
       await get().refresh();
+      get().announceMissions(result.missions);
       return result;
     } finally {
       set({ busy: false });
@@ -174,6 +178,7 @@ export const useGameStore = create((set, get) => ({
     try {
       const result = await pullCharactersService(count);
       await get().refresh();
+      get().announceMissions(result.missions);
       return result;
     } finally {
       set({ busy: false });
@@ -185,6 +190,7 @@ export const useGameStore = create((set, get) => ({
     try {
       const result = await purchaseItemService(id);
       await get().refresh();
+      get().announceMissions(result.missions);
       return result;
     } finally {
       set({ busy: false });
@@ -194,8 +200,9 @@ export const useGameStore = create((set, get) => ({
   equipItem: async (id, memberId) => {
     set({ busy: true });
     try {
-      await equipItemService(id, memberId);
+      const result = await equipItemService(id, memberId);
       await get().refresh();
+      get().announceMissions(result.missions);
     } finally {
       set({ busy: false });
     }

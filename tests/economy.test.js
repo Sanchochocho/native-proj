@@ -113,6 +113,33 @@ describe('shop and inventory', () => {
     await unequipItem('star_hairpin');
     expect(await db.getFirstAsync("SELECT is_equipped FROM inventory WHERE item_id = 'star_hairpin'")).toEqual({ is_equipped: 0 });
   });
+
+  test('pick charm rejects a drummer and equips to a bass player', async () => {
+    const db = await bootGame();
+    await setCoins(db, 1000);
+    await db.runAsync('UPDATE club_state SET total_xp = 100 WHERE id = 1');
+    const { purchaseItem, equipItem } = require('../src/services/ShopService');
+    await purchaseItem('pick_charm');
+
+    await expect(equipItem('pick_charm', 'ritsu')).rejects.toThrow('гитаристок и басистки');
+    expect(await db.getFirstAsync("SELECT is_equipped FROM inventory WHERE item_id = 'pick_charm'")).toEqual({ is_equipped: 0 });
+
+    await equipItem('pick_charm', 'mio');
+    expect(await db.getFirstAsync("SELECT is_equipped, equipped_member_id FROM inventory WHERE item_id = 'pick_charm'")).toEqual({ is_equipped: 1, equipped_member_id: 'mio' });
+  });
+
+  test('startup clears a previously saved incompatible wearer', async () => {
+    const db = await bootGame();
+    await setCoins(db, 1000);
+    await db.runAsync('UPDATE club_state SET total_xp = 100 WHERE id = 1');
+    const { purchaseItem } = require('../src/services/ShopService');
+    const { seedStaticData } = require('../src/database/seed');
+    await purchaseItem('pick_charm');
+    await db.runAsync("UPDATE inventory SET is_equipped = 1, equipped_member_id = 'ritsu' WHERE item_id = 'pick_charm'");
+
+    await seedStaticData(db);
+    expect(await db.getFirstAsync("SELECT is_equipped, equipped_member_id FROM inventory WHERE item_id = 'pick_charm'")).toEqual({ is_equipped: 0, equipped_member_id: null });
+  });
 });
 
 describe('gacha (club radio)', () => {
@@ -134,6 +161,34 @@ describe('gacha (club radio)', () => {
     const result = await pullCharacters(10);
     expect(result).toMatchObject({ coinsSpent: 100, coinsRemaining: 0, pullsSinceCharacter: 10, unlockedMembers: [] });
     expect(await db.getFirstAsync('SELECT pulls_since_character, total_pulls FROM gacha_state')).toEqual({ pulls_since_character: 10, total_pulls: 10 });
+  });
+
+  test('room backgrounds drop on their own 3% chance and go to the inventory', async () => {
+    const db = await bootGame();
+    await setCoins(db, 500);
+    const random = jest.spyOn(Math, 'random').mockReturnValue(0.14);
+    const { pullCharacters } = require('../src/services/GachaService');
+    const ids = [];
+    for (let i = 0; i < 3; i += 1) {
+      const { pulls: [pull] } = await pullCharacters(1);
+      expect(pull).toMatchObject({ type: 'item', category: 'backgrounds' });
+      ids.push(pull.itemId);
+    }
+    expect(ids.sort()).toEqual(['autumn_room_bg', 'evening_room_bg', 'spring_room_bg']);
+    const owned = await db.getAllAsync("SELECT item_id FROM inventory WHERE item_id LIKE '%_room_bg' ORDER BY item_id");
+    expect(owned.map((row) => row.item_id)).toEqual(ids);
+
+    // Everything is owned now: a repeat turns into coins.
+    const repeat = await pullCharacters(1);
+    expect(repeat.pulls[0].type).toBe('coins');
+    expect(repeat.duplicateCoins).toBeGreaterThanOrEqual(60);
+
+    // Just below the background range it is an ordinary item, just above — food.
+    random.mockReturnValue(0.12);
+    expect((await pullCharacters(1)).pulls[0]).toMatchObject({ type: 'item' });
+    expect((await pullCharacters(1)).pulls[0].category).not.toBe('backgrounds');
+    random.mockReturnValue(0.17);
+    expect((await pullCharacters(1)).pulls[0].type).toBe('food');
   });
 
   test('pity guarantees a character on the 100th pull and resets', async () => {

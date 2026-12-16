@@ -1,5 +1,5 @@
 import { openDatabase } from './connection';
-import { SCHEMA_SQL } from './schema';
+import { QUESTS_TABLE_SQL, SCHEMA_SQL } from './schema';
 import { seedStaticData } from './seed';
 
 async function runMigrations(db) {
@@ -11,13 +11,7 @@ async function runMigrations(db) {
 
   const version = await db.getFirstAsync('PRAGMA user_version');
   if (!version || version.user_version < 2) {
-    // Preserve the current focus character and starter for older save files.
-    await db.runAsync(
-      `UPDATE members SET is_unlocked = CASE
-        WHEN id = 'yui' OR id = (SELECT selected_member_id FROM app_profile WHERE id = 1)
-          OR id IN (SELECT DISTINCT focus_member_id FROM quests) THEN 1
-        ELSE 0 END`
-    );
+    // Character unlocks for these old saves are set by the version 4 step.
     await db.execAsync('PRAGMA user_version = 2;');
   }
 
@@ -25,16 +19,6 @@ async function runMigrations(db) {
   if (!arcadeColumns.some((column) => column.name === 'linked_quest_id')) {
     await db.execAsync('ALTER TABLE arcade_sessions ADD COLUMN linked_quest_id INTEGER REFERENCES quests(id) ON DELETE SET NULL;');
   }
-  await db.execAsync(`CREATE TABLE IF NOT EXISTS quest_focus_sessions (
-    quest_id INTEGER PRIMARY KEY,
-    elapsed_seconds INTEGER NOT NULL DEFAULT 0 CHECK (elapsed_seconds >= 0),
-    required_seconds INTEGER NOT NULL CHECK (required_seconds > 0),
-    status TEXT NOT NULL DEFAULT 'active' CHECK (status IN ('active', 'completed')),
-    started_at TEXT NOT NULL,
-    completed_at TEXT,
-    FOREIGN KEY (quest_id) REFERENCES quests(id) ON DELETE CASCADE
-  );`);
-  await db.execAsync("CREATE UNIQUE INDEX IF NOT EXISTS idx_single_active_focus_session ON quest_focus_sessions(status) WHERE status = 'active';");
   if (!version || version.user_version < 3) await db.execAsync('PRAGMA user_version = 3;');
 
   if (!version || version.user_version < 4) {
@@ -72,6 +56,17 @@ async function runMigrations(db) {
       await db.execAsync("ALTER TABLE arcade_sessions ADD COLUMN difficulty TEXT NOT NULL DEFAULT 'easy';");
     }
     await db.execAsync('PRAGMA user_version = 6;');
+  }
+
+  if (!version || version.user_version < 7) {
+    // Real-life tasks with focus timers became game missions with progress. The
+    // old rows have no equivalent; the completed total lives in club_state.
+    await db.withTransactionAsync(async () => {
+      await db.execAsync('DROP TABLE IF EXISTS quest_focus_sessions;');
+      await db.execAsync('DROP TABLE IF EXISTS quests;');
+      await db.execAsync(QUESTS_TABLE_SQL);
+      await db.execAsync('PRAGMA user_version = 7;');
+    });
   }
 }
 

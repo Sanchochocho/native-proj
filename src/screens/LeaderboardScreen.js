@@ -1,13 +1,16 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, Alert, Pressable, Text, View } from 'react-native';
+import { ActivityIndicator, Text, View } from 'react-native';
 import { useIsFocused, useNavigation } from '@react-navigation/native';
-import { Card, GameButton, Pill, Screen, SectionTitle } from '../components/ui';
+import { showDialog } from '../components/GameDialog';
+import { HeroPanel, IconTile, LOOK, PageHeader, Panel, RowCard, Tag } from '../components/ClubUi';
+import { Card, GameButton, Screen, SectionTitle } from '../components/ui';
 import { useGameStore } from '../store/gameStore';
 import { getWorldLeaderboard, isWorldLeaderboardConfigured, isWorldLeaderboardJoined, joinWorldLeaderboard, leaveWorldLeaderboard } from '../services/WorldLeaderboardService';
 import { COLORS } from '../utils/constants';
 
+const ERROR = '#A33F50';
 const BADGES = {
-  WORLD_CHAMPION: { title: 'Чемпион мира', icon: '👑', color: COLORS.goldLight },
+  WORLD_CHAMPION: { title: 'Чемпион мира', icon: '👑' },
 };
 
 export default function LeaderboardScreen() {
@@ -57,7 +60,7 @@ export default function LeaderboardScreen() {
     } finally { setLoading(false); }
   };
 
-  const disconnect = () => Alert.alert('Покинуть мировой рейтинг?', 'Твой клуб исчезнет из списка. Заработанные значки останутся у аккаунта.', [
+  const disconnect = () => showDialog({ tone: 'danger', icon: '🏆', title: 'Покинуть мировой рейтинг?', message: 'Твой клуб исчезнет из списка. Заработанные значки останутся у аккаунта.', buttons: [
     { text: 'Остаться', style: 'cancel' },
     { text: 'Покинуть', style: 'destructive', onPress: async () => {
       setLoading(true);
@@ -68,87 +71,72 @@ export default function LeaderboardScreen() {
       } catch (disconnectError) { setError(disconnectError.message || 'Не удалось покинуть рейтинг.'); }
       finally { setLoading(false); }
     } },
-  ]);
+  ] });
 
   return (
     <Screen>
-      <Pressable onPress={() => navigation.goBack()} style={{ flexDirection: 'row', alignItems: 'center', gap: 7 }}>
-        <Text style={{ color: COLORS.ink, fontWeight: '800' }}>‹ Назад</Text>
-      </Pressable>
-      <View>
-        <Text style={{ color: COLORS.muted, fontSize: 11 }}>GLOBAL CLUB RANKING</Text>
-        <Text style={{ color: COLORS.ink, fontSize: 25, fontWeight: '900', marginTop: 2 }}>Мировой рейтинг</Text>
-        <Text style={{ color: COLORS.muted, fontSize: 11, marginTop: 3 }}>Клубы соревнуются по репутации — общему XP.</Text>
-      </View>
+      <PageHeader eyebrow="LIGHT MUSIC CLUB / RANKING" title="Мировой рейтинг" subtitle="Клубы соревнуются по репутации — общему XP." onBack={() => navigation.goBack()} />
 
-      <Card style={{ backgroundColor: '#F8EFD9', borderColor: '#D4B66E' }}>
-        <Text style={{ color: COLORS.ink, fontSize: 14, fontWeight: '900' }}>Награда недели · Чемпион мира 👑</Text>
-        <Text style={{ color: COLORS.muted, fontSize: 11, lineHeight: 16, marginTop: 5 }}>
-          Удерживай 1-е место в ежедневном снимке рейтинга семь дней подряд — получишь уникальный значок в профиль.
-        </Text>
-      </Card>
+      <HeroPanel>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+          <View style={{ width: 52, height: 52, borderRadius: 15, borderWidth: 2, borderColor: LOOK.gold, backgroundColor: '#64496F', alignItems: 'center', justifyContent: 'center' }}><Text style={{ fontSize: 28 }}>👑</Text></View>
+          <View style={{ flex: 1 }}>
+            <Text style={{ color: LOOK.cream, fontSize: 16, fontWeight: '900' }}>Награда недели · Чемпион мира</Text>
+            <Text style={{ color: LOOK.soft, fontSize: 12, lineHeight: 17, marginTop: 3 }}>Удерживай 1-е место в ежедневном снимке рейтинга семь дней подряд — получишь уникальный значок в профиль.</Text>
+          </View>
+        </View>
+      </HeroPanel>
 
       {!configured ? (
-        <Card>
-          <Text style={{ color: COLORS.ink, fontSize: 13, fontWeight: '900' }}>Рейтинг ещё не подключён</Text>
-          <Text style={{ color: COLORS.muted, fontSize: 11, lineHeight: 16, marginTop: 5 }}>
+        <Panel title="Рейтинг ещё не подключён" icon="📡" accent="#DDE9F2">
+          <Text style={{ color: COLORS.muted, fontSize: 13, lineHeight: 19 }}>
             Для общего рейтинга нужен сервер. Добавь URL и публичный ключ Supabase в файл .env и выполни SQL-настройку из папки supabase.
           </Text>
-        </Card>
+        </Panel>
       ) : !joined ? (
-        <Card>
-          <Text style={{ color: COLORS.ink, fontSize: 13, fontWeight: '900' }}>Подключиться к общему рейтингу</Text>
-          <Text style={{ color: COLORS.muted, fontSize: 11, lineHeight: 16, marginTop: 5 }}>
+        <Panel title="Подключиться к общему рейтингу" icon="🌍" accent="#DDE9F2">
+          <Text style={{ color: COLORS.muted, fontSize: 13, lineHeight: 19 }}>
             В списке будут видны твой ник и максимальная репутация клуба (XP). Создастся анонимный аккаунт, привязанный к этой установке. Подключение добровольное.
           </Text>
           <GameButton title="Подключиться" onPress={connect} loading={loading} style={{ marginTop: 12 }} />
-          {error ? <Text style={{ color: COLORS.danger, fontSize: 11, marginTop: 8 }}>{error}</Text> : null}
-        </Card>
+          {error ? <Text style={{ color: ERROR, fontSize: 13, lineHeight: 18, marginTop: 8 }}>{error}</Text> : null}
+        </Panel>
       ) : (
         <>
-          <View style={{ flexDirection: 'row', justifyContent: 'flex-end' }}>
-            <GameButton title="Покинуть рейтинг" compact variant="ghost" onPress={disconnect} disabled={loading} />
-          </View>
-          <Card padding={13}>
-            <SectionTitle title="Твоё место" subtitle={data.me ? `${data.me.reputation} XP репутации` : 'После синхронизации появится твоя позиция'} />
+          <Panel title="Твоё место" icon="🏅" accent="#F9E7BF">
             {loading && !data.me ? <ActivityIndicator color={COLORS.plum} /> : data.me ? (
-              <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-                <Text style={{ color: COLORS.plum, fontSize: 24, fontWeight: '900' }}>#{data.me.place}</Text>
-                <Text style={{ color: COLORS.ink, fontSize: 14, fontWeight: '900', flex: 1, marginLeft: 12 }}>{data.me.display_name}</Text>
-                <Pill label={`${data.me.reputation} XP`} color={COLORS.goldLight} textColor="#8C682F" />
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+                <Text style={{ color: COLORS.plum, fontSize: 26, fontWeight: '900' }}>#{data.me.place}</Text>
+                <Text numberOfLines={1} style={{ color: COLORS.ink, fontSize: 15, fontWeight: '900', flex: 1 }}>{data.me.display_name}</Text>
+                <Tag label={`${data.me.reputation} XP`} style={{ alignSelf: 'center' }} />
               </View>
-            ) : null}
-          </Card>
+            ) : <Text style={{ color: COLORS.muted, fontSize: 13 }}>После синхронизации появится твоя позиция.</Text>}
+          </Panel>
 
-          <SectionTitle title="Топ клубов" subtitle="Позиции обновляются при подключении игроков" right={<GameButton title="Обновить" compact variant="soft" onPress={load} loading={loading} />} />
+          <SectionTitle title="Топ клубов" subtitle="Позиции обновляются при подключении игроков" right={<GameButton title="Обновить" compact variant="quiet" onPress={load} loading={loading} />} />
           {loading && !data.leaders.length ? <ActivityIndicator color={COLORS.plum} /> : data.leaders.map((player) => (
-            <Card key={player.player_id} padding={11} style={{ backgroundColor: player.player_id === data.me?.player_id ? COLORS.lavenderLight : COLORS.paper }}>
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-                <View style={{ width: 34, height: 34, borderRadius: 12, backgroundColor: player.place <= 3 ? COLORS.goldLight : '#F1E9E5', alignItems: 'center', justifyContent: 'center' }}>
-                  <Text style={{ color: COLORS.plum, fontSize: 13, fontWeight: '900' }}>{player.place <= 3 ? ['🥇', '🥈', '🥉'][player.place - 1] : `#${player.place}`}</Text>
-                </View>
-                <Text numberOfLines={1} style={{ color: COLORS.ink, fontSize: 12, fontWeight: '900', flex: 1 }}>{player.display_name}</Text>
-                <Pill label={`${player.reputation} XP`} color={COLORS.goldLight} textColor="#8C682F" />
+            <Card key={player.player_id} padding={10} style={player.player_id === data.me?.player_id ? { backgroundColor: '#FFF1CC' } : null}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 11 }}>
+                <IconTile size={40} color={player.place <= 3 ? '#FBE9BF' : '#F1E9E5'}>
+                  <Text style={{ color: COLORS.plum, fontSize: player.place <= 3 ? 19 : 13, fontWeight: '900' }}>{player.place <= 3 ? ['🥇', '🥈', '🥉'][player.place - 1] : `#${player.place}`}</Text>
+                </IconTile>
+                <Text numberOfLines={1} style={{ color: COLORS.ink, fontSize: 14, fontWeight: '900', flex: 1 }}>{player.display_name}</Text>
+                <Tag label={`${player.reputation} XP`} style={{ alignSelf: 'center' }} />
               </View>
             </Card>
           ))}
 
           {data.badges.length ? (
-            <View style={{ gap: 8 }}>
+            <View style={{ gap: 10 }}>
               <SectionTitle title="Твои мировые значки" />
               {data.badges.map((badge) => {
-                const definition = BADGES[badge.badge_code] || { title: badge.badge_code, icon: '🏅', color: COLORS.goldLight };
-                return <Card key={`${badge.badge_code}-${badge.week_start}`} padding={11}>
-                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-                    <Text style={{ fontSize: 27 }}>{definition.icon}</Text>
-                    <View style={{ flex: 1 }}><Text style={{ color: COLORS.ink, fontSize: 12, fontWeight: '900' }}>{definition.title}</Text><Text style={{ color: COLORS.muted, fontSize: 10, marginTop: 3 }}>Неделя с {badge.week_start}</Text></View>
-                    <Pill label="Получен" color={definition.color} textColor="#8C682F" />
-                  </View>
-                </Card>;
+                const definition = BADGES[badge.badge_code] || { title: badge.badge_code, icon: '🏅' };
+                return <RowCard key={`${badge.badge_code}-${badge.week_start}`} icon={definition.icon} color="#FBE9BF" title={definition.title} subtitle={`Неделя с ${badge.week_start}`} right={<Tag label="✓ Получен" color="#DDF0E1" textColor="#2F6340" />} />;
               })}
             </View>
           ) : null}
-          {error ? <Text style={{ color: COLORS.danger, fontSize: 11 }}>{error}</Text> : null}
+          {error ? <Text style={{ color: ERROR, fontSize: 13, lineHeight: 18 }}>{error}</Text> : null}
+          <GameButton title="Покинуть рейтинг" variant="quiet" onPress={disconnect} disabled={loading} />
         </>
       )}
     </Screen>

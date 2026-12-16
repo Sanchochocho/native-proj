@@ -1,7 +1,9 @@
 import { getDatabase } from '../database/connection';
 import { getIsoNow } from '../utils/date';
 import { evaluateAchievements } from './AchievementService';
+import { trackQuestEvent } from './QuestService';
 import { getClubLevel } from './ProgressService';
+import { getItemCompatibilityLabel, isMemberCompatibleWithItem } from '../utils/equipment';
 
 export async function purchaseItem(itemId) {
   const db = getDatabase();
@@ -23,18 +25,22 @@ export async function purchaseItem(itemId) {
       -item.price, `Покупка: ${item.name}`, item.id, now
     );
     const newlyUnlocked = await evaluateAchievements(db);
-    result = { item, newlyUnlocked };
+    result = { item, newlyUnlocked, missions: await trackQuestEvent(db, { type: 'item_obtained' }) };
   });
   return result;
 }
 
 export async function equipItem(itemId, memberId = null) {
   const db = getDatabase();
+  let result = null;
   await db.withTransactionAsync(async () => {
     const item = await db.getFirstAsync('SELECT * FROM items WHERE id = ?', itemId);
     const owned = await db.getFirstAsync('SELECT id FROM inventory WHERE item_id = ?', itemId);
     if (!item || !owned) throw new Error('Предмет не найден в инвентаре.');
     if (item.target_type === 'member' && !memberId) throw new Error('Выбери участницу для экипировки.');
+    if (item.target_type === 'member' && !isMemberCompatibleWithItem(item.id, memberId)) {
+      throw new Error(getItemCompatibilityLabel(item.id) || 'Этот аксессуар не подходит участнице.');
+    }
     if (item.target_type === 'room') memberId = null;
 
     if (item.target_type === 'member') {
@@ -56,7 +62,9 @@ export async function equipItem(itemId, memberId = null) {
       'UPDATE inventory SET is_equipped = 1, equipped_member_id = ? WHERE item_id = ?',
       memberId, itemId
     );
+    result = { missions: await trackQuestEvent(db, { type: 'equip' }) };
   });
+  return result;
 }
 
 export async function unequipItem(itemId) {

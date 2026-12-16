@@ -3,7 +3,7 @@ import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-nati
 import { useAudioPlayer } from 'expo-audio';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useGameStore } from '../store/gameStore';
-import { COLORS } from '../utils/constants';
+import { COLORS, LOOK } from '../utils/constants';
 
 const SoundContext = createContext(() => {});
 
@@ -29,10 +29,15 @@ export function SoundProvider({ children }) {
   const lose = useAudioPlayer(require('../../assets/sounds/sfx_lose.wav'));
   const star = useAudioPlayer(require('../../assets/sounds/sfx_star.wav'));
   const whoosh = useAudioPlayer(require('../../assets/sounds/sfx_whoosh.wav'));
+  // Club Radio.
+  const charge = useAudioPlayer(require('../../assets/sounds/sfx_charge.wav'));
+  const reel = useAudioPlayer(require('../../assets/sounds/sfx_reel.wav'));
+  const jackpot = useAudioPlayer(require('../../assets/sounds/sfx_jackpot.wav'));
   const players = useMemo(() => ({
     click, coin, guitar, bass, drums, keys, success, miss, unlock,
     tick, go, perfect, good, combo, levelup, fanfare, lose, star, whoosh,
-  }), [click, coin, guitar, bass, drums, keys, success, miss, unlock, tick, go, perfect, good, combo, levelup, fanfare, lose, star, whoosh]);
+    charge, reel, jackpot,
+  }), [click, coin, guitar, bass, drums, keys, success, miss, unlock, tick, go, perfect, good, combo, levelup, fanfare, lose, star, whoosh, charge, reel, jackpot]);
   const play = useCallback((name = 'click') => {
     if (!soundEnabled) return;
     const player = players[name] || players.click;
@@ -44,76 +49,71 @@ export function SoundProvider({ children }) {
 
 export function useUiSound() { return useContext(SoundContext); }
 
-export function GameButton({ title, onPress, variant = 'primary', disabled = false, loading = false, icon, style, compact = false, sound = 'click' }) {
+// One button for the whole game. gold: the main action, quiet: a secondary one.
+const BUTTONS = {
+  gold: { bg: '#F2CF7E', down: '#DDB25F', border: '#6B4A1F', text: '#3A2C42' },
+  quiet: { bg: '#FFFDF8', down: '#F1E6DC', border: '#8E7A90', text: COLORS.plum },
+  soft: { bg: '#FBE0E6', down: '#F3CBD5', border: '#93375A', text: '#7E2C4B' },
+  mint: { bg: '#DDF0E1', down: '#C6E2CD', border: '#3F7350', text: '#2F6340' },
+  danger: { bg: '#D9707F', down: '#C25C6B', border: '#7A2F3C', text: '#FFFFFF' },
+};
+
+export function GameButton({ title, onPress, variant = 'gold', disabled = false, loading = false, icon, style, compact = false, large = false, sound = 'click', testID }) {
   const play = useUiSound();
-  const bg = variant === 'primary' ? COLORS.plum : variant === 'soft' ? COLORS.roseLight : variant === 'gold' ? COLORS.goldLight : variant === 'mint' ? COLORS.mintLight : 'transparent';
-  const color = variant === 'primary' ? '#FFFFFF' : COLORS.ink;
-  const borderColor = variant === 'primary' || variant === 'pixel' ? COLORS.plumDark : variant === 'soft' ? '#C47F96' : variant === 'gold' ? '#B58A45' : variant === 'mint' ? '#73927B' : COLORS.plum;
+  const look = BUTTONS[variant] || BUTTONS.gold;
   return (
     <Pressable
+      testID={testID}
+      accessibilityRole="button"
       disabled={disabled || loading}
-      onPress={() => { play(sound); onPress?.(); }}
+      onPress={() => { if (sound) play(sound); onPress?.(); }}
       style={({ pressed }) => [{
-        minHeight: compact ? 38 : 48,
-        paddingHorizontal: compact ? 12 : 17,
-        borderRadius: 4,
-        borderWidth: 2,
-        borderColor,
-        backgroundColor: disabled ? '#DCD4D4' : bg,
-        alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 7,
-        opacity: pressed ? 0.82 : 1,
-        shadowColor: COLORS.plumDark,
-        shadowOffset: { width: 0, height: variant === 'pixel' ? 3 : 2 },
-        shadowOpacity: variant === 'pixel' ? 0.22 : 0.08,
-        shadowRadius: 0,
-        elevation: variant === 'pixel' ? 2 : 1,
+        minHeight: large ? 54 : compact ? 42 : 48, paddingHorizontal: compact ? 10 : 12, borderRadius: 13,
+        flexDirection: 'row', gap: 7, alignItems: 'center', justifyContent: 'center',
+        backgroundColor: pressed ? look.down : look.bg, borderWidth: 2, borderBottomWidth: pressed ? 3 : 5, marginTop: pressed ? 2 : 0, borderColor: look.border, opacity: disabled ? 0.5 : 1,
       }, style]}
     >
-      {loading ? <ActivityIndicator color={color} size="small" /> : null}
-      {icon ? <Text style={{ fontSize: 16, color }}>{icon}</Text> : null}
-      <Text style={{ color: disabled ? '#8F8589' : color, fontWeight: '900', fontSize: compact ? 11 : 13, letterSpacing: variant === 'pixel' ? 0.2 : 0 }}>{title}</Text>
+      {loading ? <ActivityIndicator color={look.text} size="small" /> : null}
+      {icon ? <Text style={{ fontSize: 15, color: look.text, fontWeight: '900' }}>{icon}</Text> : null}
+      <Text numberOfLines={1} adjustsFontSizeToFit style={{ flexShrink: 1, color: look.text, fontWeight: '900', fontSize: large ? 15 : compact ? 13 : 14 }}>{title}</Text>
     </Pressable>
   );
 }
 
-export function Card({ children, style, padding = 14 }) {
-  return <View style={[{ backgroundColor: COLORS.paper, borderRadius: 4, borderWidth: 2, borderColor: '#B7A2AF', padding, shadowColor: '#4B354A', shadowOpacity: 0.13, shadowRadius: 0, shadowOffset: { width: 0, height: 3 }, elevation: 2 }, style]}>{children}</View>;
-}
+// Surface of every light card, also for pressable ones.
+export const cardStyle = (pressed = false) => ({
+  backgroundColor: pressed ? '#FBF1E4' : COLORS.paper, borderRadius: LOOK.radius, borderWidth: 2, borderBottomWidth: pressed ? 2 : 5, marginTop: pressed ? 3 : 0, borderColor: COLORS.plumDark,
+});
 
-export function PixelPanel({ children, style, padding = 11, dark = false }) {
-  return (
-    <View style={[{
-      padding,
-      backgroundColor: dark ? COLORS.plum : '#FFF9EE',
-      borderWidth: 3,
-      borderColor: dark ? '#30273A' : COLORS.plumDark,
-      borderRadius: 4,
-      shadowColor: '#30273A', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.2, shadowRadius: 0, elevation: 3,
-    }, style]}>
-      {children}
-    </View>
-  );
+export function Card({ children, style, padding = 14, testID }) {
+  return <View testID={testID} style={[cardStyle(), { padding }, style]}>{children}</View>;
 }
 
 export function SectionTitle({ title, subtitle, right }) {
   return (
-    <View style={{ flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', marginBottom: 12 }}>
-      <View style={{ flex: 1, gap: 3 }}>
-        <Text style={{ fontSize: 19, fontWeight: '900', color: COLORS.ink }}>{title}</Text>
-        {subtitle ? <Text style={{ fontSize: 12, color: COLORS.muted }}>{subtitle}</Text> : null}
+    <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
+      <View style={{ flex: 1 }}>
+        <Text style={{ fontSize: 18, fontWeight: '900', color: COLORS.ink }}>{title}</Text>
+        {subtitle ? <Text style={{ fontSize: 12, lineHeight: 17, color: COLORS.muted, marginTop: 1 }}>{subtitle}</Text> : null}
       </View>
       {right}
     </View>
   );
 }
 
-export function ProgressBar({ value = 0, color = COLORS.rose, track = '#F0E6E1', height = 9 }) {
-  const pct = Math.max(0, Math.min(100, Number(value) || 0));
-  return <View style={{ height, backgroundColor: track, borderRadius: 2, overflow: 'hidden', borderWidth: 1, borderColor: '#D7C8C7' }}><View style={{ width: `${pct}%`, height: '100%', backgroundColor: color }} /></View>;
+export function ProgressBar({ value = 0, color = COLORS.rose, track = '#EFE3E1', height = 12, border = COLORS.plumDark }) {
+  const percent = Math.max(0, Math.min(100, Number(value) || 0));
+  return (
+    <View style={{ alignSelf: 'stretch', height, borderRadius: height, borderWidth: 1.5, borderColor: border, backgroundColor: track, overflow: 'hidden' }}>
+      <View style={{ width: `${percent}%`, height: '100%', backgroundColor: color, borderRadius: height }}>
+        <View style={{ position: 'absolute', left: 4, right: 4, top: 1.5, height: 2, borderRadius: 2, backgroundColor: '#FFFFFF', opacity: 0.55 }} />
+      </View>
+    </View>
+  );
 }
 
-export function Pill({ label, color = COLORS.lavenderLight, textColor = COLORS.plum, style }) {
-  return <View style={[{ paddingHorizontal: 9, paddingVertical: 5, borderRadius: 4, backgroundColor: color, alignSelf: 'flex-start', borderWidth: 1, borderColor: textColor + '22' }, style]}><Text style={{ fontSize: 9, fontWeight: '900', color: textColor, letterSpacing: 0.3 }}>{label}</Text></View>;
+export function Pill({ label, color = '#FFF1CC', textColor = '#765417', style }) {
+  return <View style={[{ alignSelf: 'flex-start', paddingHorizontal: 9, paddingVertical: 4, borderRadius: 8, borderWidth: 1.5, borderColor: `${textColor}55`, backgroundColor: color }, style]}><Text numberOfLines={1} style={{ color: textColor, fontSize: 11, fontWeight: '900' }}>{label}</Text></View>;
 }
 
 export function Screen({ children, scroll = true, contentStyle, edges = ['top'] }) {
@@ -130,11 +130,11 @@ export function Screen({ children, scroll = true, contentStyle, edges = ['top'] 
 
 export function EmptyState({ emoji = '🎵', title, description, action }) {
   return (
-    <Card style={{ alignItems: 'center', paddingVertical: 28 }}>
-      <Text style={{ fontSize: 34, marginBottom: 8 }}>{emoji}</Text>
+    <Card style={{ alignItems: 'center', paddingVertical: 26 }}>
+      <Text style={{ fontSize: 36, marginBottom: 8 }}>{emoji}</Text>
       <Text style={{ fontSize: 16, color: COLORS.ink, fontWeight: '900', textAlign: 'center' }}>{title}</Text>
-      <Text style={{ color: COLORS.muted, fontSize: 12, lineHeight: 18, textAlign: 'center', marginTop: 5, maxWidth: 250 }}>{description}</Text>
-      {action ? <View style={{ marginTop: 14 }}>{action}</View> : null}
+      <Text style={{ color: COLORS.muted, fontSize: 13, lineHeight: 19, textAlign: 'center', marginTop: 5, maxWidth: 260 }}>{description}</Text>
+      {action ? <View style={{ alignSelf: 'stretch', marginTop: 14 }}>{action}</View> : null}
     </Card>
   );
 }

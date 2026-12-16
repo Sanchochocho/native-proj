@@ -1,3 +1,22 @@
+// Daily and weekly missions. `code` points at a template in src/quests/catalog.js.
+export const QUESTS_TABLE_SQL = `CREATE TABLE IF NOT EXISTS quests (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  quest_type TEXT NOT NULL CHECK (quest_type IN ('daily', 'weekly')),
+  slot TEXT NOT NULL,
+  code TEXT NOT NULL,
+  params TEXT NOT NULL DEFAULT '{}',
+  status TEXT NOT NULL DEFAULT 'active' CHECK (status IN ('active', 'completed')),
+  progress INTEGER NOT NULL DEFAULT 0 CHECK (progress >= 0),
+  target INTEGER NOT NULL CHECK (target > 0),
+  seen TEXT NOT NULL DEFAULT '[]',
+  reward_xp INTEGER NOT NULL,
+  reward_coins INTEGER NOT NULL,
+  starts_at TEXT NOT NULL,
+  expires_at TEXT NOT NULL,
+  completed_at TEXT,
+  UNIQUE (quest_type, slot, starts_at)
+);`;
+
 export const SCHEMA_SQL = `
 CREATE TABLE IF NOT EXISTS members (
   id TEXT PRIMARY KEY,
@@ -44,22 +63,7 @@ CREATE TABLE IF NOT EXISTS club_checkins (
   claimed_at TEXT NOT NULL,
   coins_awarded INTEGER NOT NULL DEFAULT 5
 );
-CREATE TABLE IF NOT EXISTS quests (
-  id INTEGER PRIMARY KEY AUTOINCREMENT,
-  title TEXT NOT NULL,
-  description TEXT,
-  category TEXT NOT NULL,
-  difficulty TEXT NOT NULL,
-  quest_type TEXT NOT NULL,
-  status TEXT NOT NULL DEFAULT 'active',
-  reward_xp INTEGER NOT NULL,
-  reward_coins INTEGER NOT NULL,
-  focus_member_id TEXT NOT NULL,
-  local_date TEXT NOT NULL,
-  created_at TEXT NOT NULL,
-  completed_at TEXT,
-  FOREIGN KEY (focus_member_id) REFERENCES members(id)
-);
+${QUESTS_TABLE_SQL}
 CREATE TABLE IF NOT EXISTS items (
   id TEXT PRIMARY KEY,
   name TEXT NOT NULL,
@@ -112,19 +116,7 @@ CREATE TABLE IF NOT EXISTS arcade_sessions (
   coins_awarded INTEGER NOT NULL DEFAULT 0,
   created_at TEXT NOT NULL
 );
-CREATE TABLE IF NOT EXISTS quest_focus_sessions (
-  quest_id INTEGER PRIMARY KEY,
-  elapsed_seconds INTEGER NOT NULL DEFAULT 0 CHECK (elapsed_seconds >= 0),
-  required_seconds INTEGER NOT NULL CHECK (required_seconds > 0),
-  status TEXT NOT NULL DEFAULT 'active' CHECK (status IN ('active', 'completed')),
-  started_at TEXT NOT NULL,
-  completed_at TEXT,
-  FOREIGN KEY (quest_id) REFERENCES quests(id) ON DELETE CASCADE
-);
-CREATE UNIQUE INDEX IF NOT EXISTS idx_single_active_focus_session
-  ON quest_focus_sessions(status) WHERE status = 'active';
 CREATE INDEX IF NOT EXISTS idx_arcade_sessions_date ON arcade_sessions(local_date);
-CREATE INDEX IF NOT EXISTS idx_quests_local_date ON quests(local_date);
 CREATE INDEX IF NOT EXISTS idx_quests_status ON quests(status);
 CREATE INDEX IF NOT EXISTS idx_transactions_created ON transactions(created_at);
 `;

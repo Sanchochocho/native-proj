@@ -28,9 +28,13 @@ export function getLevelProgress(totalXp = 0) {
   };
 }
 
+export const BOND_RANKS = [
+  { title: 'Знакомство', from: 0, next: 25 },
+  { title: 'Друг', from: 25, next: 60 },
+  { title: 'Близкий друг', from: 60, next: 100 },
+  { title: 'Лучший друг', from: 100, next: null },
+];
+
 export function getBondRank(points = 0) {
-  if (points >= 100) return { title: 'Лучший друг', next: null, from: 100 };
-  if (points >= 60) return { title: 'Близкий друг', next: 100, from: 60 };
-  if (points >= 25) return { title: 'Друг', next: 60, from: 25 };
-  return { title: 'Знакомство', next: 25, from: 0 };
+  return [...BOND_RANKS].reverse().find((rank) => points >= rank.from) || BOND_RANKS[0];
 }

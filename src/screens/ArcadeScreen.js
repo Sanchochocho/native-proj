@@ -1,8 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { AppState, Pressable, Text, View } from 'react-native';
+import { AppState, Pressable, Text, useWindowDimensions, View } from 'react-native';
 import { useIsFocused, useNavigation } from '@react-navigation/native';
 import PixelCharacter from '../components/PixelCharacter';
-import { GameButton, Pill, Screen, useUiSound } from '../components/ui';
+import { HeroPanel, LOOK, Meter, PageHeader, Panel, Tag } from '../components/ClubUi';
+import { cardStyle, GameButton, Screen, useUiSound } from '../components/ui';
 import { ARCADE_DIFFICULTIES, ARCADE_DIFFICULTY_ORDER, arcadeReward, COLORS } from '../utils/constants';
 import { useGameStore } from '../store/gameStore';
 import { GAME_CODES, normalizeDifficulty, rulesFor, starsFor } from '../arcade/engine';
@@ -30,11 +31,9 @@ export function bestScore(sessions, gameCode, difficulty = 'easy', records = nul
   return Math.min(max, Math.round(ratio * max));
 }
 
-export default function ArcadeScreen({ route }) {
+export default function ArcadeScreen() {
   const navigation = useNavigation();
   const playArcade = useGameStore((s) => s.playArcade);
-  const finishQuest = useGameStore((s) => s.finishQuest);
-  const linkedQuest = useGameStore((s) => s.quests.find((quest) => quest.id === route?.params?.questId));
   const arcadeSessions = useGameStore((s) => s.arcadeSessions);
   const arcadeRecords = useGameStore((s) => s.arcadeRecords);
   const difficulty = normalizeDifficulty(useGameStore((s) => s.arcadeDifficulty));
@@ -56,7 +55,6 @@ export default function ArcadeScreen({ route }) {
   const todayGames = arcadeSessions.filter((session) => session.local_date === todayKey());
   const rewardedToday = todayGames.filter((session) => session.xp_awarded > 0 || session.coins_awarded > 0).length;
   const rewardsLeft = Math.max(0, DAILY_REWARDED_PLAYS - rewardedToday);
-  const activeQuest = linkedQuest?.status === 'active' ? linkedQuest : null;
 
   // A run must not keep playing (and spend a rewarded attempt) while the player
   // is on another tab or the app is in the background: abort it without saving.
@@ -84,7 +82,6 @@ export default function ArcadeScreen({ route }) {
   };
 
   const backToMenu = () => {
-    if (route?.params?.questId && !activeQuest) navigation.setParams({ questId: undefined });
     setMode('menu');
     setGame(null);
     setResult(null);
@@ -99,20 +96,10 @@ export default function ArcadeScreen({ route }) {
     try {
       const reward = await playArcade({
         gameCode: run.code, score: run.score, maxScore: run.maxScore, difficulty: run.difficulty,
-        linkedQuestId: activeQuest ? activeQuest.id : null,
       });
-      let questReward = null;
-      let questError = null;
-      if (activeQuest && run.score / Math.max(1, run.maxScore) >= 0.6) {
-        try {
-          questReward = await finishQuest(activeQuest.id, { arcadeSessionId: reward.sessionId });
-        } catch (error) {
-          questError = error.message || 'Не удалось завершить связанную миссию.';
-        }
-      }
       if (!mountedRef.current) return;
-      setResult({ ...base, reward, questReward, questError, linkedQuestTitle: activeQuest?.title || null, questPassed: Boolean(questReward) });
-      if (reward.coins > 0 || questReward?.coins > 0) setTimeout(() => sound('coin'), 900);
+      setResult({ ...base, reward });
+      if (reward.coins > 0) setTimeout(() => sound('coin'), 900);
     } catch (error) {
       if (mountedRef.current) setResult({ ...base, saveError: error.message || 'Попробуй ещё раз.' });
     } finally {
@@ -129,15 +116,11 @@ export default function ArcadeScreen({ route }) {
   };
 
   return (
-    <Screen contentStyle={{ gap: 13 }}>
-      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-        <View style={{ flex: 1 }}>
-          <Text style={{ color: COLORS.plum, fontSize: 9, fontWeight: '900', letterSpacing: 1.5 }}>LIGHT MUSIC CLUB / ARCADE</Text>
-          <Text style={{ color: COLORS.ink, fontSize: 25, fontWeight: '900', marginTop: 3 }}>Музыкальная аркада</Text>
-          {mode === 'menu' ? <Text style={{ color: COLORS.muted, fontSize: 11, marginTop: 2 }}>Играй, тренируйся и зарабатывай награды</Text> : null}
-        </View>
-        <Pill label={`${rewardsLeft}/${DAILY_REWARDED_PLAYS} НАГРАД`} color={COLORS.goldLight} textColor="#8C682F" />
-      </View>
+    <Screen>
+      <PageHeader
+        eyebrow="LIGHT MUSIC CLUB / ARCADE" title="Музыкальная аркада" subtitle={mode === 'menu' ? 'Играй, тренируйся и зарабатывай награды.' : undefined}
+        right={<Tag label={`🎟️ ${rewardsLeft}/${DAILY_REWARDED_PLAYS}`} />}
+      />
 
       {mode === 'run' && game ? (
         <ArcadeRun key={runKey} code={game} difficulty={difficulty} sound={sound} reduceMotion={reduceMotion} onFinish={finishRun} onExit={backToMenu} />
@@ -151,7 +134,6 @@ export default function ArcadeScreen({ route }) {
           onDifficulty={chooseDifficulty}
           rewardsLeft={rewardsLeft}
           interrupted={interrupted}
-          quest={activeQuest}
           reduceMotion={reduceMotion}
           onStart={startGame}
           onAchievements={() => navigation.navigate('Achievements')}
@@ -161,12 +143,12 @@ export default function ArcadeScreen({ route }) {
   );
 }
 
-function ArcadeMenu({ sessions, records, difficulty, onDifficulty, rewardsLeft, interrupted, quest, reduceMotion, onStart, onAchievements }) {
+function ArcadeMenu({ sessions, records, difficulty, onDifficulty, rewardsLeft, interrupted, reduceMotion, onStart, onAchievements }) {
   return (
     <>
-      <View style={{ borderRadius: 18, backgroundColor: STAGE.bg, borderWidth: 3, borderColor: '#1E1626', padding: 16, alignItems: 'center', overflow: 'hidden' }}>
+      <HeroPanel style={{ alignItems: 'center' }}>
         <FloatingNotes reduceMotion={reduceMotion} />
-        <Text style={{ color: STAGE.gold, fontSize: 9, fontWeight: '900', letterSpacing: 2 }}>AFTER SCHOOL ARCADE</Text>
+        <Text style={{ color: STAGE.gold, fontSize: 11, fontWeight: '900', letterSpacing: 2 }}>AFTER SCHOOL ARCADE</Text>
         <Text style={{ color: STAGE.cream, fontSize: 23, fontWeight: '900', marginTop: 5 }}>Время играть!</Text>
         <View style={{ flexDirection: 'row', gap: 6, marginTop: 8 }}>
           {Array.from({ length: DAILY_REWARDED_PLAYS }, (_, index) => (
@@ -175,24 +157,16 @@ function ArcadeMenu({ sessions, records, difficulty, onDifficulty, rewardsLeft, 
             </View>
           ))}
         </View>
-        <Text style={{ color: STAGE.soft, fontSize: 10, textAlign: 'center', marginTop: 6 }}>{rewardsLeft ? `Попыток с наградой сегодня: ${rewardsLeft}. Играть можно и без них.` : 'Награды на сегодня собраны — играй ради рекордов!'}</Text>
-        {interrupted ? <Text testID="arcade-interrupted" style={{ color: STAGE.perfect, fontSize: 10, fontWeight: '900', textAlign: 'center', marginTop: 6 }}>Репетиция прервана: экран аркады был закрыт. Попытка с наградой не потрачена.</Text> : null}
+        <Text style={{ color: STAGE.soft, fontSize: 12, lineHeight: 17, textAlign: 'center', marginTop: 6 }}>{rewardsLeft ? `Попыток с наградой сегодня: ${rewardsLeft}. Играть можно и без них.` : 'Награды на сегодня собраны — играй ради рекордов!'}</Text>
+        {interrupted ? <Text testID="arcade-interrupted" style={{ color: STAGE.perfect, fontSize: 12, lineHeight: 17, fontWeight: '900', textAlign: 'center', marginTop: 6 }}>Репетиция прервана: экран аркады был закрыт. Попытка с наградой не потрачена.</Text> : null}
         <View style={{ marginTop: 10, flexDirection: 'row', alignItems: 'flex-end', gap: 10 }}>
           <PixelCharacter memberId="yui" state="happy" size={74} reduceMotion={reduceMotion} />
           <PixelCharacter memberId="ritsu" state="practice" size={80} reduceMotion={reduceMotion} />
           <PixelCharacter memberId="tsumugi" state="happy" size={74} reduceMotion={reduceMotion} />
         </View>
-      </View>
+      </HeroPanel>
 
       <DifficultyPicker value={difficulty} onChange={onDifficulty} />
-
-      {quest ? (
-        <View style={{ borderRadius: 14, padding: 12, backgroundColor: '#EFE5F4', borderWidth: 2, borderColor: COLORS.plum, gap: 3 }}>
-          <Text style={{ color: COLORS.plum, fontSize: 9, fontWeight: '900', letterSpacing: 1 }}>🎯 МУЗЫКАЛЬНАЯ МИССИЯ</Text>
-          <Text style={{ color: COLORS.ink, fontSize: 12, fontWeight: '900' }}>{quest.title}</Text>
-          <Text style={{ color: COLORS.muted, fontSize: 10 }}>Набери не меньше 60% в любой игре — миссия засчитается автоматически.</Text>
-        </View>
-      ) : null}
 
       <View style={{ gap: 11 }}>
         {MENU_ORDER.filter((code) => GAME_CODES.includes(code)).map((code, index) => (
@@ -201,7 +175,7 @@ function ArcadeMenu({ sessions, records, difficulty, onDifficulty, rewardsLeft, 
           </EntranceView>
         ))}
       </View>
-      <GameButton title="ДОСТИЖЕНИЯ КЛУБА" variant="pixel" icon="🏆" onPress={onAchievements} />
+      <GameButton title="Достижения клуба" variant="quiet" icon="🏆" onPress={onAchievements} />
     </>
   );
 }
@@ -209,11 +183,7 @@ function ArcadeMenu({ sessions, records, difficulty, onDifficulty, rewardsLeft, 
 function DifficultyPicker({ value, onChange }) {
   const selected = ARCADE_DIFFICULTIES[value] || ARCADE_DIFFICULTIES.easy;
   return (
-    <View testID="difficulty-picker" style={{ borderRadius: 16, padding: 12, gap: 9, backgroundColor: '#FFFAF2', borderWidth: 2, borderBottomWidth: 5, borderColor: COLORS.plumDark }}>
-      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-        <Text style={{ color: COLORS.plum, fontSize: 10, fontWeight: '900', letterSpacing: 1.2 }}>СЛОЖНОСТЬ</Text>
-        <Text style={{ color: COLORS.muted, fontSize: 9, fontWeight: '900' }}>выше сложность — больше награда</Text>
-      </View>
+    <Panel testID="difficulty-picker" title="Сложность" icon="🎚️" accent="#EBDDF0" right={<Text style={{ color: COLORS.plumDark, fontSize: 12 }}>выше — больше награда</Text>} bodyStyle={{ padding: 12, gap: 9 }}>
       <View style={{ flexDirection: 'row', gap: 6 }}>
         {ARCADE_DIFFICULTY_ORDER.map((id) => {
           const level = ARCADE_DIFFICULTIES[id];
@@ -235,16 +205,16 @@ function DifficultyPicker({ value, onChange }) {
               })}
             >
               <Text style={{ fontSize: 18 }}>{level.icon}</Text>
-              <Text numberOfLines={1} adjustsFontSizeToFit style={{ color: active ? level.text : COLORS.muted, fontSize: 10, fontWeight: '900' }}>{level.label}</Text>
-              <Text style={{ color: active ? level.text : '#A99A9F', fontSize: 9, fontWeight: '900' }}>×{level.reward}</Text>
+              <Text numberOfLines={1} adjustsFontSizeToFit style={{ color: active ? level.text : COLORS.muted, fontSize: 11, fontWeight: '900' }}>{level.label}</Text>
+              <Text style={{ color: active ? level.text : COLORS.muted, fontSize: 11, fontWeight: '900' }}>×{level.reward}</Text>
             </Pressable>
           );
         })}
       </View>
-      <Text testID="difficulty-blurb" style={{ color: COLORS.ink, fontSize: 10, lineHeight: 14 }}>
+      <Text testID="difficulty-blurb" style={{ color: COLORS.ink, fontSize: 12, lineHeight: 17 }}>
         <Text style={{ fontWeight: '900' }}>{selected.icon} {selected.label}: </Text>{selected.blurb}
       </Text>
-    </View>
+    </Panel>
   );
 }
 
@@ -254,6 +224,7 @@ function GameCard({ code, difficulty, best, onPress }) {
   const reward = arcadeReward(code, level.id, 1);
   const max = rulesFor(code, level.id).maxScore;
   const stars = starsFor(best, max);
+  const narrow = useWindowDimensions().width < 350; // keep long game names in one piece
   return (
     <Pressable
       testID={`arcade-game-${code}`}
@@ -261,31 +232,25 @@ function GameCard({ code, difficulty, best, onPress }) {
       accessibilityLabel={`Играть: ${info.title}, сложность ${level.label}`}
       onPress={onPress}
       style={({ pressed }) => ({
-        flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12, borderRadius: 16,
-        backgroundColor: pressed ? '#FBF1E4' : '#FFFAF2', borderWidth: 2, borderBottomWidth: 5, borderColor: COLORS.plumDark,
-        transform: [{ translateY: pressed ? 2 : 0 }],
+        ...cardStyle(pressed), flexDirection: 'row', alignItems: 'center', gap: narrow ? 9 : 12, padding: narrow ? 9 : 12,
       })}
     >
-      <View style={{ width: 66, height: 66, borderRadius: 14, backgroundColor: info.tile, borderWidth: 2, borderColor: '#77536A', alignItems: 'center', justifyContent: 'center' }}>
-        <Text style={{ fontSize: 32 }}>{info.icon}</Text>
+      <View style={{ width: narrow ? 50 : 66, height: narrow ? 50 : 66, borderRadius: 15, backgroundColor: info.tile, borderWidth: 2, borderColor: COLORS.plumDark, alignItems: 'center', justifyContent: 'center' }}>
+        <Text style={{ fontSize: narrow ? 25 : 32 }}>{info.icon}</Text>
       </View>
       <View style={{ flex: 1, gap: 4 }}>
-        <Text style={{ color: COLORS.ink, fontSize: 14, fontWeight: '900' }}>{info.title}</Text>
-        <Text style={{ color: COLORS.muted, fontSize: 10, lineHeight: 14 }}>{gameBlurb(code, level.id)}</Text>
+        <Text style={{ color: COLORS.ink, fontSize: narrow ? 14 : 15, fontWeight: '900' }}>{info.title}</Text>
+        <Text style={{ color: COLORS.muted, fontSize: 12, lineHeight: 16 }}>{gameBlurb(code, level.id)}</Text>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 6, marginTop: 2 }}>
-          <View style={{ paddingHorizontal: 7, paddingVertical: 3, borderRadius: 6, backgroundColor: level.bg }}>
-            <Text style={{ color: level.text, fontSize: 9, fontWeight: '900' }}>{level.icon} {level.label.toUpperCase()}</Text>
-          </View>
-          <Text testID={`arcade-reward-${code}`} style={{ color: COLORS.plum, fontSize: 9, fontWeight: '900' }}>до {reward.xp} XP · {reward.coins} монет</Text>
+          <Tag label={`${level.icon} ${level.label}`} color={level.bg} textColor={level.text} />
+          <Text testID={`arcade-reward-${code}`} style={{ color: COLORS.plum, fontSize: 12, fontWeight: '900' }}>до {reward.xp} XP · {reward.coins} монет</Text>
         </View>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 2 }}>
-          <View style={{ flex: 1, height: 6, borderRadius: 3, backgroundColor: '#EDE2DC', overflow: 'hidden' }}>
-            <View style={{ width: `${(best / max) * 100}%`, height: '100%', backgroundColor: COLORS.gold }} />
-          </View>
-          <Text style={{ color: COLORS.muted, fontSize: 9, fontWeight: '900' }}>РЕКОРД {best}/{max} {'★'.repeat(stars)}{'☆'.repeat(3 - stars)}</Text>
+          <View style={{ flex: 1 }}><Meter value={(best / max) * 100} color={COLORS.gold} height={10} /></View>
+          <Text style={{ color: COLORS.muted, fontSize: 11, fontWeight: '900' }}>Рекорд {best}/{max} {'★'.repeat(stars)}{'☆'.repeat(3 - stars)}</Text>
         </View>
       </View>
-      <View style={{ width: 42, height: 42, borderRadius: 21, backgroundColor: COLORS.gold, borderWidth: 2, borderColor: '#6B4A1F', alignItems: 'center', justifyContent: 'center' }}>
+      <View style={{ width: narrow ? 36 : 42, height: narrow ? 36 : 42, borderRadius: 21, backgroundColor: LOOK.gold, borderWidth: 2, borderColor: '#6B4A1F', alignItems: 'center', justifyContent: 'center' }}>
         <Text style={{ color: '#3A2C42', fontSize: 17, fontWeight: '900', marginLeft: 3 }}>▶</Text>
       </View>
     </Pressable>

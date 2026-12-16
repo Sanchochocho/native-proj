@@ -2,60 +2,51 @@ import React from 'react';
 import { Image, Text, View } from 'react-native';
 import { Card, Pill, GameButton } from './ui';
 import { COLORS, ITEMS, MEMBERS } from '../utils/constants';
-
-const ITEM_IMAGES = {
-  pastel_ribbon: require('../../assets/items/wearables/ribbon.png'),
-  star_hairpin: require('../../assets/items/wearables/star_hairpin.png'),
-  music_badge: require('../../assets/items/wearables/music_badge.png'),
-  pick_charm: require('../../assets/items/wearables/pick_charm.png'),
-  tea_set: require('../../assets/items/tea_set.png'),
-  club_poster: require('../../assets/items/club_poster.png'),
-  warm_lamp: require('../../assets/items/warm_lamp.png'),
-  flower_pot: require('../../assets/items/flower_pot.png'),
-  music_stand: require('../../assets/items/music_stand.png'),
-  metronome: require('../../assets/items/metronome.png'),
-};
+import { getItemImage, getItemThumbnail } from '../utils/itemImages';
 
 const CATEGORY_META = {
-  accessories: { label: 'АКСЕССУАР', bg: '#F8E8EC', color: '#A15F74' },
-  room: { label: 'ДЛЯ КОМНАТЫ', bg: '#E9F0E9', color: '#55785D' },
-  music: { label: 'МУЗЫКА', bg: '#E8EDF4', color: '#596A91' },
+  accessories: { label: 'Аксессуар', bg: '#FBE0E6', color: '#93375A' },
+  room: { label: 'Комната', bg: '#DDF0E1', color: '#2F6340' },
+  music: { label: 'Музыка', bg: '#D9E8F5', color: '#35597C' },
+  backgrounds: { label: 'Фон', bg: '#EBDDF3', color: '#6A4A86' },
 };
 
 export default function ItemCard({ item, mode = 'shop', owned = false, locked = false, insufficientFunds = false, onPress, onEquip, onUnequip, equipped = false, busy = false }) {
-  const image = ITEM_IMAGES[item.asset_key || item.assetKey] || require('../../assets/items/placeholder.png');
+  const assetKey = item.asset_key || item.assetKey;
+  const image = item.category === 'backgrounds' ? getItemThumbnail(assetKey) : getItemImage(assetKey);
   const description = ITEMS.find((entry) => entry.id === item.item_id || entry.id === item.id)?.description;
   const category = CATEGORY_META[item.category] || CATEGORY_META.room;
   const member = MEMBERS.find((entry) => entry.id === item.equipped_member_id);
   const slot = slotLabel(item.slot);
+  const imageStyle = item.category === 'backgrounds' ? { width: '100%', height: '100%' } : { width: 98, height: 98 };
 
   return (
-    <Card padding={10} style={{ flex: 1, minWidth: 145 }}>
-      <View style={{ minHeight: 20, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 5 }}>
+    <Card padding={10} style={{ flex: 1 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 5 }}>
         <Pill label={category.label} color={category.bg} textColor={category.color} />
-        <Text style={{ color: COLORS.muted, fontSize: 9, fontWeight: '900' }}>УР. {item.required_level ?? item.requiredLevel ?? 1}</Text>
+        <Text style={{ color: COLORS.muted, fontSize: 11, fontWeight: '900' }}>ур. {item.required_level ?? item.requiredLevel ?? 1}</Text>
       </View>
-      <View style={{ height: 112, alignItems: 'center', justifyContent: 'center', backgroundColor: category.bg, borderWidth: 1, borderColor: category.color + '30', marginTop: 9, marginBottom: 9, overflow: 'hidden' }}>
-        {item.category === 'accessories' ? <View style={{ position: 'absolute', width: 80, height: 80, borderRadius: 40, backgroundColor: '#FFFFFF66' }} /> : null}
-        <Image source={image} style={{ width: 98, height: 98 }} resizeMode="contain" fadeDuration={0} />
+      <View style={{ height: 112, alignItems: 'center', justifyContent: 'center', borderRadius: 11, backgroundColor: category.bg, marginVertical: 9, overflow: 'hidden' }}>
+        {item.category === 'accessories' ? <View style={{ position: 'absolute', width: 84, height: 84, borderRadius: 42, backgroundColor: '#FFFFFF77' }} /> : null}
+        <Image source={image} style={imageStyle} resizeMode={item.category === 'backgrounds' ? 'cover' : 'contain'} fadeDuration={0} />
       </View>
-      <Text numberOfLines={2} style={{ color: COLORS.ink, fontSize: 12, lineHeight: 16, fontWeight: '900', minHeight: 32 }}>{item.name}</Text>
-      <Text numberOfLines={2} style={{ color: COLORS.muted, fontSize: 10, lineHeight: 14, minHeight: 28, marginTop: 3 }}>{description || `${slot} · ${targetLabel(item.target_type)}`}</Text>
-      <View style={{ marginTop: 8, minHeight: 25, justifyContent: 'center' }}>
+      <Text numberOfLines={3} style={{ color: COLORS.ink, fontSize: 14, lineHeight: 18, fontWeight: '900', minHeight: 36 }}>{item.name}</Text>
+      <Text numberOfLines={3} style={{ color: COLORS.muted, fontSize: 12, lineHeight: 16, minHeight: 48, marginTop: 3 }}>{description || `${slot} · ${targetLabel(item.target_type)}`}</Text>
+      <View style={{ flex: 1, marginTop: 8, marginBottom: 9, justifyContent: 'flex-end' }}>
         {mode === 'shop' ? (
-          owned ? <Pill label="УЖЕ В ИНВЕНТАРЕ" color={COLORS.mintLight} textColor="#527B5D" />
-            : locked ? <Pill label={`ОТКРОЕТСЯ НА УР. ${item.required_level ?? item.requiredLevel}`} color="#F1E7E6" textColor="#9C6B71" />
-              : <Pill label={slot.toUpperCase()} color="#F4EEE8" textColor="#786977" />
+          owned ? <Pill label="✓ Уже у тебя" color="#DDF0E1" textColor="#2F6340" />
+            : locked ? <Pill label={`🔒 С уровня ${item.required_level ?? item.requiredLevel}`} color="#EFE7E4" textColor="#6F6074" />
+              : <Pill label={slot} color="#F7F0E8" textColor="#6F6074" />
         ) : (
-          <Pill label={equipped ? (item.target_type === 'room' ? 'В КЛУБНОЙ КОМНАТЕ' : `НАДЕТО · ${member?.shortName || ''}`) : slot.toUpperCase()} color={equipped ? COLORS.lavenderLight : '#F4EEE8'} textColor={equipped ? COLORS.plum : '#786977'} />
+          <Pill label={equipped ? (item.slot === 'background' ? '✓ Сейчас' : item.target_type === 'room' ? '✓ В комнате' : `✓ ${member?.shortName || 'Надето'}`) : slot} color={equipped ? '#DDF0E1' : '#F7F0E8'} textColor={equipped ? '#2F6340' : '#6F6074'} />
         )}
       </View>
       {mode === 'shop' ? (
-        <GameButton title={owned ? 'Куплено' : locked ? 'Ур. закрыт' : insufficientFunds ? 'Не хватает монет' : `Купить · ${item.price}`} icon={!owned && !locked && !insufficientFunds ? '◉' : undefined} variant={owned || locked || insufficientFunds ? 'soft' : 'gold'} onPress={onPress} disabled={owned || locked || insufficientFunds || busy} compact style={{ marginTop: 8, paddingHorizontal: 7 }} />
+        <GameButton title={owned ? 'Куплено' : locked ? 'Закрыто' : insufficientFunds ? 'Мало монет' : `Купить · ${item.price}`} variant={owned || locked || insufficientFunds ? 'quiet' : 'gold'} onPress={onPress} disabled={owned || locked || insufficientFunds || busy} compact />
       ) : (
-        <View style={{ flexDirection: 'row', gap: 5, marginTop: 8 }}>
-          <GameButton title={equipped ? (item.target_type === 'member' ? 'Сменить' : 'Снять') : item.target_type === 'room' ? 'Поставить' : 'Примерить'} variant={equipped ? 'soft' : 'primary'} onPress={equipped && item.target_type === 'room' ? onUnequip : onEquip} disabled={busy} compact style={{ flex: 1, paddingHorizontal: 6 }} />
-          {equipped && item.target_type === 'member' ? <GameButton title="Снять" variant="ghost" onPress={onUnequip} disabled={busy} compact style={{ paddingHorizontal: 7 }} /> : null}
+        <View style={{ gap: 7 }}>
+          <GameButton title={equipped ? (item.target_type === 'member' ? 'Сменить' : item.slot === 'background' ? 'Сбросить' : 'Снять') : item.target_type === 'room' ? 'Поставить' : 'Примерить'} variant={equipped ? 'quiet' : 'gold'} onPress={equipped && item.target_type === 'room' ? onUnequip : onEquip} disabled={busy} compact />
+          {equipped && item.target_type === 'member' ? <GameButton title="Снять" variant="soft" onPress={onUnequip} disabled={busy} compact /> : null}
         </View>
       )}
     </Card>
@@ -67,6 +58,6 @@ function targetLabel(targetType) {
 }
 
 function slotLabel(slot) {
-  const labels = { hair: 'Причёска', neck: 'Подвеска', accessory: 'Значок', table: 'На стол', wall: 'На стену', floor: 'На пол', sofa: 'Для дивана' };
+  const labels = { hair: 'Причёска', neck: 'Подвеска', accessory: 'Значок', table: 'На стол', wall: 'На стену', floor: 'На пол', sofa: 'Для дивана', background: 'Фон комнаты' };
   return labels[slot] || slot;
 }

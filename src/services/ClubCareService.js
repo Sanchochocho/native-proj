@@ -2,6 +2,7 @@ import { getDatabase } from '../database/connection';
 import { CARE_FOODS, MOOD_GAMES, MOOD_GAMES_PER_DAY } from '../utils/constants';
 import { getIsoNow, getLocalDate } from '../utils/date';
 import { evaluateAchievements } from './AchievementService';
+import { trackQuestEvent } from './QuestService';
 
 const INITIAL_NEED = 75;
 const CHECKIN_COINS = 5;
@@ -106,7 +107,8 @@ export async function purchaseCareFood(foodId, quantity = 1) {
       -totalPrice, `Запас еды: ${food.name} ×${count}`, foodId, now
     );
     const stock = await db.getFirstAsync('SELECT quantity FROM care_food_stock WHERE food_id = ?', foodId);
-    result = { food, quantity: count, stock: stock?.quantity || count, spent: totalPrice };
+    const missions = await trackQuestEvent(db, { type: 'food_bought', amount: count });
+    result = { food, quantity: count, stock: stock?.quantity || count, spent: totalPrice, missions };
   });
   return result;
 }
@@ -137,7 +139,7 @@ export async function claimDailyClubVisit() {
        VALUES ('club_checkin', ?, 'Ежедневное посещение клуба', ?, ?)`,
       CHECKIN_COINS, today, now
     );
-    result = { coins: CHECKIN_COINS };
+    result = { coins: CHECKIN_COINS, missions: await trackQuestEvent(db, { type: 'checkin' }) };
   });
   return result;
 }
@@ -178,6 +180,7 @@ export async function finishMemberMoodGame(memberId, gameId, score, maxScore) {
       mood,
       moodGain: actualGain,
       playsLeft: Math.max(0, MOOD_GAMES_PER_DAY - newPlayedToday),
+      missions: await trackQuestEvent(db, { type: 'mood_game' }),
     };
   });
   return result;
@@ -232,6 +235,7 @@ export async function performMemberCare(memberId, action, foodId = null) {
       result = { message: 'Вы отлично провели время! +3 очка дружбы.', action, bond: 3 };
     }
     result.newlyUnlocked = await evaluateAchievements(db);
+    result.missions = await trackQuestEvent(db, { type: 'care', action });
   });
   return result;
 }

@@ -149,6 +149,29 @@ const SOUNDS = {
     tone(b, { length: 0.05, freq: 880, endFreq: 1760, wave: 'triangle', gain: 0.2, decay: 0.05 });
     return b;
   },
+  // Club Radio: the station powering up.
+  'sfx_charge.wav': () => {
+    const b = buffer(0.95);
+    tone(b, { length: 0.9, freq: 110, endFreq: 660, wave: 'triangle', gain: 0.4, attack: 0.25, decay: 4, vibrato: 10 });
+    tone(b, { length: 0.9, freq: 220, endFreq: 1320, wave: 'sine', gain: 0.18, attack: 0.4, decay: 4 });
+    noise(b, { length: 0.95, gain: 0.35, sweepFrom: 0.02, sweepTo: 0.5, swell: true });
+    return b;
+  },
+  // Club Radio: one card passing the needle.
+  'sfx_reel.wav': () => {
+    const b = buffer(0.07);
+    tone(b, { length: 0.05, freq: 980, endFreq: 720, wave: 'triangle', gain: 0.5, attack: 0.001, decay: 0.04 });
+    return b;
+  },
+  // Club Radio: a rare prize. Harp run into a shining chord.
+  'sfx_jackpot.wav': () => {
+    const b = buffer(1.9);
+    ['C5', 'E5', 'G5', 'B5', 'D6', 'G6'].forEach((n, i) => tone(b, { start: i * 0.06, length: 0.35, freq: NOTE(n), wave: 'triangle', gain: 0.32, decay: 0.3 }));
+    ['C5', 'G5', 'C6', 'E6', 'G6'].forEach((n) => tone(b, { start: 0.4, length: 1.45, freq: NOTE(n), wave: 'triangle', gain: 0.22, attack: 0.02, decay: 2.2, vibrato: 3 }));
+    ['E7', 'G7', 'C7', 'E7', 'G7'].forEach((n, i) => tone(b, { start: 0.55 + i * 0.13, length: 0.3, freq: NOTE(n), wave: 'sine', gain: 0.13, decay: 0.28 }));
+    noise(b, { start: 0.38, length: 0.5, gain: 0.16, sweepFrom: 0.6, sweepTo: 0.3 });
+    return b;
+  },
   // Transition swoosh.
   'sfx_whoosh.wav': () => {
     const b = buffer(0.3);
