@@ -2,6 +2,8 @@
 // prize reveal. Everything moves on the native thread (transform / opacity).
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, Easing, Image, Text, View } from 'react-native';
+import Icon from '../components/Icon';
+import { ICONS } from '../utils/icons';
 import PixelCharacter from '../components/PixelCharacter';
 import { getItemImage, getItemThumbnail } from '../utils/itemImages';
 import { buildReel, isHighlight, PRIZE_KINDS, reelTickTimes, SHOWCASE } from './prizes';
@@ -143,7 +145,7 @@ export function PrizeArt({ prize, size }) {
   }
   if (prize.assetKey) return <Image source={getItemThumbnail(prize.assetKey)} style={{ width: size, height: size }} resizeMode="contain" fadeDuration={0} />;
   if (prize.kind === 'character') return <Text style={{ color: PRIZE_KINDS.character.color, fontSize: size * 0.85, lineHeight: size * 1.05, fontWeight: '900' }}>?</Text>;
-  return <Text style={{ fontSize: size * 0.72, lineHeight: size, color: NIGHT.soft }}>{prize.icon}</Text>;
+  return <Icon name={prize.icon} size={Math.round(size * 0.86)} />;
 }
 
 const CARD = 92;
@@ -211,7 +213,7 @@ export function StaticNoise({ height, still }) {
       <Animated.View style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, opacity: flicker.interpolate({ inputRange: [0, 1], outputRange: [0.45, 1] }), transform: [{ translateY: slide.interpolate({ inputRange: [0, 1], outputRange: [-14, 14] }) }] }}>
         {lines.map((line, index) => <View key={index} style={{ position: 'absolute', left: 0, right: 0, top: line.top, height: line.height, opacity: line.opacity, backgroundColor: ['#B79CFF', '#FF8FC7', '#FFE9B0'][index % 3] }} />)}
       </Animated.View>
-      <Text style={{ fontSize: 44 }}>📡</Text>
+      <Icon name="dish" size={56} />
     </View>
   );
 }
@@ -354,7 +356,7 @@ function Confetti({ color, count, burst }) {
       const reach = 90 + random() * 120;
       return {
         x: Math.cos(angle) * reach, y: Math.sin(angle) * reach, size: 6 + random() * 8, turn: `${Math.round(random() * 900 - 450)}deg`,
-        color: [color, NIGHT.gold, '#FFFFFF', '#FF8FC7', '#B79CFF'][index % 5], note: index % 4 === 0 ? ['♪', '♫', '★'][index % 3] : null,
+        color: [color, NIGHT.gold, '#FFFFFF', '#FF8FC7', '#B79CFF'][index % 5], note: index % 4 === 0 ? ['fx_note', 'fx_notes', 'fx_star'][index % 3] : null,
       };
     });
   }, [color, count]);
@@ -369,7 +371,7 @@ function Confetti({ color, count, burst }) {
       ],
     };
     return bit.note
-      ? <Animated.Text key={index} style={[style, { color: bit.color, fontSize: bit.size + 13, fontWeight: '900' }]}>{bit.note}</Animated.Text>
+      ? <Animated.Image key={index} source={ICONS[bit.note]} fadeDuration={0} style={[style, { width: bit.size + 12, height: bit.size + 12, tintColor: bit.color }]} />
       : <Animated.View key={index} style={[style, { width: bit.size, height: bit.size * 0.6, backgroundColor: bit.color }]} />;
   });
 }

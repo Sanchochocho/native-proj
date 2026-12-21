@@ -1,6 +1,7 @@
 // One arcade run: drives the engine with timers, sounds and the game stage.
 import React, { useEffect, useReducer, useRef, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
+import Icon, { IconText } from '../components/Icon';
 import { showDialog } from '../components/GameDialog';
 import { GameButton } from '../components/ui';
 import { arcadeReducer, beatConfig, createRun, FEEDBACK_MS, feedbackDelay, mixerConfig, PADS, rulesFor } from './engine';
@@ -11,12 +12,12 @@ import {
 } from './ArcadeFx';
 
 export const GAME_INFO = {
-  rhythm: { title: ARCADE_GAMES.rhythm.title, label: 'RHYTHM PRACTICE', icon: '🥁', tile: '#F6CFD6', blurb: (r) => `${r.rounds} тактов. Жми инструмент, когда нота входит в золотой круг.${r.hint ? '' : ' Без подсветки.'}` },
-  soundcheck: { title: ARCADE_GAMES.soundcheck.title, label: 'SOUND DETECTIVE', icon: '🎧', tile: '#D7E0F4', blurb: (r) => (r.clip > 1 ? `${r.rounds} раундов: звучат ${r.clip} инструмента подряд — назови нужный по счёту.` : `${r.rounds} раундов на слух: узнай инструмент по звуку.`) + ` ${livesText(r.strikes)}.` },
-  chord: { title: ARCADE_GAMES.chord.title, label: 'CHORD BUILDER', icon: '🎼', tile: '#D9EAD7', blurb: (r) => `${r.sizes.length} аккордов: ${r.blind ? 'услышь состав только на слух' : 'запомни состав'} и собери его. ${livesText(r.strikes)}.` },
-  mixer: { title: ARCADE_GAMES.mixer.title, label: 'MIX ENGINEER', icon: '🎚️', tile: '#D3E8E3', blurb: (r) => `${r.rounds} раундов: фейдер бегает вверх-вниз — останови его в золотой зоне.` },
-  memory: { title: ARCADE_GAMES.memory.title, label: 'MUSIC MEMORY', icon: '🧠', tile: '#E2DDF2', blurb: (r) => `${r.levels} уровней: цепочка от ${r.start} до ${r.start + r.levels - 1} нот${r.fresh ? ', каждый раз новая' : ''}${r.blind ? ', только на слух' : ''}. ${livesText(r.strikes)}.` },
-  gauntlet: { title: ARCADE_GAMES.gauntlet.title, label: 'SPEED RUSH', icon: '⚡', tile: '#F6E0C2', blurb: (r) => `${r.rounds} тактов, темп ускоряется. Держи точность до финала.` },
+  rhythm: { title: ARCADE_GAMES.rhythm.title, label: 'RHYTHM PRACTICE', icon: 'drum', tile: '#F6CFD6', blurb: (r) => `${r.rounds} тактов. Жми инструмент, когда нота входит в золотой круг.${r.hint ? '' : ' Без подсветки.'}` },
+  soundcheck: { title: ARCADE_GAMES.soundcheck.title, label: 'SOUND DETECTIVE', icon: 'headphones', tile: '#D7E0F4', blurb: (r) => (r.clip > 1 ? `${r.rounds} раундов: звучат ${r.clip} инструмента подряд — назови нужный по счёту.` : `${r.rounds} раундов на слух: узнай инструмент по звуку.`) + ` ${livesText(r.strikes)}.` },
+  chord: { title: ARCADE_GAMES.chord.title, label: 'CHORD BUILDER', icon: 'score', tile: '#D9EAD7', blurb: (r) => `${r.sizes.length} аккордов: ${r.blind ? 'услышь состав только на слух' : 'запомни состав'} и собери его. ${livesText(r.strikes)}.` },
+  mixer: { title: ARCADE_GAMES.mixer.title, label: 'MIX ENGINEER', icon: 'faders', tile: '#D3E8E3', blurb: (r) => `${r.rounds} раундов: фейдер бегает вверх-вниз — останови его в золотой зоне.` },
+  memory: { title: ARCADE_GAMES.memory.title, label: 'MUSIC MEMORY', icon: 'brain', tile: '#E2DDF2', blurb: (r) => `${r.levels} уровней: цепочка от ${r.start} до ${r.start + r.levels - 1} нот${r.fresh ? ', каждый раз новая' : ''}${r.blind ? ', только на слух' : ''}. ${livesText(r.strikes)}.` },
+  gauntlet: { title: ARCADE_GAMES.gauntlet.title, label: 'SPEED RUSH', icon: 'bolt', tile: '#F6E0C2', blurb: (r) => `${r.rounds} тактов, темп ускоряется. Держи точность до финала.` },
 };
 
 function livesText(count) {
@@ -105,7 +106,7 @@ export default function ArcadeRun({ code, difficulty = 'easy', sound, reduceMoti
   const askExit = () => {
     if (phase === 'done') return;
     showDialog({
-      tone: 'danger', icon: '🚪', title: 'Выйти из игры?', message: 'Эта попытка не сохранится, и награда за неё не потратится.',
+      tone: 'danger', icon: 'door', title: 'Выйти из игры?', message: 'Эта попытка не сохранится, и награда за неё не потратится.',
       buttons: [
         { text: 'Играть дальше', style: 'cancel' },
         { text: 'Выйти', style: 'destructive', onPress: () => onExit?.() },
@@ -130,14 +131,14 @@ export default function ArcadeRun({ code, difficulty = 'easy', sound, reduceMoti
         <FloatingNotes reduceMotion={reduceMotion} />
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
           <Pressable testID="arcade-exit-chip" accessibilityRole="button" accessibilityLabel="Выйти из игры" onPress={askExit} hitSlop={8} style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 11, paddingVertical: 7, borderRadius: 10, backgroundColor: pressed ? '#EAD9C2' : STAGE.cream, borderWidth: 2, borderColor: STAGE.gold })}>
-            <Text style={{ color: '#4A3552', fontSize: 13, fontWeight: '900' }}>✕</Text>
+            <Icon name="close" size={15} />
             <Text style={{ color: '#4A3552', fontSize: 11, fontWeight: '900' }}>Выйти</Text>
           </Pressable>
           <View style={{ flex: 1, alignItems: 'center' }}>
             <Text style={{ color: STAGE.gold, fontSize: 10, fontWeight: '900', letterSpacing: 2 }}>{info.label}</Text>
-            <Text numberOfLines={1} style={{ color: STAGE.cream, fontSize: 15, fontWeight: '900' }}>{info.icon} {info.title}</Text>
+            <IconText icon={info.icon} size={19} numberOfLines={1} adjustsFontSizeToFit style={{ color: STAGE.cream, fontSize: 15, fontWeight: '900' }}>{info.title}</IconText>
             <View testID="arcade-difficulty" style={{ marginTop: 3, flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 8, paddingVertical: 2, borderRadius: 8, backgroundColor: level.id === 'master' ? '#F2C46D' : level.bg }}>
-              <Text style={{ fontSize: 10 }}>{level.icon}</Text>
+              <Icon name={level.icon} size={14} />
               <Text style={{ color: level.id === 'master' ? '#3A2C42' : level.text, fontSize: 10, fontWeight: '900', letterSpacing: 0.5 }}>{level.label.toUpperCase()} · НАГРАДА ×{level.reward}</Text>
             </View>
           </View>
@@ -186,7 +187,7 @@ export default function ArcadeRun({ code, difficulty = 'easy', sound, reduceMoti
         <PadGrid onPress={tap} disabled={!padsEnabled} litPad={null} flash={state.flash} selection={state.code === 'chord' ? state.selection : []} reduceMotion={reduceMotion} height={state.code === 'gauntlet' || state.code === 'rhythm' ? 104 : 112} litPads={litPads} />
       )}
 
-      <GameButton testID="arcade-exit" title="Выйти в меню аркады" icon="⟵" variant="quiet" sound={null} onPress={askExit} />
+      <GameButton testID="arcade-exit" title="Выйти в меню аркады" icon="back" variant="quiet" sound={null} onPress={askExit} />
     </View>
   );
 }
@@ -200,9 +201,12 @@ function GameDisplay({ state, reduceMotion, showLit, onReplay }) {
     const tempo = (1100 / config.durationMs).toFixed(1);
     return (
       <View style={{ gap: 6 }}>
-        <Text style={{ color: STAGE.cream, fontSize: 13, fontWeight: '900', textAlign: 'center' }}>
-          {phase === 'done' ? 'Финальный аккорд!' : <>Жми <Text testID="beat-target" style={{ color: STAGE.gold }}>{PADS[pad]?.symbol} {PADS[pad]?.name}</Text> в золотом круге</>}
-        </Text>
+        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 5 }}>
+          {phase === 'done' ? null : <Icon name={PADS[pad]?.symbol} size={20} />}
+          <Text style={{ color: STAGE.cream, fontSize: 13, fontWeight: '900', textAlign: 'center' }}>
+            {phase === 'done' ? 'Финальный аккорд!' : <>Жми <Text testID="beat-target" style={{ color: STAGE.gold }}>{PADS[pad]?.name}</Text> в золотом круге</>}
+          </Text>
+        </View>
         <BeatTrack beatKey={state.token} running={phase === 'beat'} durationMs={config.durationMs} targetMs={config.targetMs} perfectMs={config.perfectMs} goodMs={config.goodMs} pad={phase === 'done' ? null : pad} />
         <Text style={{ color: STAGE.soft, fontSize: 11, textAlign: 'center' }}>
           {code === 'gauntlet' ? `ТЕМП ×${tempo} · золото = +2, зелёная зона = +1` : 'Золотая середина = +2 очка, зелёная зона = +1'}
@@ -221,7 +225,7 @@ function GameDisplay({ state, reduceMotion, showLit, onReplay }) {
         <View style={{ width: 96, height: 96, borderRadius: 48, alignItems: 'center', justifyContent: 'center', backgroundColor: showing && showLit ? (blind ? '#5B4468' : PADS[pad]?.glow) : '#251B2D', borderWidth: 3, borderColor: showing && showLit ? STAGE.gold : STAGE.line }}>
           {showing && showLit && blind
             ? <ListeningWave active reduceMotion={reduceMotion} />
-            : <Text style={{ fontSize: 46 }}>{showing && showLit ? PADS[pad]?.symbol : phase === 'input' ? '🎯' : blind ? '🎧' : '♫'}</Text>}
+            : <Icon name={showing && showLit ? PADS[pad]?.symbol : phase === 'input' ? 'target' : blind ? 'headphones' : 'notes'} size={58} />}
         </View>
         <Text style={{ color: STAGE.gold, fontSize: 13, fontWeight: '900', letterSpacing: 1 }}>
           {showing ? (blind ? 'ТОЛЬКО НА СЛУХ — ЗАПОМИНАЙ' : 'СЛУШАЙ И ЗАПОМИНАЙ') : phase === 'input' ? 'ТВОЙ ХОД — ПОВТОРИ ЦЕПОЧКУ' : phase === 'levelFeedback' ? (state.rules.fresh ? 'ДАЛЬШЕ — НОВАЯ ЦЕПОЧКА' : 'ЦЕПОЧКА СТАНЕТ ДЛИННЕЕ') : phase === 'retryFeedback' ? 'ПОСЛУШАЙ ЕЩЁ РАЗ' : ' '}
@@ -242,7 +246,7 @@ function GameDisplay({ state, reduceMotion, showLit, onReplay }) {
     const question = multi ? `КАКОЙ ИНСТРУМЕНТ ЗВУЧАЛ ${ORDINALS[ask] || ''}?` : 'КАКОЙ ИНСТРУМЕНТ ЗВУЧАЛ?';
     return (
       <View style={{ alignItems: 'center', gap: 8 }}>
-        {listening ? <ListeningWave active reduceMotion={reduceMotion} /> : <Text style={{ fontSize: 50 }}>{phase === 'answer' ? '❔' : '🎧'}</Text>}
+        {listening ? <ListeningWave active reduceMotion={reduceMotion} /> : <Icon name={phase === 'answer' ? 'question' : 'headphones'} size={60} />}
         {multi ? (
           <View testID="soundcheck-slots" style={{ flexDirection: 'row', gap: 6 }}>
             {clip.map((_, index) => {
@@ -258,7 +262,7 @@ function GameDisplay({ state, reduceMotion, showLit, onReplay }) {
         <Text testID="soundcheck-question" style={{ color: STAGE.gold, fontSize: 13, fontWeight: '900', letterSpacing: 1, textAlign: 'center' }}>{listening ? (multi ? `СЛУШАЙ ВСЕ ${clip.length} ЗВУКА…` : 'СЛУШАЙ ВНИМАТЕЛЬНО…') : phase === 'answer' ? question : ' '}</Text>
         {phase === 'answer' && state.rules.replays > 0 ? (
           <Pressable testID="soundcheck-replay" disabled={state.replaysLeft < 1} onPress={onReplay} style={{ paddingHorizontal: 14, paddingVertical: 8, borderRadius: 10, backgroundColor: state.replaysLeft ? '#5B4468' : '#3E3247', borderWidth: 1, borderColor: state.replaysLeft ? STAGE.gold : STAGE.line }}>
-            <Text style={{ color: state.replaysLeft ? STAGE.cream : '#8F7F98', fontSize: 11, fontWeight: '900' }}>🔁 ПОСЛУШАТЬ ЕЩЁ РАЗ ({state.replaysLeft})</Text>
+            <IconText icon="replay" style={{ color: state.replaysLeft ? STAGE.cream : '#8F7F98', fontSize: 11, fontWeight: '900' }}>ПОСЛУШАТЬ ЕЩЁ РАЗ ({state.replaysLeft})</IconText>
           </Pressable>
         ) : null}
       </View>
@@ -278,7 +282,7 @@ function GameDisplay({ state, reduceMotion, showLit, onReplay }) {
             const visible = (showing && !state.rules.blind) || phase === 'roundFeedback';
             return (
               <View key={index} style={{ width: 70, height: 86, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: visible ? PADS[pad].color : filled != null ? PADS[filled].color : '#251B2D', borderWidth: 3, borderColor: visible || filled != null ? STAGE.gold : STAGE.line, borderStyle: visible || filled != null ? 'solid' : 'dashed' }}>
-                <Text style={{ fontSize: 34 }}>{visible ? PADS[pad].symbol : filled != null ? PADS[filled].symbol : '?'}</Text>
+                {visible || filled != null ? <Icon name={PADS[visible ? pad : filled].symbol} size={44} /> : <Text style={{ color: STAGE.soft, fontSize: 34, fontWeight: '900' }}>?</Text>}
               </View>
             );
           })}
@@ -292,7 +296,7 @@ function GameDisplay({ state, reduceMotion, showLit, onReplay }) {
   const { periodMs, basePeriodMs } = mixerConfig(state.round, state.difficulty);
   return (
     <View style={{ alignItems: 'center', gap: 8 }}>
-      <Text style={{ fontSize: 46 }}>🎛️</Text>
+      <Icon name="knobs" size={56} />
       <Text style={{ color: STAGE.gold, fontSize: 13, fontWeight: '900', letterSpacing: 1 }}>{phase === 'sweep' ? 'ЛОВИ МОМЕНТ И ЖМИ «СТОП»' : 'ПРОВЕРЯЕМ БАЛАНС…'}</Text>
       <Text style={{ color: STAGE.soft, fontSize: 11 }}>Скорость фейдера: ×{(basePeriodMs / periodMs).toFixed(1)}</Text>
     </View>

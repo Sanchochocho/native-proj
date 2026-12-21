@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Image, Pressable, Text, View, useWindowDimensions } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
+import Icon, { IconText } from '../components/Icon';
 import PixelCharacter from '../components/PixelCharacter';
 import { LOOK, NeedMeters, PageHeader, Panel, RowCard, Tag } from '../components/ClubUi';
 import { showDialog, showError } from '../components/GameDialog';
@@ -54,9 +55,9 @@ function statusLook(care) {
 
 function careAlertIcon(care) {
   if (!care) return null;
-  if (care.hunger < 40) return '🍙';
-  if (care.energy < 40) return '💤';
-  if (care.mood < 40) return '💬';
+  if (care.hunger < 40) return 'onigiri';
+  if (care.energy < 40) return 'zzz';
+  if (care.mood < 40) return 'speech';
   return null;
 }
 
@@ -159,7 +160,7 @@ export default function ClubRoomScreen() {
       unlockedMembers.forEach((member) => react(member.id));
       playSound('coin');
     } catch (error) {
-      showDialog({ icon: '🌙', title: 'Клуб уже тебя видел', message: error.message || 'Попробуй снова завтра.' });
+      showDialog({ icon: 'moon', title: 'Клуб уже тебя видел', message: error.message || 'Попробуй снова завтра.' });
     }
   };
 
@@ -178,10 +179,10 @@ export default function ClubRoomScreen() {
   return (
     <Screen>
       <PageHeader
-        eyebrow="LIGHT MUSIC CLUB / ROOM" title={`Привет, ${profile?.nickname || 'Player'}!`} subtitle="Сегодня в клубе тебя ждут ♡"
+        eyebrow="LIGHT MUSIC CLUB / ROOM" title={`Привет, ${profile?.nickname || 'Player'}!`} subtitle="Сегодня в клубе тебя ждут!"
         right={(
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-            <Tag label={`◉ ${club?.coins || 0}`} style={{ alignSelf: 'center' }} />
+            <Tag icon="coin" label={`${club?.coins || 0}`} style={{ alignSelf: 'center' }} />
             <Pressable testID="club-settings" accessibilityRole="button" accessibilityLabel="Настройки" hitSlop={6} onPress={() => { playSound('click'); navigation.navigate('Settings'); }} style={({ pressed }) => [cardStyle(pressed), { width: 44, height: pressed ? 41 : 44, borderRadius: 13, alignItems: 'center', justifyContent: 'center' }]}>
               <Ionicons name="settings-outline" size={20} color={COLORS.plumDark} />
             </Pressable>
@@ -199,11 +200,11 @@ export default function ClubRoomScreen() {
 
       {dailyCheckinClaimed ? (
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8, borderRadius: 13, backgroundColor: '#DDF0E1', borderWidth: 2, borderColor: '#3F7350', paddingHorizontal: 12, paddingVertical: 9 }}>
-          <Text style={{ flex: 1, color: '#2F6340', fontSize: 13, fontWeight: '900' }}>Ты уже в клубе сегодня ♡</Text>
+          <IconText icon="heart" size={17} containerStyle={{ flex: 1 }} style={{ color: '#2F6340', fontSize: 13, fontWeight: '900' }}>Ты уже в клубе сегодня</IconText>
           <Tag label="+5 монет" />
         </View>
       ) : (
-        <GameButton title="Заглянуть в клуб · +5 монет" icon="♡" disabled={busy} loading={busy} onPress={handleClubVisit} />
+        <GameButton title="Заглянуть в клуб · +5 монет" icon="heart" disabled={busy} loading={busy} onPress={handleClubVisit} />
       )}
 
       <SectionTitle title="Клубная комната" subtitle={`Фон: ${activeBackground?.name || 'Классическая комната'}`} right={<GameButton title="Сменить фон" variant="quiet" compact disabled={busy} onPress={() => setBackgroundPickerVisible(true)} />} />
@@ -247,7 +248,7 @@ export default function ClubRoomScreen() {
                       <Ionicons name="lock-closed" size={14} color={LOOK.gold} />
                     </View>
                   ) : null}
-                  {isUnlocked && careIcon ? <View style={{ position: 'absolute', top: 1, left: 1, width: 23, height: 23, alignItems: 'center', justifyContent: 'center', backgroundColor: '#FFF8E9', borderWidth: 1, borderColor: COLORS.danger, borderRadius: 12 }}><Text style={{ fontSize: 13 }}>{careIcon}</Text></View> : null}
+                  {isUnlocked && careIcon ? <View style={{ position: 'absolute', top: 1, left: 1, width: 23, height: 23, alignItems: 'center', justifyContent: 'center', backgroundColor: '#FFF8E9', borderWidth: 1, borderColor: COLORS.danger, borderRadius: 12 }}><Icon name={careIcon} size={17} /></View> : null}
                 </View>
                 <View style={{ backgroundColor: active && isUnlocked ? LOOK.gold : LOOK.cream, borderColor: LOOK.darkDeep, borderWidth: 1.5, borderRadius: 7, paddingHorizontal: 6, paddingVertical: 1, minWidth: 36, alignItems: 'center' }}>
                   <Text style={{ color: COLORS.plumDark, fontSize: 10, fontWeight: '900' }}>{isUnlocked ? member.shortName : '???'}</Text>
@@ -290,7 +291,7 @@ export default function ClubRoomScreen() {
               <Pressable key={option.id} testID={`background-${option.id}`} accessibilityRole="button" accessibilityState={{ selected: selectedBackground }} disabled={busy} onPress={() => selectBackground(option.item)} style={({ pressed }) => ({ width: '48.3%', borderRadius: 13, borderWidth: 3, borderColor: selectedBackground ? '#5E9A6F' : '#CDB9C6', backgroundColor: '#FFFDF8', overflow: 'hidden', opacity: busy ? 0.65 : 1, transform: [{ scale: pressed ? 0.96 : 1 }] })}>
                 <Image source={option.thumbnail} resizeMode="cover" style={{ height: 82, width: '100%' }} fadeDuration={0} />
                 <Text numberOfLines={2} style={{ color: COLORS.ink, fontSize: 12, lineHeight: 15, fontWeight: '900', minHeight: 30, margin: 7 }}>{option.name}</Text>
-                {selectedBackground ? <Tag label="✓ Сейчас" color="#E2F3E5" textColor="#2F6340" style={{ position: 'absolute', right: 5, top: 5 }} /> : null}
+                {selectedBackground ? <Tag icon="check" label="Сейчас" color="#E2F3E5" textColor="#2F6340" style={{ position: 'absolute', right: 5, top: 5 }} /> : null}
               </Pressable>
             );
           })}
@@ -298,7 +299,7 @@ export default function ClubRoomScreen() {
       </PopupModal>
 
       {selectedMember && selectedCare ? (
-        <Panel title={`Забота · ${selectedMember.shortName}`} icon="🍰" accent="#FBE9BF" right={<Tag {...statusLook(selectedCare)} label={careStatus(selectedCare)} />} bodyStyle={{ gap: 14 }}>
+        <Panel title={`Забота · ${selectedMember.shortName}`} icon="cake" accent="#FBE9BF" right={<Tag {...statusLook(selectedCare)} label={careStatus(selectedCare)} />} bodyStyle={{ gap: 14 }}>
           <NeedMeters care={selectedCare} />
           <View style={{ gap: 8 }}>
             <Text style={{ color: COLORS.ink, fontSize: 13, fontWeight: '900' }}>Чем угостить?</Text>
@@ -308,7 +309,7 @@ export default function ClubRoomScreen() {
                 const canFeed = selectedCare.last_fed_date !== localDateKey() && quantity > 0;
                 return (
                   <Pressable key={food.id} testID={`feed-${food.id}`} accessibilityRole="button" disabled={busy || !canFeed} onPress={() => handleCare('feed', food.id)} style={({ pressed }) => ({ flex: 1, minHeight: 66, alignItems: 'center', justifyContent: 'center', gap: 2, padding: 4, borderRadius: 12, borderWidth: 2, borderBottomWidth: pressed ? 2 : 4, marginTop: pressed ? 2 : 0, borderColor: COLORS.plumDark, backgroundColor: canFeed ? '#FBE9BF' : '#EFE7E4', opacity: busy || !canFeed ? 0.55 : 1 })}>
-                    <Text style={{ color: COLORS.ink, fontSize: 17, fontWeight: '800' }}>{food.icon} ×{quantity}</Text>
+                    <IconText icon={food.icon} size={26} style={{ color: COLORS.ink, fontSize: 16, fontWeight: '800' }}>×{quantity}</IconText>
                     <Text numberOfLines={1} adjustsFontSizeToFit style={{ color: COLORS.ink, fontSize: 11, fontWeight: '800' }}>{food.name}</Text>
                   </Pressable>
                 );
@@ -317,10 +318,10 @@ export default function ClubRoomScreen() {
           </View>
           <View style={{ gap: 9 }}>
             <View style={{ flexDirection: 'row', gap: 9 }}>
-              <GameButton title="Отдых" icon="💤" variant="mint" compact style={{ flex: 1 }} disabled={busy || selectedCare.last_rested_date === localDateKey()} onPress={() => handleCare('rest')} />
-              <GameButton title="Играть вместе" icon="♫" compact style={{ flex: 1.35 }} disabled={busy || selectedCare.last_played_date === localDateKey() || selectedCare.energy < 12 || selectedCare.hunger < 15} onPress={() => handleCare('play')} />
+              <GameButton title="Отдых" icon="zzz" variant="mint" compact style={{ flex: 1 }} disabled={busy || selectedCare.last_rested_date === localDateKey()} onPress={() => handleCare('rest')} />
+              <GameButton title="Играть вместе" icon="notes" compact style={{ flex: 1.6 }} disabled={busy || selectedCare.last_played_date === localDateKey() || selectedCare.energy < 12 || selectedCare.hunger < 15} onPress={() => handleCare('play')} />
             </View>
-            <GameButton title={`Игры для настроения · ${moodGamesLeft}/${MOOD_GAMES_PER_DAY}`} icon="🎮" variant="soft" compact disabled={moodGamesLeft === 0 || selectedCare.mood >= 100} onPress={() => navigation.navigate('MoodGames', { memberId: selectedMember.id })} />
+            <GameButton title={`Игры для настроения · ${moodGamesLeft}/${MOOD_GAMES_PER_DAY}`} icon="gamepad" variant="soft" compact disabled={moodGamesLeft === 0 || selectedCare.mood >= 100} onPress={() => navigation.navigate('MoodGames', { memberId: selectedMember.id })} />
           </View>
           <Text style={{ color: COLORS.muted, fontSize: 12, lineHeight: 17 }}>Еда продаётся в магазине. Игра вместе даёт +3 к дружбе.</Text>
         </Panel>
@@ -333,11 +334,11 @@ export default function ClubRoomScreen() {
       </View>
       {nextQuest ? (
         <RowCard
-          testID="next-quest" icon={nextQuest.icon || '📋'} color="#EBDDF3" title={nextQuest.title} onPress={() => navigation.navigate('Missions')}
+          testID="next-quest" icon={nextQuest.icon || 'clipboard'} color="#EBDDF3" title={nextQuest.title} onPress={() => navigation.navigate('Missions')}
           subtitle={`${nextQuest.quest_type === 'daily' ? 'Миссия дня' : 'Миссия недели'}${nextQuest.target > 1 ? ` · ${nextQuest.progress}/${nextQuest.target}` : ''}`}
-          right={<Tag label={`◉ ${nextQuest.reward_coins}`} />}
+          right={<Tag icon="coin" label={`${nextQuest.reward_coins}`} />}
         />
-      ) : <RowCard icon="🎉" color="#DDF0E1" title="Все миссии выполнены" subtitle="Можно сыграть в аркаде!" onPress={() => navigation.navigate('Arcade')} />}
+      ) : <RowCard icon="party" color="#DDF0E1" title="Все миссии выполнены" subtitle="Можно сыграть в аркаде!" onPress={() => navigation.navigate('Arcade')} />}
     </Screen>
   );
 }

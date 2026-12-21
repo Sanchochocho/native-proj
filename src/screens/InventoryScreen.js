@@ -67,12 +67,12 @@ export default function InventoryScreen() {
   return (
     <Screen>
       <PageHeader eyebrow="LIGHT MUSIC CLUB / COLLECTION" title="Инвентарь" subtitle="Вещи для героинь и клубной комнаты." onBack={() => navigation.goBack()} />
-      <RowCard icon="🎒" color="#DDF0E1" title={`Предметов: ${inventory.length}`} subtitle="Примерять и снимать можно сколько угодно." right={<Tag label={`Надето: ${inventory.filter((item) => item.is_equipped).length}`} color="#EBDDF3" textColor="#6A4A86" />} />
+      <RowCard icon="backpack" color="#DDF0E1" title={`Предметов: ${inventory.length}`} subtitle="Примерять и снимать можно сколько угодно." right={<Tag label={`Надето: ${inventory.filter((item) => item.is_equipped).length}`} color="#EBDDF3" textColor="#6A4A86" />} />
       {inventory.length ? (
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 12 }}>
           {inventory.map((item) => <View key={item.item_id} style={{ width: '48.3%' }}><ItemCard item={item} mode="inventory" equipped={Boolean(item.is_equipped)} busy={busy} onEquip={() => handleEquip(item)} onUnequip={() => removeItem(item)} /></View>)}
         </View>
-      ) : <EmptyState emoji="🎁" title="Инвентарь пока пуст" description="Загляни в магазин и выбери первую вещь." action={<GameButton title="Открыть магазин" onPress={() => navigation.navigate('MainTabs', { screen: 'Shop' })} />} />}
+      ) : <EmptyState icon="gift" title="Инвентарь пока пуст" description="Загляни в магазин и выбери первую вещь." action={<GameButton title="Открыть магазин" onPress={() => navigation.navigate('MainTabs', { screen: 'Shop' })} />} />}
 
       <PopupModal
         visible={Boolean(targetItem)}

@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useNavigation } from '@react-navigation/native';
 import { Text, View } from 'react-native';
+import Icon, { IconText } from '../components/Icon';
 import QuestCard from '../components/QuestCard';
 import { Chip, HeroPanel, LOOK, Meter, PageHeader } from '../components/ClubUi';
 import { EmptyState, Screen } from '../components/ui';
@@ -10,8 +11,8 @@ import { formatTimeLeft, isOpen, isRecentlyCompleted } from '../quests/catalog';
 import { useNow } from '../quests/useQuestClock';
 
 const SECTIONS = [
-  { type: 'daily', title: 'Ежедневные', icon: '☀️', color: COLORS.rose, done: 'Все ежедневные миссии выполнены!' },
-  { type: 'weekly', title: 'Еженедельные', icon: '📅', color: LOOK.gold, done: 'Все еженедельные миссии выполнены!' },
+  { type: 'daily', title: 'Ежедневные', icon: 'sun', color: COLORS.rose, done: 'Все ежедневные миссии выполнены!' },
+  { type: 'weekly', title: 'Еженедельные', icon: 'calendar', color: LOOK.gold, done: 'Все еженедельные миссии выполнены!' },
 ];
 
 export default function MissionsScreen() {
@@ -41,7 +42,7 @@ export default function MissionsScreen() {
           {completed.map((quest) => <QuestCard key={quest.id} quest={quest} now={now} />)}
         </View>
       ) : (
-        <EmptyState emoji="📒" title="Пока нет выполненных миссий" description="Выполненные за последние сутки миссии появятся здесь." />
+        <EmptyState icon="book" title="Пока нет выполненных миссий" description="Выполненные за последние сутки миссии появятся здесь." />
       )}
     </Screen>
   );
@@ -57,7 +58,7 @@ function QuestSection({ section, quests, now, onOpen }) {
     <View testID={`section-${section.type}`} style={{ gap: 10 }}>
       <HeroPanel style={{ gap: 10 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 11 }}>
-          <View style={{ width: 46, height: 46, borderRadius: 13, borderWidth: 2, borderColor: LOOK.gold, backgroundColor: '#64496F', alignItems: 'center', justifyContent: 'center' }}><Text style={{ fontSize: 23 }}>{section.icon}</Text></View>
+          <View style={{ width: 46, height: 46, borderRadius: 13, borderWidth: 2, borderColor: LOOK.gold, backgroundColor: '#64496F', alignItems: 'center', justifyContent: 'center' }}><Icon name={section.icon} size={30} /></View>
           <View style={{ flex: 1 }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
               <Text style={{ flex: 1, color: LOOK.cream, fontWeight: '900', fontSize: 17 }}>{section.title}</Text>
@@ -65,14 +66,14 @@ function QuestSection({ section, quests, now, onOpen }) {
             </View>
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', columnGap: 8, marginTop: 1 }}>
               <Text style={{ color: LOOK.soft, fontSize: 12 }}>{`Обновятся через ${timeLeft}`}</Text>
-              <Text style={{ color: LOOK.gold, fontWeight: '900', fontSize: 12 }}>{`◉ ${coins(done)}/${coins(quests)} монет`}</Text>
+              <IconText icon="coin" style={{ color: LOOK.gold, fontWeight: '900', fontSize: 12 }}>{`${coins(done)}/${coins(quests)} монет`}</IconText>
             </View>
           </View>
         </View>
         <Meter value={(done.length / quests.length) * 100} color={section.color} track={LOOK.darkDeep} border="#1E1626" />
       </HeroPanel>
       {open.length ? open.map((quest) => <QuestCard key={quest.id} quest={quest} now={now} onOpen={onOpen} />) : (
-        <EmptyState emoji="🎉" title={section.done} description={`Новые появятся через ${timeLeft}.`} />
+        <EmptyState icon="party" title={section.done} description={`Новые появятся через ${timeLeft}.`} />
       )}
     </View>
   );

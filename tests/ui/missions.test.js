@@ -51,8 +51,8 @@ test('shows 7 daily and 5 weekly missions with timers and no session buttons', a
   expect(screen.getAllByText(/^\d+\/\d+$/)).toHaveLength(12);
   expect(screen.getByText('Обновятся через 23 ч')).toBeTruthy();
   expect(screen.getByText('Обновятся через 6 д 23 ч')).toBeTruthy();
-  expect(screen.getByText('◉ 0/100 монет')).toBeTruthy();
-  expect(screen.getByText('◉ 0/120 монет')).toBeTruthy();
+  expect(screen.getByText('0/100 монет')).toBeTruthy();
+  expect(screen.getByText('0/120 монет')).toBeTruthy();
   expect(screen.queryByText(/сесси|фокус|подтверд/i)).toBeNull();
 });
 
@@ -98,7 +98,7 @@ test('the quest clock keeps checking for a new set', async () => {
 });
 
 test('a pop-up shows the reward, plays a sound and hides itself', async () => {
-  global.__store.missionToasts = [{ kind: 'quest', key: 'quest-1', icon: '🎯', title: 'Сдай экзамен', type: 'daily', coins: 15, xp: 30 }];
+  global.__store.missionToasts = [{ kind: 'quest', key: 'quest-1', icon: 'target', title: 'Сдай экзамен', type: 'daily', coins: 15, xp: 30 }];
   await render(<MissionToast />);
   expect(screen.getByText('МИССИЯ ВЫПОЛНЕНА')).toBeTruthy();
   expect(screen.getByText('+15 монет · +30 XP')).toBeTruthy();

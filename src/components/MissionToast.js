@@ -1,6 +1,7 @@
 import React, { useEffect } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import Icon from './Icon';
 import { EntranceView } from '../arcade/ArcadeFx';
 import { useGameStore } from '../store/gameStore';
 import { COLORS } from '../utils/constants';
@@ -9,8 +10,8 @@ import { useUiSound } from './ui';
 const VISIBLE_MS = 3600;
 
 const describe = (toast) => {
-  if (toast.kind === 'level') return { icon: '🎉', label: 'НОВЫЙ УРОВЕНЬ КЛУБА', title: `Уровень ${toast.level}!`, sound: 'levelup' };
-  if (toast.kind === 'achievement') return { icon: '🏆', label: 'НОВОЕ ДОСТИЖЕНИЕ', title: toast.title, sound: 'star' };
+  if (toast.kind === 'level') return { icon: 'party', label: 'НОВЫЙ УРОВЕНЬ КЛУБА', title: `Уровень ${toast.level}!`, sound: 'levelup' };
+  if (toast.kind === 'achievement') return { icon: 'trophy', label: 'НОВОЕ ДОСТИЖЕНИЕ', title: toast.title, sound: 'star' };
   return {
     icon: toast.icon,
     label: toast.type === 'weekly' ? 'ЕЖЕНЕДЕЛЬНАЯ МИССИЯ ВЫПОЛНЕНА' : 'МИССИЯ ВЫПОЛНЕНА',
@@ -52,7 +53,7 @@ export default function MissionToast() {
     <View pointerEvents="box-none" style={{ position: 'absolute', left: 14, right: 14, top: insets.top + 8 }}>
       <EntranceView key={toast.key} reduceMotion={reduceMotion}>
         <Pressable testID="mission-toast" accessibilityRole="alert" onPress={dismiss} style={{ flexDirection: 'row', alignItems: 'center', gap: 11, padding: 11, borderRadius: 16, backgroundColor: COLORS.plumDark, borderWidth: 2, borderColor: COLORS.gold, elevation: 8 }}>
-          <Text style={{ fontSize: 26 }}>{view.icon}</Text>
+          <Icon name={view.icon} size={34} />
           <View style={{ flex: 1, gap: 2 }}>
             <Text style={{ color: COLORS.gold, fontSize: 11, fontWeight: '900', letterSpacing: 0.8 }}>{view.label}</Text>
             <Text style={{ color: '#FFF7EC', fontSize: 14, fontWeight: '900' }}>{view.title}</Text>

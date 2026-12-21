@@ -3,6 +3,7 @@
 // screens) shows them one at a time.
 import React, { useEffect, useRef, useSyncExternalStore } from 'react';
 import { BackHandler, Pressable, Text, View } from 'react-native';
+import { IconText } from './Icon';
 import { useGameStore } from '../store/gameStore';
 import { COLORS } from '../utils/constants';
 import { PopupButton, PopupCard } from './Popup';
@@ -15,7 +16,7 @@ const publish = (next) => { queue = next; listeners.forEach((listener) => listen
 const subscribe = (listener) => { listeners.add(listener); return () => listeners.delete(listener); };
 
 // { title, message, tone, icon | image | wideImage | memberId, silhouette,
-//   rows: [{ label, value }], buttons: [{ text, style: 'cancel' | 'destructive', onPress }] }
+//   rows: [{ label, value, icon }], buttons: [{ text, style: 'cancel' | 'destructive', onPress }] }
 export function showDialog(dialog) {
   publish([...queue, { tone: 'info', buttons: [{ text: 'Понятно' }], ...dialog, key: nextKey }]);
   nextKey += 1;
@@ -79,7 +80,7 @@ export default function DialogHost() {
             {rows.map((row, index) => (
               <View key={row.label} style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 12, paddingHorizontal: 13, paddingVertical: 9, borderTopWidth: index ? 1 : 0, borderColor: '#EFE2D6' }}>
                 <Text style={{ color: COLORS.muted, fontSize: 13 }}>{row.label}</Text>
-                <Text style={{ color: COLORS.ink, fontSize: 14, fontWeight: '900' }}>{row.value}</Text>
+                <IconText icon={row.icon} size={17} style={{ color: COLORS.ink, fontSize: 14, fontWeight: '900' }}>{row.value}</IconText>
               </View>
             ))}
           </View>

@@ -10,7 +10,7 @@ describe('club radio prizes', () => {
     expect(toPrize({ type: 'item', itemName: 'Лампа', assetKey: 'warm_lamp', category: 'room' }).kind).toBe('item');
     expect(toPrize({ type: 'character', memberId: 'ritsu', guaranteed: true })).toMatchObject({ kind: 'character', memberId: 'ritsu', name: 'Рицу', guaranteed: true });
     expect(toPrize({ type: 'coins', itemName: 'Лампа', coinsAwarded: 45 }).name).toBe('+45 монет');
-    expect(toPrize({ type: 'food', foodName: 'Печенье', icon: '🍪' })).toMatchObject({ kind: 'food', icon: '🍪' });
+    expect(toPrize({ type: 'food', foodName: 'Печенье', icon: 'cookie' })).toMatchObject({ kind: 'food', icon: 'cookie' });
     expect(toPrize({ type: 'none' }).kind).toBe('none');
   });
 

@@ -43,18 +43,18 @@ export const GACHA_PITY_LIMIT = 100;
 export const MOOD_GAMES_PER_DAY = 3;
 
 export const CARE_FOODS = [
-  { id: 'butter_cookie', name: 'Печенье', icon: '🍪', price: 4, hunger: 20, initialStock: 0 },
-  { id: 'club_onigiri', name: 'Онигири', icon: '🍙', price: 6, hunger: 35, initialStock: 2 },
-  { id: 'strawberry_tart', name: 'Клубничный тарт', icon: '🍰', price: 9, hunger: 55, initialStock: 0 },
+  { id: 'butter_cookie', name: 'Печенье', icon: 'cookie', price: 4, hunger: 20, initialStock: 0 },
+  { id: 'club_onigiri', name: 'Онигири', icon: 'onigiri', price: 6, hunger: 35, initialStock: 2 },
+  { id: 'strawberry_tart', name: 'Клубничный тарт', icon: 'cake', price: 9, hunger: 55, initialStock: 0 },
 ];
 
 export const MOOD_GAMES = [
-  { id: 'star', title: 'Поймай звезду', icon: '🌟', description: 'Быстрая реакция: найди нужный символ в поле.' },
-  { id: 'odd', title: 'Найди лишнее', icon: '🔎', description: 'Заметь один знак, который отличается от остальных.' },
-  { id: 'pairs', title: 'Пары открыток', icon: '🃏', description: 'Открой пары одинаковых клубных значков.' },
-  { id: 'phrase', title: 'Собери фразу', icon: '💬', description: 'Составь короткое доброе послание по словам.' },
-  { id: 'count', title: 'Счёт нот', icon: '🎼', description: 'Посчитай нужные символы среди нот.' },
-  { id: 'quiz', title: 'Квиз клуба', icon: '🎤', description: 'Проверь, как хорошо ты знаешь участниц.' },
+  { id: 'star', title: 'Поймай звезду', icon: 'star', description: 'Быстрая реакция: найди нужный символ в поле.' },
+  { id: 'odd', title: 'Найди лишнее', icon: 'magnifier', description: 'Заметь один знак, который отличается от остальных.' },
+  { id: 'pairs', title: 'Пары открыток', icon: 'cards', description: 'Открой пары одинаковых клубных значков.' },
+  { id: 'phrase', title: 'Собери фразу', icon: 'speech', description: 'Составь короткое доброе послание по словам.' },
+  { id: 'count', title: 'Счёт нот', icon: 'score', description: 'Посчитай нужные символы среди нот.' },
+  { id: 'quiz', title: 'Квиз клуба', icon: 'mic', description: 'Проверь, как хорошо ты знаешь участниц.' },
 ];
 
 // Base rewards for a perfect run on the easy level.
@@ -70,10 +70,10 @@ export const ARCADE_GAMES = {
 // Player-chosen arcade difficulty. `reward` multiplies the reward for a perfect run.
 export const ARCADE_DIFFICULTY_ORDER = ['easy', 'normal', 'hard', 'master'];
 export const ARCADE_DIFFICULTIES = {
-  easy: { id: 'easy', label: 'Лёгкий', icon: '🌱', reward: 1, bg: '#DDF0DF', text: '#3F6B49', blurb: 'Подсветка подсказок и мягкий тайминг.' },
-  normal: { id: 'normal', label: 'Нормальный', icon: '🎵', reward: 1.5, bg: '#F8E6C2', text: '#80591F', blurb: 'Длиннее, быстрее, подсказок меньше.' },
-  hard: { id: 'hard', label: 'Сложный', icon: '🔥', reward: 2, bg: '#F6D5DB', text: '#8A3F52', blurb: 'Без подсветки, новая цепочка каждый уровень, аккорды на слух.' },
-  master: { id: 'master', label: 'Мастер', icon: '👑', reward: 3, bg: '#3A2C42', text: '#F2C46D', blurb: 'Только на слух, жёсткий тайминг, одна ошибка — конец.' },
+  easy: { id: 'easy', label: 'Лёгкий', icon: 'sprout', reward: 1, bg: '#DDF0DF', text: '#3F6B49', blurb: 'Подсветка подсказок и мягкий тайминг.' },
+  normal: { id: 'normal', label: 'Нормальный', icon: 'note', reward: 1.5, bg: '#F8E6C2', text: '#80591F', blurb: 'Длиннее, быстрее, подсказок меньше.' },
+  hard: { id: 'hard', label: 'Сложный', icon: 'fire', reward: 2, bg: '#F6D5DB', text: '#8A3F52', blurb: 'Без подсветки, новая цепочка каждый уровень, аккорды на слух.' },
+  master: { id: 'master', label: 'Мастер', icon: 'crown', reward: 3, bg: '#3A2C42', text: '#F2C46D', blurb: 'Только на слух, жёсткий тайминг, одна ошибка — конец.' },
 };
 
 // XP and coins for a run: 40% of the easy reward for taking part, the rest

@@ -42,7 +42,7 @@ export default function AchievementsScreen() {
           <RowCard
             key={achievement.code} title={achievement.title} subtitle={achievement.description}
             tile={<IconTile color={isUnlocked ? '#FBE9BF' : '#EFE7E4'}><Ionicons name={achievement.icon} size={23} color={isUnlocked ? '#8A5E1C' : '#8E7F90'} /></IconTile>}
-            right={<Tag label={isUnlocked ? '✓ Открыто' : 'Закрыто'} color={isUnlocked ? '#DDF0E1' : '#EFE7E4'} textColor={isUnlocked ? '#2F6340' : '#6F6074'} />}
+            right={<Tag icon={isUnlocked ? 'check' : undefined} label={isUnlocked ? 'Открыто' : 'Закрыто'} color={isUnlocked ? '#DDF0E1' : '#EFE7E4'} textColor={isUnlocked ? '#2F6340' : '#6F6074'} />}
           >
             {isUnlocked ? <Text style={{ color: COLORS.muted, fontSize: 12, marginTop: 8 }}>Получено: {new Date(achievement.unlockedAt).toLocaleDateString('ru-RU')}</Text> : (
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 9, marginTop: 10 }}>

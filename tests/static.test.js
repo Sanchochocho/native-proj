@@ -50,6 +50,35 @@ describe('static source checks', () => {
     expect(missing).toEqual([]);
   });
 
+  test('every icon has a picture and every icon name exists', () => {
+    const registry = fs.readFileSync(path.join(SRC, 'utils/icons.js'), 'utf8');
+    const names = new Set([...registry.matchAll(/^ {2}(\w+): require/gm)].map((match) => match[1]));
+    const files = fs.readdirSync(path.join(ROOT, 'assets/icons/ui')).map((file) => path.basename(file, '.png'));
+    expect([...names].sort()).toEqual(files.sort());
+    const unknown = [];
+    for (const file of FILES) {
+      const code = fs.readFileSync(file, 'utf8');
+      const used = [
+        ...code.matchAll(/\b(?:icon|symbol)(?:=|: )['"](\w+)['"]/g),
+        ...code.matchAll(/<(?:Icon|FloatingMark)\b[^>]*? name="(\w+)"/g),
+        ...code.matchAll(/['"](fx_\w+)['"]/g),
+      ];
+      for (const match of used) if (!names.has(match[1])) unknown.push(`${rel(file)} -> ${match[1]}`);
+    }
+    expect(unknown).toEqual([]);
+  });
+
+  test('no emoji is left in the interface', () => {
+    // The title of a system notification is plain text, a picture cannot go there.
+    const allowed = { 'src/services/ReminderService.js': 1 };
+    const found = [];
+    for (const file of FILES) {
+      const marks = fs.readFileSync(file, 'utf8').match(/[\u2300-\u23FF\u25A0-\u27BF\u2B00-\u2BFF\u3030]|\p{Emoji_Presentation}/gu) || [];
+      if (marks.length > (allowed[rel(file)] || 0)) found.push(`${rel(file)}: ${marks.join(' ')}`);
+    }
+    expect(found).toEqual([]);
+  });
+
   test('every navigate() target is a registered route', () => {
     const navSource = ['navigation/RootNavigator.js', 'navigation/MainTabs.js']
       .map((f) => fs.readFileSync(path.join(SRC, f), 'utf8')).join('\n');

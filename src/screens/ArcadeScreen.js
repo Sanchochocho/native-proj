@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { AppState, Pressable, Text, useWindowDimensions, View } from 'react-native';
 import { useIsFocused, useNavigation } from '@react-navigation/native';
+import Icon from '../components/Icon';
 import PixelCharacter from '../components/PixelCharacter';
 import { HeroPanel, LOOK, Meter, PageHeader, Panel, Tag } from '../components/ClubUi';
 import { cardStyle, GameButton, Screen, useUiSound } from '../components/ui';
@@ -119,7 +120,7 @@ export default function ArcadeScreen() {
     <Screen>
       <PageHeader
         eyebrow="LIGHT MUSIC CLUB / ARCADE" title="Музыкальная аркада" subtitle={mode === 'menu' ? 'Играй, тренируйся и зарабатывай награды.' : undefined}
-        right={<Tag label={`🎟️ ${rewardsLeft}/${DAILY_REWARDED_PLAYS}`} />}
+        right={<Tag icon="ticket" label={`${rewardsLeft}/${DAILY_REWARDED_PLAYS}`} />}
       />
 
       {mode === 'run' && game ? (
@@ -153,7 +154,7 @@ function ArcadeMenu({ sessions, records, difficulty, onDifficulty, rewardsLeft, 
         <View style={{ flexDirection: 'row', gap: 6, marginTop: 8 }}>
           {Array.from({ length: DAILY_REWARDED_PLAYS }, (_, index) => (
             <View key={index} style={{ paddingHorizontal: 9, paddingVertical: 4, borderRadius: 8, backgroundColor: index < rewardsLeft ? '#5B4468' : '#3A2D44', borderWidth: 1, borderColor: index < rewardsLeft ? STAGE.gold : STAGE.line }}>
-              <Text style={{ fontSize: 13, opacity: index < rewardsLeft ? 1 : 0.35 }}>🎟️</Text>
+              <Icon name="ticket" size={20} style={{ opacity: index < rewardsLeft ? 1 : 0.35 }} />
             </View>
           ))}
         </View>
@@ -175,7 +176,7 @@ function ArcadeMenu({ sessions, records, difficulty, onDifficulty, rewardsLeft, 
           </EntranceView>
         ))}
       </View>
-      <GameButton title="Достижения клуба" variant="quiet" icon="🏆" onPress={onAchievements} />
+      <GameButton title="Достижения клуба" variant="quiet" icon="trophy" onPress={onAchievements} />
     </>
   );
 }
@@ -183,7 +184,7 @@ function ArcadeMenu({ sessions, records, difficulty, onDifficulty, rewardsLeft, 
 function DifficultyPicker({ value, onChange }) {
   const selected = ARCADE_DIFFICULTIES[value] || ARCADE_DIFFICULTIES.easy;
   return (
-    <Panel testID="difficulty-picker" title="Сложность" icon="🎚️" accent="#EBDDF0" right={<Text style={{ color: COLORS.plumDark, fontSize: 12 }}>выше — больше награда</Text>} bodyStyle={{ padding: 12, gap: 9 }}>
+    <Panel testID="difficulty-picker" title="Сложность" icon="faders" accent="#EBDDF0" right={<Text style={{ color: COLORS.plumDark, fontSize: 12 }}>выше — больше награда</Text>} bodyStyle={{ padding: 12, gap: 9 }}>
       <View style={{ flexDirection: 'row', gap: 6 }}>
         {ARCADE_DIFFICULTY_ORDER.map((id) => {
           const level = ARCADE_DIFFICULTIES[id];
@@ -204,7 +205,7 @@ function DifficultyPicker({ value, onChange }) {
                 transform: [{ translateY: active || pressed ? 2 : 0 }],
               })}
             >
-              <Text style={{ fontSize: 18 }}>{level.icon}</Text>
+              <Icon name={level.icon} size={24} />
               <Text numberOfLines={1} adjustsFontSizeToFit style={{ color: active ? level.text : COLORS.muted, fontSize: 11, fontWeight: '900' }}>{level.label}</Text>
               <Text style={{ color: active ? level.text : COLORS.muted, fontSize: 11, fontWeight: '900' }}>×{level.reward}</Text>
             </Pressable>
@@ -212,7 +213,7 @@ function DifficultyPicker({ value, onChange }) {
         })}
       </View>
       <Text testID="difficulty-blurb" style={{ color: COLORS.ink, fontSize: 12, lineHeight: 17 }}>
-        <Text style={{ fontWeight: '900' }}>{selected.icon} {selected.label}: </Text>{selected.blurb}
+        <Text style={{ fontWeight: '900' }}>{selected.label}: </Text>{selected.blurb}
       </Text>
     </Panel>
   );
@@ -236,22 +237,23 @@ function GameCard({ code, difficulty, best, onPress }) {
       })}
     >
       <View style={{ width: narrow ? 50 : 66, height: narrow ? 50 : 66, borderRadius: 15, backgroundColor: info.tile, borderWidth: 2, borderColor: COLORS.plumDark, alignItems: 'center', justifyContent: 'center' }}>
-        <Text style={{ fontSize: narrow ? 25 : 32 }}>{info.icon}</Text>
+        <Icon name={info.icon} size={narrow ? 34 : 44} />
       </View>
       <View style={{ flex: 1, gap: 4 }}>
         <Text style={{ color: COLORS.ink, fontSize: narrow ? 14 : 15, fontWeight: '900' }}>{info.title}</Text>
         <Text style={{ color: COLORS.muted, fontSize: 12, lineHeight: 16 }}>{gameBlurb(code, level.id)}</Text>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 6, marginTop: 2 }}>
-          <Tag label={`${level.icon} ${level.label}`} color={level.bg} textColor={level.text} />
+          <Tag icon={level.icon} label={level.label} color={level.bg} textColor={level.text} />
           <Text testID={`arcade-reward-${code}`} style={{ color: COLORS.plum, fontSize: 12, fontWeight: '900' }}>до {reward.xp} XP · {reward.coins} монет</Text>
         </View>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 2 }}>
           <View style={{ flex: 1 }}><Meter value={(best / max) * 100} color={COLORS.gold} height={10} /></View>
-          <Text style={{ color: COLORS.muted, fontSize: 11, fontWeight: '900' }}>Рекорд {best}/{max} {'★'.repeat(stars)}{'☆'.repeat(3 - stars)}</Text>
+          <Text style={{ color: COLORS.muted, fontSize: 11, fontWeight: '900' }}>Рекорд {best}/{max}</Text>
+          <View style={{ flexDirection: 'row', gap: 1 }}>{[0, 1, 2].map((index) => <Icon key={index} name={index < stars ? 'star' : 'star_empty'} size={13} />)}</View>
         </View>
       </View>
       <View style={{ width: narrow ? 36 : 42, height: narrow ? 36 : 42, borderRadius: 21, backgroundColor: LOOK.gold, borderWidth: 2, borderColor: '#6B4A1F', alignItems: 'center', justifyContent: 'center' }}>
-        <Text style={{ color: '#3A2C42', fontSize: 17, fontWeight: '900', marginLeft: 3 }}>▶</Text>
+        <Icon name="play" size={narrow ? 20 : 24} style={{ marginLeft: 3 }} />
       </View>
     </Pressable>
   );

@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Image, ScrollView, Text, TextInput, View, Pressable } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
+import { IconText } from '../components/Icon';
 import PixelCharacter from '../components/PixelCharacter';
 import { showError } from '../components/GameDialog';
 import { Card, GameButton, Pill } from '../components/ui';
@@ -30,7 +31,7 @@ export default function OnboardingScreen() {
           <Text style={{ color: LOOK.gold, fontSize: 12, fontWeight: '900', letterSpacing: 2 }}>LIGHT MUSIC CLUB</Text>
         </View>
         <Text style={{ color: COLORS.plumDark, fontSize: 31, fontWeight: '900', letterSpacing: -1, marginTop: 12 }}>After School</Text>
-        <Text style={{ color: COLORS.rose, fontSize: 35, fontWeight: '900', letterSpacing: -1, marginTop: -8 }}>Quest ♫</Text>
+        <IconText icon="fx_notes" after tint={COLORS.rose} size={32} gap={9} containerStyle={{ marginTop: -8 }} style={{ color: COLORS.rose, fontSize: 35, fontWeight: '900', letterSpacing: -1 }}>Quest</IconText>
         <Text style={{ color: COLORS.muted, fontSize: 14, textAlign: 'center', marginTop: 3 }}>Маленькие дела — большие клубные победы</Text>
       </View>
 
@@ -70,7 +71,7 @@ export default function OnboardingScreen() {
           </View>
         </View>
         <View style={{ marginTop: 19 }}>
-          <GameButton large title="Начать приключение" icon="♫" onPress={start} loading={busy} />
+          <GameButton large title="Начать приключение" icon="notes" onPress={start} loading={busy} />
         </View>
         <Text style={{ color: COLORS.muted, fontSize: 12, lineHeight: 17, textAlign: 'center', marginTop: 10 }}>Прогресс хранится только на этом устройстве. Интернет не требуется.</Text>
       </Card>

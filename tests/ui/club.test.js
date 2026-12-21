@@ -99,7 +99,7 @@ describe('dialogs', () => {
   test('shop: the question shows the price and the rest, then the purchase is confirmed', async () => {
     await page(ShopScreen);
     await tap(/^Купить · 60/);
-    expect(screen.getByText('◉ 140')).toBeTruthy();
+    expect(screen.getByText('140')).toBeTruthy();
     expect(global.__store.buyItem).not.toHaveBeenCalled();
     await tap('Купить');
     expect(global.__store.buyItem).toHaveBeenCalledWith('tea_set');

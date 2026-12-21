@@ -2,23 +2,28 @@
 // top, a round badge and chunky buttons.
 import React, { useEffect, useRef } from 'react';
 import { Animated, Image, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, Text, View } from 'react-native';
+import Icon from './Icon';
 import { useGameStore } from '../store/gameStore';
 import { COLORS } from '../utils/constants';
 import PixelCharacter from './PixelCharacter';
 import { GameButton } from './ui';
 
 export const POPUP_TONES = {
-  info: { top: '#B9A3D6', ring: '#EEE8F6', icon: '🎵' },
-  question: { top: '#E7A5BC', ring: '#FBE4EB', icon: '❔' },
-  success: { top: '#F0C970', ring: '#FFF1CC', icon: '🎉' },
-  error: { top: '#D98F98', ring: '#FBE3E4', icon: '🥺' },
-  danger: { top: '#D06A78', ring: '#FBDDE0', icon: '⚠️' },
-  locked: { top: '#8E7CA6', ring: '#DDD3E8', icon: '🔒' },
+  info: { top: '#B9A3D6', ring: '#EEE8F6', icon: 'note' },
+  question: { top: '#E7A5BC', ring: '#FBE4EB', icon: 'question' },
+  success: { top: '#F0C970', ring: '#FFF1CC', icon: 'party' },
+  error: { top: '#D98F98', ring: '#FBE3E4', icon: 'sad' },
+  danger: { top: '#D06A78', ring: '#FBDDE0', icon: 'warning' },
+  locked: { top: '#8E7CA6', ring: '#DDD3E8', icon: 'lock' },
 };
 const BADGE = 88;
 
 export function PopupButton({ variant = 'gold', ...props }) {
   return <GameButton variant={variant} {...props} />;
+}
+
+function TopMarks({ names }) {
+  return <View style={{ flexDirection: 'row', gap: 9, opacity: 0.7 }}>{names.map((name) => <Icon key={name} name={name} tint="#FFFFFF" size={20} />)}</View>;
 }
 
 function Badge({ tone, icon, image, wideImage, memberId, silhouette, reduceMotion }) {
@@ -27,7 +32,7 @@ function Badge({ tone, icon, image, wideImage, memberId, silhouette, reduceMotio
     <View style={{ width: BADGE, height: BADGE, borderRadius: BADGE / 2, borderWidth: 4, borderColor: COLORS.plumDark, backgroundColor: tone.ring, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
       {memberId ? <PixelCharacter memberId={memberId} size={112} state={silhouette ? 'idle' : 'happy'} silhouette={silhouette} reduceMotion={reduceMotion} style={{ marginTop: 34 }} />
         : image ? <Image source={image} style={{ width: 58, height: 58 }} resizeMode="contain" fadeDuration={0} />
-          : <Text style={{ fontSize: 38, lineHeight: 48 }}>{icon || tone.icon}</Text>}
+          : <Icon name={icon || tone.icon} size={54} />}
     </View>
   );
 }
@@ -50,8 +55,8 @@ export function PopupCard({ tone: toneName = 'info', icon, image, wideImage, mem
     <Animated.View testID={testID} style={{ width: '100%', maxWidth: 380, alignSelf: 'center', flexShrink: 1, paddingTop: 30, transform: [{ translateY: enter.interpolate({ inputRange: [0, 1], outputRange: [46, 0] }) }, { scale: enter.interpolate({ inputRange: [0, 1], outputRange: [0.82, 1] }) }] }}>
       <View style={{ flexShrink: 1, borderRadius: 22, borderWidth: 3, borderBottomWidth: 8, borderColor: COLORS.plumDark, backgroundColor: '#FFF9EE', overflow: 'hidden' }}>
         <View style={{ height: 46, backgroundColor: tone.top, borderBottomWidth: 3, borderColor: COLORS.plumDark, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 18 }}>
-          <Text style={{ color: '#FFFFFF', opacity: 0.7, fontSize: 21, fontWeight: '900' }}>♪  ♫</Text>
-          <Text style={{ color: '#FFFFFF', opacity: 0.7, fontSize: 21, fontWeight: '900' }}>♬  ★</Text>
+          <TopMarks names={['fx_note', 'fx_notes']} />
+          <TopMarks names={['fx_notes', 'fx_star']} />
         </View>
         <View style={{ flexShrink: 1, paddingTop: 34, paddingHorizontal: 18, paddingBottom: 16 }}>
           <Text accessibilityRole="header" style={{ color: COLORS.ink, fontSize: 20, lineHeight: 25, fontWeight: '900', textAlign: 'center' }}>{title}</Text>

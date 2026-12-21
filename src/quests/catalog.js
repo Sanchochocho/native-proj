@@ -32,51 +32,51 @@ const RECORD_HINT = 'Первый результат от 60% и идеальн�
 // available(context): can the player do it right now? (default: yes)
 export const QUEST_TEMPLATES = {
   // ---- daily ----
-  d_runs: { icon: '🕹️', route: 'Arcade', target: 3, title: 'Разогрев перед концертом', description: 'Сыграй 3 партии в любых играх аркады.', matches: played },
-  d_different_games: { icon: '🎪', route: 'Arcade', target: 3, title: 'Разносторонний музыкант', description: 'Сыграй в 3 разные игры аркады.', matches: played, distinct: (event) => event.game },
-  d_game_twice: { icon: '🔁', route: 'Arcade', target: 2, game: true, title: (p) => `Репетиция: ${gameTitle(p)}`, description: (p) => `Сыграй 2 партии в игре ${gameTitle(p)}.`, matches: (event, p) => played(event) && event.game === p.game },
+  d_runs: { icon: 'joystick', route: 'Arcade', target: 3, title: 'Разогрев перед концертом', description: 'Сыграй 3 партии в любых играх аркады.', matches: played },
+  d_different_games: { icon: 'circus', route: 'Arcade', target: 3, title: 'Разносторонний музыкант', description: 'Сыграй в 3 разные игры аркады.', matches: played, distinct: (event) => event.game },
+  d_game_twice: { icon: 'replay', route: 'Arcade', target: 2, game: true, title: (p) => `Репетиция: ${gameTitle(p)}`, description: (p) => `Сыграй 2 партии в игре ${gameTitle(p)}.`, matches: (event, p) => played(event) && event.game === p.game },
 
-  d_game_pass: { icon: '🎯', route: 'Arcade', target: 1, game: true, title: (p) => `Сдай экзамен: ${gameTitle(p)}`, description: (p) => `Набери не меньше 60% в игре ${gameTitle(p)} на любой сложности.`, matches: (event, p) => passed(event) && event.game === p.game },
+  d_game_pass: { icon: 'target', route: 'Arcade', target: 1, game: true, title: (p) => `Сдай экзамен: ${gameTitle(p)}`, description: (p) => `Набери не меньше 60% в игре ${gameTitle(p)} на любой сложности.`, matches: (event, p) => passed(event) && event.game === p.game },
 
-  d_three_stars: { icon: '🌟', route: 'Arcade', target: 1, title: 'Звезда сцены', description: 'Получи 3 звезды (от 90%) в любой игре аркады.', matches: (event) => passed(event, THREE_STARS) },
-  d_normal_pass: { icon: '🎵', route: 'Arcade', target: 1, title: 'Выше ставки', description: 'Набери 60% в любой игре на сложности «Нормальный» или выше.', matches: (event) => passed(event) && atLeast(event, 'normal') },
-  d_two_passes: { icon: '🎼', route: 'Arcade', target: 2, title: 'Двойной успех', description: 'Получи 2 звезды (от 65%) в 2 разных играх.', matches: (event) => passed(event, TWO_STARS), distinct: (event) => event.game },
+  d_three_stars: { icon: 'star', route: 'Arcade', target: 1, title: 'Звезда сцены', description: 'Получи 3 звезды (от 90%) в любой игре аркады.', matches: (event) => passed(event, THREE_STARS) },
+  d_normal_pass: { icon: 'note', route: 'Arcade', target: 1, title: 'Выше ставки', description: 'Набери 60% в любой игре на сложности «Нормальный» или выше.', matches: (event) => passed(event) && atLeast(event, 'normal') },
+  d_two_passes: { icon: 'score', route: 'Arcade', target: 2, title: 'Двойной успех', description: 'Получи 2 звезды (от 65%) в 2 разных играх.', matches: (event) => passed(event, TWO_STARS), distinct: (event) => event.game },
 
-  d_record: { icon: '🏆', route: 'Arcade', target: 1, title: 'Новый рекорд', description: `Побей свой рекорд в любой игре. ${RECORD_HINT}`, matches: isRecord },
-  d_record_game: { icon: '🥇', route: 'Arcade', target: 1, game: true, title: (p) => `Рекорд: ${gameTitle(p)}`, description: (p) => `Побей свой рекорд в игре ${gameTitle(p)} на любой сложности. ${RECORD_HINT}`, matches: (event, p) => isRecord(event) && event.game === p.game },
+  d_record: { icon: 'trophy', route: 'Arcade', target: 1, title: 'Новый рекорд', description: `Побей свой рекорд в любой игре. ${RECORD_HINT}`, matches: isRecord },
+  d_record_game: { icon: 'medal_gold', route: 'Arcade', target: 1, game: true, title: (p) => `Рекорд: ${gameTitle(p)}`, description: (p) => `Побей свой рекорд в игре ${gameTitle(p)} на любой сложности. ${RECORD_HINT}`, matches: (event, p) => isRecord(event) && event.game === p.game },
 
-  d_feed: { icon: '🍙', route: 'ClubRoom', target: 1, title: 'Время перекуса', description: 'Покорми любую участницу клуба.', matches: care('feed'), available: (c) => c.canFeed },
-  d_rest: { icon: '😴', route: 'ClubRoom', target: 1, title: 'Тихий час', description: 'Дай любой участнице отдохнуть.', matches: care('rest'), available: (c) => c.canRest },
-  d_checkin: { icon: '🚪', route: 'ClubRoom', target: 1, title: 'Я в клубе!', description: 'Отметься в клубной комнате.', matches: is('checkin'), available: (c) => c.canCheckIn },
-  d_food_stock: { icon: '🧺', route: 'Shop', target: 2, title: 'Запас для клуба', description: 'Купи 2 порции любой еды.', matches: is('food_bought') },
+  d_feed: { icon: 'onigiri', route: 'ClubRoom', target: 1, title: 'Время перекуса', description: 'Покорми любую участницу клуба.', matches: care('feed'), available: (c) => c.canFeed },
+  d_rest: { icon: 'zzz', route: 'ClubRoom', target: 1, title: 'Тихий час', description: 'Дай любой участнице отдохнуть.', matches: care('rest'), available: (c) => c.canRest },
+  d_checkin: { icon: 'door', route: 'ClubRoom', target: 1, title: 'Я в клубе!', description: 'Отметься в клубной комнате.', matches: is('checkin'), available: (c) => c.canCheckIn },
+  d_food_stock: { icon: 'basket', route: 'Shop', target: 2, title: 'Запас для клуба', description: 'Купи 2 порции любой еды.', matches: is('food_bought') },
 
-  d_play: { icon: '🎈', route: 'ClubRoom', target: 1, title: 'Время вместе', description: 'Поиграй с любой участницей в клубной комнате.', matches: care('play'), available: (c) => c.canPlay },
-  d_mood_game: { icon: '💖', route: 'ClubRoom', target: 1, title: 'Подними настроение', description: 'Сыграй в мини-игру для настроения, пока оно ниже 100.', matches: is('mood_game'), available: (c) => c.canMoodGame },
-  d_encore: { icon: '🎤', route: 'Arcade', target: 2, title: 'Выход на бис', description: 'Сыграй 2 партии в аркаде.', matches: played },
+  d_play: { icon: 'balloon', route: 'ClubRoom', target: 1, title: 'Время вместе', description: 'Поиграй с любой участницей в клубной комнате.', matches: care('play'), available: (c) => c.canPlay },
+  d_mood_game: { icon: 'hearts', route: 'ClubRoom', target: 1, title: 'Подними настроение', description: 'Сыграй в мини-игру для настроения, пока оно ниже 100.', matches: is('mood_game'), available: (c) => c.canMoodGame },
+  d_encore: { icon: 'mic', route: 'Arcade', target: 2, title: 'Выход на бис', description: 'Сыграй 2 партии в аркаде.', matches: played },
 
-  d_food: { icon: '🍪', route: 'Shop', target: 1, title: 'Вкусный сюрприз', description: 'Купи еду для клуба в магазине.', matches: is('food_bought') },
-  d_radio: { icon: '📻', route: 'Members', target: 1, title: 'На волне клуба', description: 'Сделай одну крутку Радио клуба.', matches: is('radio'), available: (c) => c.membersLeft > 0 },
-  d_equip: { icon: '🎀', route: 'Inventory', target: 1, title: 'Новый образ', description: 'Надень украшение или поставь предмет в комнату.', matches: is('equip'), available: (c) => c.ownedItems > 0 },
+  d_food: { icon: 'cookie', route: 'Shop', target: 1, title: 'Вкусный сюрприз', description: 'Купи еду для клуба в магазине.', matches: is('food_bought') },
+  d_radio: { icon: 'radio', route: 'Members', target: 1, title: 'На волне клуба', description: 'Сделай одну крутку Радио клуба.', matches: is('radio'), available: (c) => c.membersLeft > 0 },
+  d_equip: { icon: 'bow', route: 'Inventory', target: 1, title: 'Новый образ', description: 'Надень украшение или поставь предмет в комнату.', matches: is('equip'), available: (c) => c.ownedItems > 0 },
 
   // ---- weekly ----
-  w_runs: { icon: '🎸', route: 'Arcade', target: 20, title: 'Концертный тур', description: 'Сыграй 20 партий в аркаде.', matches: played },
-  w_all_games: { icon: '🎡', route: 'Arcade', target: 6, title: 'Весь репертуар', description: 'Набери 60% в каждой из 6 игр аркады.', matches: (event) => passed(event), distinct: (event) => event.game },
-  w_dailies: { icon: '📅', route: null, target: 20, title: 'Железная дисциплина', description: 'Выполни 20 ежедневных заданий.', matches: is('daily_done') },
+  w_runs: { icon: 'guitar', route: 'Arcade', target: 20, title: 'Концертный тур', description: 'Сыграй 20 партий в аркаде.', matches: played },
+  w_all_games: { icon: 'ferris', route: 'Arcade', target: 6, title: 'Весь репертуар', description: 'Набери 60% в каждой из 6 игр аркады.', matches: (event) => passed(event), distinct: (event) => event.game },
+  w_dailies: { icon: 'calendar', route: null, target: 20, title: 'Железная дисциплина', description: 'Выполни 20 ежедневных заданий.', matches: is('daily_done') },
 
-  w_stars: { icon: '✨', route: 'Arcade', target: 5, title: 'Звёздная неделя', description: 'Получи 3 звезды (от 90%) в 5 партиях.', matches: (event) => passed(event, THREE_STARS) },
-  w_normal: { icon: '🎶', route: 'Arcade', target: 6, title: 'Серьёзная практика', description: 'Набери 60% в 6 партиях на «Нормальном» или выше.', matches: (event) => passed(event) && atLeast(event, 'normal') },
-  w_hard: { icon: '🔥', route: 'Arcade', target: 3, title: 'Испытание огнём', description: 'Набери 60% в 3 партиях на «Сложном» или «Мастере».', matches: (event) => passed(event) && atLeast(event, 'hard') },
+  w_stars: { icon: 'sparkle', route: 'Arcade', target: 5, title: 'Звёздная неделя', description: 'Получи 3 звезды (от 90%) в 5 партиях.', matches: (event) => passed(event, THREE_STARS) },
+  w_normal: { icon: 'notes', route: 'Arcade', target: 6, title: 'Серьёзная практика', description: 'Набери 60% в 6 партиях на «Нормальном» или выше.', matches: (event) => passed(event) && atLeast(event, 'normal') },
+  w_hard: { icon: 'fire', route: 'Arcade', target: 3, title: 'Испытание огнём', description: 'Набери 60% в 3 партиях на «Сложном» или «Мастере».', matches: (event) => passed(event) && atLeast(event, 'hard') },
 
-  w_records: { icon: '🏅', route: 'Arcade', target: 4, title: 'Охота за рекордами', description: `Побей свой рекорд 4 раза. ${RECORD_HINT}`, matches: isRecord },
-  w_record_games: { icon: '🎖️', route: 'Arcade', target: 3, title: 'Рекордсмен клуба', description: `Побей рекорд в 3 разных играх. ${RECORD_HINT}`, matches: isRecord, distinct: (event) => event.game },
+  w_records: { icon: 'medal_star', route: 'Arcade', target: 4, title: 'Охота за рекордами', description: `Побей свой рекорд 4 раза. ${RECORD_HINT}`, matches: isRecord },
+  w_record_games: { icon: 'medal_star', route: 'Arcade', target: 3, title: 'Рекордсмен клуба', description: `Побей рекорд в 3 разных играх. ${RECORD_HINT}`, matches: isRecord, distinct: (event) => event.game },
 
-  w_care: { icon: '🤗', route: 'ClubRoom', target: 10, title: 'Забота каждый день', description: 'Покорми, уложи отдохнуть или поиграй с участницами 10 раз.', matches: care('feed', 'rest', 'play') },
-  w_feed: { icon: '🍰', route: 'ClubRoom', target: 5, title: 'Шеф-повар клуба', description: 'Покорми участниц 5 раз.', matches: care('feed') },
-  w_mood: { icon: '💌', route: 'ClubRoom', target: 5, title: 'Хорошее настроение', description: 'Сыграй 5 мини-игр для настроения.', matches: is('mood_game') },
+  w_care: { icon: 'hug', route: 'ClubRoom', target: 10, title: 'Забота каждый день', description: 'Покорми, уложи отдохнуть или поиграй с участницами 10 раз.', matches: care('feed', 'rest', 'play') },
+  w_feed: { icon: 'cake', route: 'ClubRoom', target: 5, title: 'Шеф-повар клуба', description: 'Покорми участниц 5 раз.', matches: care('feed') },
+  w_mood: { icon: 'letter', route: 'ClubRoom', target: 5, title: 'Хорошее настроение', description: 'Сыграй 5 мини-игр для настроения.', matches: is('mood_game') },
 
-  w_new_item: { icon: '🎁', route: 'Shop', target: 1, title: 'Пополнение коллекции', description: 'Открой новый предмет: купи в магазине или выбей в Радио клуба.', matches: is('item_obtained'), available: (c) => c.canGetItem },
-  w_radio: { icon: '📡', route: 'Members', target: 5, title: 'Радиоэфир', description: 'Сделай 5 круток Радио клуба.', matches: is('radio'), available: (c) => c.membersLeft > 0 },
-  w_food: { icon: '🧁', route: 'Shop', target: 5, title: 'Полная кладовая', description: 'Купи 5 порций любой еды.', matches: is('food_bought') },
+  w_new_item: { icon: 'gift', route: 'Shop', target: 1, title: 'Пополнение коллекции', description: 'Открой новый предмет: купи в магазине или выбей в Радио клуба.', matches: is('item_obtained'), available: (c) => c.canGetItem },
+  w_radio: { icon: 'dish', route: 'Members', target: 5, title: 'Радиоэфир', description: 'Сделай 5 круток Радио клуба.', matches: is('radio'), available: (c) => c.membersLeft > 0 },
+  w_food: { icon: 'cupcake', route: 'Shop', target: 5, title: 'Полная кладовая', description: 'Купи 5 порций любой еды.', matches: is('food_bought') },
 };
 
 // `fallback` is used only when every variant is unavailable, for example when

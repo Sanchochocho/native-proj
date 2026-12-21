@@ -5,7 +5,7 @@ import GachaRevealModal from '../../src/components/GachaRevealModal';
 
 const NONE = { type: 'none', memberId: null, guaranteed: false };
 const BACKGROUND = { type: 'item', itemId: 'autumn_room_bg', itemName: 'Осенний закат', assetKey: 'autumn_room_bg', category: 'backgrounds', price: 145 };
-const FOOD = { type: 'food', foodId: 'cookies', foodName: 'Печенье', icon: '🍪', quantity: 1 };
+const FOOD = { type: 'food', foodId: 'cookies', foodName: 'Печенье', icon: 'cookie', quantity: 1 };
 const RITSU = { type: 'character', memberId: 'ritsu', guaranteed: false };
 const resultOf = (pulls, extra) => ({ pulls, pullsSinceCharacter: 3, duplicateCoins: 0, allCollected: false, ...extra });
 

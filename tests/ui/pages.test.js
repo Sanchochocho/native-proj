@@ -92,7 +92,8 @@ test('the ranking shows its set-up, the invitation and the table', async () => {
   await fireEvent.press(screen.getByText('Подключиться'));
   await act(async () => {});
   expect(ranking.joinWorldLeaderboard).toHaveBeenCalledWith('Саня', 120);
-  ['#4', 'Houkago', '🥇', 'Чемпион мира', 'Неделя с 2026-12-07', 'Покинуть рейтинг'].forEach((text) => expect(screen.getAllByText(text).length).toBeGreaterThan(0));
+  ['#4', 'Houkago', 'Чемпион мира', 'Неделя с 2026-12-07', 'Покинуть рейтинг'].forEach((text) => expect(screen.getAllByText(text).length).toBeGreaterThan(0));
+  expect(screen.getByTestId('medal-1')).toBeTruthy();
 });
 
 test('a mood game is played to the end', async () => {

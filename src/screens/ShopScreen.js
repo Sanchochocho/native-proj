@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
+import Icon from '../components/Icon';
 import ItemCard from '../components/ItemCard';
 import { showDialog, showError } from '../components/GameDialog';
 import { Chip, HeroPanel, LOOK, Meter, PageHeader, RowCard, Tag } from '../components/ClubUi';
@@ -40,7 +41,7 @@ export default function ShopScreen() {
     const picture = item.category === 'backgrounds' ? { wideImage: getItemThumbnail(item.asset_key) } : { image: getItemImage(item.asset_key) };
     showDialog({
       ...picture, tone: 'question', title: 'Купить предмет?', message: item.name,
-      rows: [{ label: 'Цена', value: `◉ ${item.price}` }, { label: 'Останется монет', value: `◉ ${coins - item.price}` }],
+      rows: [{ label: 'Цена', value: item.price, icon: 'coin' }, { label: 'Останется монет', value: coins - item.price, icon: 'coin' }],
       buttons: [
         { text: 'Отмена', style: 'cancel' },
         { text: 'Купить', onPress: async () => {
@@ -57,7 +58,7 @@ export default function ShopScreen() {
   const buyFood = (food) => {
     showDialog({
       icon: food.icon, tone: 'question', title: 'Пополнить запас еды?', message: food.name,
-      rows: [{ label: 'Сытость', value: `+${food.hunger}` }, { label: 'Цена', value: `◉ ${food.price}` }, { label: 'Останется монет', value: `◉ ${coins - food.price}` }],
+      rows: [{ label: 'Сытость', value: `+${food.hunger}` }, { label: 'Цена', value: food.price, icon: 'coin' }, { label: 'Останется монет', value: coins - food.price, icon: 'coin' }],
       buttons: [
         { text: 'Отмена', style: 'cancel' },
         { text: 'Купить 1 шт.', onPress: async () => {
@@ -73,11 +74,11 @@ export default function ShopScreen() {
 
   return (
     <Screen>
-      <PageHeader eyebrow="LIGHT MUSIC CLUB / SHOP" title="Магазин клуба" subtitle="Украшай комнату и собирай образы." right={<Tag label={`◉ ${coins}`} />} />
+      <PageHeader eyebrow="LIGHT MUSIC CLUB / SHOP" title="Магазин клуба" subtitle="Украшай комнату и собирай образы." right={<Tag icon="coin" label={`${coins}`} />} />
 
       <HeroPanel style={{ gap: 12 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-          <View style={{ width: 52, height: 52, borderRadius: 15, borderWidth: 2, borderColor: LOOK.gold, backgroundColor: '#64496F', alignItems: 'center', justifyContent: 'center' }}><Text style={{ fontSize: 28 }}>🛍️</Text></View>
+          <View style={{ width: 52, height: 52, borderRadius: 15, borderWidth: 2, borderColor: LOOK.gold, backgroundColor: '#64496F', alignItems: 'center', justifyContent: 'center' }}><Icon name="bag" size={34} /></View>
           <View style={{ flex: 1 }}>
             <Text style={{ color: LOOK.cream, fontSize: 16, lineHeight: 21, fontWeight: '900' }}>Маленькие вещи для большого уюта</Text>
             <Text style={{ color: LOOK.soft, fontSize: 12, marginTop: 2 }}>Новые товары открываются с уровнем.</Text>
@@ -92,7 +93,7 @@ export default function ShopScreen() {
         </View>
       </HeroPanel>
 
-      <RowCard icon="🎒" color="#DDF0E1" title="Твоя коллекция" subtitle={`Предметов: ${inventory.length}`} right={<GameButton title="Открыть" variant="quiet" compact onPress={() => navigation.navigate('Inventory')} />} />
+      <RowCard icon="backpack" color="#DDF0E1" title="Твоя коллекция" subtitle={`Предметов: ${inventory.length}`} right={<GameButton title="Открыть" variant="quiet" compact onPress={() => navigation.navigate('Inventory')} />} />
 
       <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -16 }} contentContainerStyle={{ gap: 8, paddingHorizontal: 16 }}>
         {FILTERS.map((entry) => <Chip key={entry.id} testID={`filter-${entry.id}`} label={entry.label} selected={filter === entry.id} onPress={() => setFilter(entry.id)} />)}
@@ -107,7 +108,7 @@ export default function ShopScreen() {
             return (
               <Card key={food.id} style={{ width: '48.3%', gap: 8 }} padding={10}>
                 <View style={{ height: 92, alignItems: 'center', justifyContent: 'center', borderRadius: 11, backgroundColor: '#FBE9BF' }}>
-                  <Text style={{ fontSize: 44 }}>{food.icon}</Text>
+                  <Icon name={food.icon} size={64} />
                 </View>
                 <Text numberOfLines={2} style={{ color: COLORS.ink, fontWeight: '900', fontSize: 14, lineHeight: 18 }}>{food.name}</Text>
                 <Text style={{ color: COLORS.muted, fontSize: 12 }}>Сытость +{food.hunger}%</Text>
@@ -127,7 +128,7 @@ export default function ShopScreen() {
         </View>
       )}
 
-      {!visible.length ? <EmptyState emoji="🎁" title="В этой категории пока пусто" description="Попробуй выбрать другой раздел." /> : null}
+      {!visible.length ? <EmptyState icon="gift" title="В этой категории пока пусто" description="Попробуй выбрать другой раздел." /> : null}
       <Text style={{ color: COLORS.muted, fontSize: 12, lineHeight: 18, textAlign: 'center' }}>{filter === 'food' ? 'Еда хранится в запасе клуба. Покорми участницу в клубной комнате.' : filter === 'backgrounds' ? 'Купленный фон можно менять в клубной комнате или в инвентаре. Исходная комната всегда доступна бесплатно.' : 'Аксессуары надеваются на выбранную участницу, а декор размещается в клубной комнате.'}</Text>
     </Screen>
   );

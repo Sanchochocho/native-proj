@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Image, Pressable, Text, View } from 'react-native';
 import { useNavigation, useRoute } from '@react-navigation/native';
+import Icon, { IconText } from '../components/Icon';
 import { FloatingNotes } from '../arcade/ArcadeFx';
 import { LOOK, Meter, NeedMeters, PageHeader, Panel, Spotlight, Tag } from '../components/ClubUi';
 import { showDialog, showError } from '../components/GameDialog';
@@ -87,19 +88,19 @@ export default function MemberDetailsScreen() {
         </View>
       </View>
 
-      <Panel title={member.instrument} icon={INSTRUMENT_ICONS[member.id]} accent={`${member.accent}66`} right={isDefault ? <Tag label="★ В фокусе" color="#FBE0E6" textColor="#93375A" /> : null}>
+      <Panel title={member.instrument} icon={INSTRUMENT_ICONS[member.id]} accent={`${member.accent}66`} right={isDefault ? <Tag icon="star" label="В фокусе" color="#FBE0E6" textColor="#93375A" /> : null}>
         <Text style={{ color: COLORS.ink, fontSize: 14, lineHeight: 21 }}>{member.description}</Text>
         {isDefault ? null : <PopupButton testID="make-focus" title="Взять в фокус" onPress={() => { setDefault(); }} style={{ marginTop: 13 }} />}
       </Panel>
 
-      <Panel title="Дружба" icon="💞" accent="#FBE0E6" right={<Text style={{ color: '#93375A', fontSize: 14, fontWeight: '900' }}>♥ {data.bond_points}</Text>}>
+      <Panel title="Дружба" icon="hearts" accent="#FBE0E6" right={<IconText icon="heart" size={17} style={{ color: '#93375A', fontSize: 14, fontWeight: '900' }}>{data.bond_points}</IconText>}>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginBottom: 12 }}>
           {BOND_RANKS.map((entry) => {
             const reached = data.bond_points >= entry.from;
             const current = entry.title === rank.title;
             return (
               <View key={entry.title} style={{ width: '24%', alignItems: 'center', gap: 5 }}>
-                <View style={{ width: 42, height: 42, borderRadius: 21, borderWidth: current ? 3 : 2, borderColor: reached ? '#93375A' : '#C9BAC6', backgroundColor: reached ? '#F5B7C8' : '#F1E9EE', alignItems: 'center', justifyContent: 'center' }}><Text style={{ color: reached ? '#93375A' : '#A797A5', fontSize: 18, fontWeight: '900' }}>{reached ? '♥' : '♡'}</Text></View>
+                <View style={{ width: 42, height: 42, borderRadius: 21, borderWidth: current ? 3 : 2, borderColor: reached ? '#93375A' : '#C9BAC6', backgroundColor: reached ? '#F5B7C8' : '#F1E9EE', alignItems: 'center', justifyContent: 'center' }}><Icon name={reached ? 'heart' : 'heart_empty'} size={25} /></View>
                 <Text style={{ color: current ? '#93375A' : LOOK.text, fontSize: 11, lineHeight: 14, fontWeight: current ? '900' : '600', textAlign: 'center' }}>{entry.title}</Text>
               </View>
             );
@@ -111,13 +112,13 @@ export default function MemberDetailsScreen() {
       </Panel>
 
       {care ? (
-        <Panel title="Самочувствие" icon="🍰" accent="#FBE9BF">
+        <Panel title="Самочувствие" icon="cake" accent="#FBE9BF">
           <NeedMeters care={care} />
           <PopupButton title="Позаботиться в клубе" variant="quiet" onPress={() => navigation.navigate('MainTabs', { screen: 'ClubRoom' })} style={{ marginTop: 14 }} />
         </Panel>
       ) : null}
 
-      <Panel title="Образ" icon="🎀" accent="#EBDDF3">
+      <Panel title="Образ" icon="bow" accent="#EBDDF3">
         <View style={{ flexDirection: 'row', gap: 9 }}>
           {SLOTS.map((slot) => {
             const item = worn.find((entry) => entry.slot === slot.id);

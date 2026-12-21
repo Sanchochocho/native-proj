@@ -1,6 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import { Animated, Pressable, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { IconText } from './Icon';
 import PixelCharacter from './PixelCharacter';
 import { LOOK } from './ClubUi';
 import { COLORS } from '../utils/constants';
@@ -30,7 +31,7 @@ export default function DialogueBar({ member, bond = 0, text, index, columns, wi
         <View style={{ flex: 1 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 7 }}>
             <Text numberOfLines={1} style={{ flexShrink: 1, color: '#93375A', fontSize: 13, fontWeight: '900' }}>{member.shortName}</Text>
-            <Text style={{ color: LOOK.text, fontSize: 12, fontWeight: '800' }}>♥ {bond}</Text>
+            <IconText icon="heart" size={14} style={{ color: LOOK.text, fontSize: 12, fontWeight: '800' }}>{bond}</IconText>
           </View>
           <Animated.View accessibilityLiveRegion="polite" style={{ minHeight: width < 330 ? 57 : 38, justifyContent: 'center', opacity: show, transform: [{ translateY: show.interpolate({ inputRange: [0, 1], outputRange: [5, 0] }) }] }}>
             <Text testID="dialogue-text" style={{ color: COLORS.ink, fontSize: 14, lineHeight: 19, fontWeight: '700' }}>{text}</Text>

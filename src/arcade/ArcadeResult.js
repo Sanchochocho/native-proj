@@ -1,5 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import { Text, View } from 'react-native';
+import { IconText } from '../components/Icon';
 import PixelCharacter from '../components/PixelCharacter';
 import { GameButton } from '../components/ui';
 import { starsFor } from './engine';
@@ -47,7 +48,7 @@ export default function ArcadeResult({ code, result, busy, sound, reduceMotion =
       <View testID="arcade-result" style={{ borderRadius: 20, backgroundColor: STAGE.bg, borderWidth: 3, borderBottomWidth: 8, borderColor: '#1E1626', padding: 16, alignItems: 'center', gap: 10, overflow: 'hidden' }}>
         <FloatingNotes reduceMotion={reduceMotion} />
         <Text style={{ color: STAGE.gold, fontSize: 11, fontWeight: '900', letterSpacing: 2 }}>РЕПЕТИЦИЯ ЗАВЕРШЕНА</Text>
-        <Text style={{ color: STAGE.cream, fontSize: 16, fontWeight: '900' }}>{info.icon} {info.title}</Text>
+        <IconText icon={info.icon} size={21} style={{ color: STAGE.cream, fontSize: 16, fontWeight: '900' }}>{info.title}</IconText>
         <StarRow stars={stars} sound={sound} reduceMotion={reduceMotion} />
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
           <PixelCharacter memberId={stars >= 2 ? 'yui' : 'mio'} state={stars >= 2 ? 'happy' : 'practice'} size={74} reduceMotion={reduceMotion} />
@@ -77,8 +78,8 @@ export default function ArcadeResult({ code, result, busy, sound, reduceMotion =
         {reward && !reward.rewarded ? <Text style={{ color: STAGE.soft, fontSize: 11, textAlign: 'center' }}>Лимит наград на сегодня исчерпан — но играть можно сколько угодно!</Text> : null}
       </View>
 
-      <BigButton testID="arcade-again" title={busy ? 'Сохраняем…' : 'Играть ещё раз'} icon="↻" tone="gold" disabled={busy} onPress={onAgain} />
-      <BigButton testID="arcade-menu" title="В меню аркады" icon="⟵" tone="cream" disabled={busy} onPress={onMenu} />
+      <BigButton testID="arcade-again" title={busy ? 'Сохраняем…' : 'Играть ещё раз'} icon="replay" tone="gold" disabled={busy} onPress={onAgain} />
+      <BigButton testID="arcade-menu" title="В меню аркады" icon="back" tone="cream" disabled={busy} onPress={onMenu} />
     </View>
   );
 }

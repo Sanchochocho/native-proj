@@ -16,7 +16,7 @@ export const HIGHLIGHT_RANK = 4;
 
 const itemPrize = (item) => ({ kind: item.category === 'backgrounds' ? 'background' : 'item', assetKey: item.assetKey, name: item.name });
 const foodPrize = (food) => ({ kind: 'food', icon: food.icon, name: food.name });
-const NOTHING = { kind: 'none', icon: '〰️', name: 'Помехи' };
+const NOTHING = { kind: 'none', icon: 'noise', name: 'Помехи' };
 const MYSTERY_MEMBER = { kind: 'character', icon: '?', name: 'Участница' };
 
 // Result of GachaService.pullCharacters → what the screen shows.
@@ -32,8 +32,8 @@ export function toPrize(pull) {
       note: background ? 'Уже у тебя. Включи его в клубе кнопкой «Сменить фон».' : 'Уже в инвентаре.',
     };
   }
-  if (pull?.type === 'coins') return { kind: 'coins', icon: '🪙', name: `+${pull.coinsAwarded} монет`, note: `«${pull.itemName}» у тебя уже есть.` };
-  if (pull?.type === 'food') return { kind: 'food', icon: pull.icon || '🍪', name: pull.foodName, note: 'Добавлено в запас еды клуба.' };
+  if (pull?.type === 'coins') return { kind: 'coins', icon: 'coin', name: `+${pull.coinsAwarded} монет`, note: `«${pull.itemName}» у тебя уже есть.` };
+  if (pull?.type === 'food') return { kind: 'food', icon: pull.icon || 'cookie', name: pull.foodName, note: 'Добавлено в запас еды клуба.' };
   return { ...NOTHING, note: 'На этой волне тихо. Гарантия участницы стала ближе!' };
 }
 

@@ -222,7 +222,7 @@ describe('leaving a game', () => {
     expect(global.__store.playArcade).not.toHaveBeenCalled();
   });
 
-  test('the ✕ chip on the stage also exits', async () => {
+  test('the close chip on the stage also exits', async () => {
     await openGame('soundcheck');
     await fireEvent.press(screen.getByTestId('arcade-exit-chip'));
     expect(screen.getByText('Выйти из игры?')).toBeTruthy();

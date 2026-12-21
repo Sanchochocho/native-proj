@@ -1,8 +1,9 @@
+import { ICONS } from '../utils/icons';
 import React, { useEffect } from 'react';
 import { View } from 'react-native';
 import Animated, { cancelAnimation, useAnimatedStyle, useSharedValue, withDelay, withRepeat, withSequence, withTiming } from 'react-native-reanimated';
 
-function FloatingMark({ symbol, left, top, delay = 0, reduceMotion = false, color = '#FFF4DE' }) {
+function FloatingMark({ name, left, top, delay = 0, reduceMotion = false, color = '#FFF4DE' }) {
   const lift = useSharedValue(0);
   const opacity = useSharedValue(0.55);
   useEffect(() => {
@@ -24,15 +25,15 @@ function FloatingMark({ symbol, left, top, delay = 0, reduceMotion = false, colo
     return () => { cancelAnimation(lift); cancelAnimation(opacity); };
   }, [delay, reduceMotion, lift, opacity]);
   const style = useAnimatedStyle(() => ({ transform: [{ translateY: lift.value }], opacity: opacity.value }));
-  return <Animated.Text style={[{ position: 'absolute', left, top, color, fontSize: 18, fontWeight: '900', textShadowColor: '#4E3B50', textShadowRadius: 2 }, style]}>{symbol}</Animated.Text>;
+  return <Animated.Image source={ICONS[name]} fadeDuration={0} style={[{ position: 'absolute', left, top, width: 17, height: 17, tintColor: color }, style]} />;
 }
 
 export default function RoomAmbientEffects({ reduceMotion = false }) {
   return (
     <View pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0 }}>
-      <FloatingMark symbol="♪" left="38%" top="30%" delay={0} reduceMotion={reduceMotion} color="#FFF1D1" />
-      <FloatingMark symbol="♫" left="71%" top="17%" delay={450} reduceMotion={reduceMotion} color="#FFE7EB" />
-      <FloatingMark symbol="✦" left="93%" top="36%" delay={900} reduceMotion={reduceMotion} color="#FFF4D9" />
+      <FloatingMark name="fx_note" left="38%" top="30%" delay={0} reduceMotion={reduceMotion} color="#FFF1D1" />
+      <FloatingMark name="fx_notes" left="71%" top="17%" delay={450} reduceMotion={reduceMotion} color="#FFE7EB" />
+      <FloatingMark name="fx_sparkle" left="93%" top="36%" delay={900} reduceMotion={reduceMotion} color="#FFF4D9" />
     </View>
   );
 }

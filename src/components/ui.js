@@ -2,6 +2,7 @@ import React, { createContext, useCallback, useContext, useMemo } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
 import { useAudioPlayer } from 'expo-audio';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import Icon from './Icon';
 import { useGameStore } from '../store/gameStore';
 import { COLORS, LOOK } from '../utils/constants';
 
@@ -74,7 +75,7 @@ export function GameButton({ title, onPress, variant = 'gold', disabled = false,
       }, style]}
     >
       {loading ? <ActivityIndicator color={look.text} size="small" /> : null}
-      {icon ? <Text style={{ fontSize: 15, color: look.text, fontWeight: '900' }}>{icon}</Text> : null}
+      {icon ? <Icon name={icon} size={large ? 22 : compact ? 16 : 19} /> : null}
       <Text numberOfLines={1} adjustsFontSizeToFit style={{ flexShrink: 1, color: look.text, fontWeight: '900', fontSize: large ? 15 : compact ? 13 : 14 }}>{title}</Text>
     </Pressable>
   );
@@ -112,8 +113,8 @@ export function ProgressBar({ value = 0, color = COLORS.rose, track = '#EFE3E1',
   );
 }
 
-export function Pill({ label, color = '#FFF1CC', textColor = '#765417', style }) {
-  return <View style={[{ alignSelf: 'flex-start', paddingHorizontal: 9, paddingVertical: 4, borderRadius: 8, borderWidth: 1.5, borderColor: `${textColor}55`, backgroundColor: color }, style]}><Text numberOfLines={1} style={{ color: textColor, fontSize: 11, fontWeight: '900' }}>{label}</Text></View>;
+export function Pill({ label, icon, color = '#FFF1CC', textColor = '#765417', style }) {
+  return <View style={[{ alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 9, paddingVertical: 4, borderRadius: 8, borderWidth: 1.5, borderColor: `${textColor}55`, backgroundColor: color }, style]}>{icon ? <Icon name={icon} size={14} /> : null}<Text numberOfLines={1} style={{ flexShrink: 1, color: textColor, fontSize: 11, fontWeight: '900' }}>{label}</Text></View>;
 }
 
 export function Screen({ children, scroll = true, contentStyle, edges = ['top'] }) {
@@ -128,10 +129,10 @@ export function Screen({ children, scroll = true, contentStyle, edges = ['top'] 
   );
 }
 
-export function EmptyState({ emoji = '🎵', title, description, action }) {
+export function EmptyState({ icon = 'note', title, description, action }) {
   return (
     <Card style={{ alignItems: 'center', paddingVertical: 26 }}>
-      <Text style={{ fontSize: 36, marginBottom: 8 }}>{emoji}</Text>
+      <Icon name={icon} size={48} style={{ marginBottom: 10 }} />
       <Text style={{ fontSize: 16, color: COLORS.ink, fontWeight: '900', textAlign: 'center' }}>{title}</Text>
       <Text style={{ color: COLORS.muted, fontSize: 13, lineHeight: 19, textAlign: 'center', marginTop: 5, maxWidth: 260 }}>{description}</Text>
       {action ? <View style={{ alignSelf: 'stretch', marginTop: 14 }}>{action}</View> : null}

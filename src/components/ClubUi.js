@@ -3,6 +3,7 @@
 import React, { useEffect, useRef } from 'react';
 import { Animated, Pressable, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import Icon from './Icon';
 import { COLORS, LOOK } from '../utils/constants';
 import { cardStyle, Pill as Tag, ProgressBar as Meter, useUiSound } from './ui';
 
@@ -32,7 +33,7 @@ export function Panel({ title, icon, right, accent = '#E7D8E6', children, style,
     <View testID={testID} style={[cardStyle(), { overflow: 'hidden' }, style]}>
       {title ? (
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 14, paddingVertical: 9, backgroundColor: accent, borderBottomWidth: 2, borderColor: COLORS.plumDark }}>
-          {icon ? <Text style={{ fontSize: 16 }}>{icon}</Text> : null}
+          {icon ? <Icon name={icon} size={20} /> : null}
           <Text style={{ flex: 1, color: COLORS.plumDark, fontSize: 14, fontWeight: '900' }}>{title}</Text>
           {right ? <View>{right}</View> : null}
         </View>
@@ -49,7 +50,7 @@ export function HeroPanel({ children, style, testID }) {
 
 // Square picture at the left of a row.
 export function IconTile({ icon, color = '#F8E3C4', size = 46, children }) {
-  return <View style={{ width: size, height: size, borderRadius: 13, borderWidth: 2, borderColor: COLORS.plumDark, backgroundColor: color, alignItems: 'center', justifyContent: 'center' }}>{children || <Text style={{ fontSize: size * 0.48 }}>{icon}</Text>}</View>;
+  return <View style={{ width: size, height: size, borderRadius: 13, borderWidth: 2, borderColor: COLORS.plumDark, backgroundColor: color, alignItems: 'center', justifyContent: 'center' }}>{children || <Icon name={icon} size={Math.round(size * 0.62)} />}</View>;
 }
 
 // Card with a picture, two lines of text and something on the right.
@@ -83,16 +84,16 @@ export function Chip({ label, selected, onPress, style, testID }) {
 }
 
 const NEEDS = [
-  { key: 'hunger', label: 'Сытость', icon: '🍙', color: '#EDB65C' },
-  { key: 'energy', label: 'Энергия', icon: '⚡', color: '#7FB4CF' },
-  { key: 'mood', label: 'Настроение', icon: '💗', color: '#DF7F9A' },
+  { key: 'hunger', label: 'Сытость', icon: 'onigiri', color: '#EDB65C' },
+  { key: 'energy', label: 'Энергия', icon: 'bolt', color: '#7FB4CF' },
+  { key: 'mood', label: 'Настроение', icon: 'heart', color: '#DF7F9A' },
 ];
 export function NeedMeters({ care }) {
   return (
     <View style={{ gap: 11 }}>
       {NEEDS.map((need) => (
         <View key={need.key} style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-          <Text style={{ fontSize: 20, width: 27 }}>{need.icon}</Text>
+          <Icon name={need.icon} size={26} />
           <View style={{ flex: 1, gap: 4 }}>
             <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}><Text style={{ color: COLORS.ink, fontSize: 13, fontWeight: '800' }}>{need.label}</Text><Text style={{ color: LOOK.text, fontSize: 13 }}>{care[need.key]}%</Text></View>
             <Meter value={care[need.key]} color={need.color} />
@@ -122,7 +123,7 @@ export function ToggleSwitch({ value, onChange, disabled = false, label, testID 
       onPress={() => { play('click'); onChange(!value); }}
       style={{ width: 62, height: 34, borderRadius: 17, borderWidth: 2, borderColor: COLORS.plumDark, backgroundColor: value ? '#8CC79B' : '#D8CBD3', justifyContent: 'center', opacity: disabled ? 0.5 : 1 }}
     >
-      <Text style={{ position: 'absolute', left: value ? 9 : undefined, right: value ? undefined : 9, color: value ? '#24482F' : '#6F6074', fontSize: 12, fontWeight: '900' }}>{value ? '♪' : '–'}</Text>
+      {value ? <Icon name="fx_note" tint="#24482F" size={15} style={{ position: 'absolute', left: 8 }} /> : <Text style={{ position: 'absolute', right: 9, color: '#6F6074', fontSize: 12, fontWeight: '900' }}>–</Text>}
       <Animated.View style={{ width: 26, height: 26, marginLeft: 2, borderRadius: 13, borderWidth: 2, borderColor: COLORS.plumDark, backgroundColor: '#FFFDF8', transform: [{ translateX: knob.interpolate({ inputRange: [0, 1], outputRange: [0, 28] }) }] }} />
     </Pressable>
   );

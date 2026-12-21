@@ -11,10 +11,10 @@
 export const PAD_COUNT = 4;
 
 export const PADS = [
-  { id: 0, name: 'ГИТАРА', symbol: '🎸', sound: 'guitar', color: '#F6CFCB', deep: '#C9736B', glow: '#FFE1DC' },
-  { id: 1, name: 'БАС', symbol: '🎵', sound: 'bass', color: '#CFE0F2', deep: '#6B8DB8', glow: '#E3F0FF' },
-  { id: 2, name: 'БАРАБАНЫ', symbol: '🥁', sound: 'drums', color: '#F5E2BC', deep: '#C2934A', glow: '#FFF1D2' },
-  { id: 3, name: 'КЛАВИШИ', symbol: '🎹', sound: 'keys', color: '#E2D7F0', deep: '#8D74B5', glow: '#F1E9FF' },
+  { id: 0, name: 'ГИТАРА', symbol: 'guitar', sound: 'guitar', color: '#F6CFCB', deep: '#C9736B', glow: '#FFE1DC' },
+  { id: 1, name: 'БАС', symbol: 'bass', sound: 'bass', color: '#CFE0F2', deep: '#6B8DB8', glow: '#E3F0FF' },
+  { id: 2, name: 'БАРАБАНЫ', symbol: 'drum', sound: 'drums', color: '#F5E2BC', deep: '#C2934A', glow: '#FFF1D2' },
+  { id: 3, name: 'КЛАВИШИ', symbol: 'keys', sound: 'keys', color: '#E2D7F0', deep: '#8D74B5', glow: '#F1E9FF' },
 ];
 
 export const DIFFICULTY_IDS = ['easy', 'normal', 'hard', 'master'];

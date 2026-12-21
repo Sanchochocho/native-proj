@@ -1,6 +1,8 @@
 // Animated building blocks for the arcade (React Native Animated only).
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, Easing, Pressable, Text, View } from 'react-native';
+import Icon from '../components/Icon';
+import { ICONS } from '../utils/icons';
 import { PADS } from './engine';
 
 export const STAGE = {
@@ -86,7 +88,7 @@ export function PadButton({ pad, onPress, disabled, lit = false, mark = null, ma
         }}>
           <Animated.View pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, backgroundColor: '#FFFFFF', opacity: glow.interpolate({ inputRange: [0, 1], outputRange: [0, 0.75] }) }} />
           <View pointerEvents="none" style={{ position: 'absolute', left: 8, right: 8, top: 6, height: 10, borderRadius: 6, backgroundColor: '#FFFFFF', opacity: 0.35 }} />
-          <Text style={{ fontSize: height > 100 ? 38 : 30 }}>{selected ? '✅' : info.symbol}</Text>
+          <Icon name={selected ? 'check' : info.symbol} size={height > 100 ? 48 : 38} />
           <Text style={{ color: '#3A2C42', fontSize: 11, fontWeight: '900', marginTop: 6, letterSpacing: 1 }}>{info.name}</Text>
         </Animated.View>
       </Animated.View>
@@ -117,7 +119,7 @@ export function PadGrid({ onPress, disabled, litPad = null, litPads = [], flash 
 
 // ---- background notes -----------------------------------------------------
 
-const NOTE_GLYPHS = ['♪', '♫', '♬', '♩', '♪', '♫'];
+const NOTE_GLYPHS = ['fx_note', 'fx_notes', 'fx_notes', 'fx_note', 'fx_note', 'fx_notes'];
 
 export function FloatingNotes({ reduceMotion = false, count = 6 }) {
   const values = useMemo(() => Array.from({ length: count }, () => new Animated.Value(0)), [count]);
@@ -135,19 +137,19 @@ export function FloatingNotes({ reduceMotion = false, count = 6 }) {
   return (
     <View pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, overflow: 'hidden' }}>
       {values.map((value, index) => (
-        <Animated.Text
+        <Animated.Image
           key={index}
+          source={ICONS[NOTE_GLYPHS[index % NOTE_GLYPHS.length]]}
+          fadeDuration={0}
           style={{
-            position: 'absolute', left: `${8 + index * 15}%`, bottom: -20, fontSize: 18 + (index % 3) * 6, color: index % 2 ? STAGE.gold : '#E7A5C0',
+            position: 'absolute', left: `${8 + index * 15}%`, bottom: -20, width: 18 + (index % 3) * 5, height: 18 + (index % 3) * 5, tintColor: index % 2 ? STAGE.gold : '#E7A5C0',
             opacity: value.interpolate({ inputRange: [0, 0.15, 0.8, 1], outputRange: [0, 0.32, 0.22, 0] }),
             transform: [
               { translateY: value.interpolate({ inputRange: [0, 1], outputRange: [0, -260] }) },
               { rotate: value.interpolate({ inputRange: [0, 1], outputRange: ['-12deg', '14deg'] }) },
             ],
           }}
-        >
-          {NOTE_GLYPHS[index % NOTE_GLYPHS.length]}
-        </Animated.Text>
+        />
       ))}
     </View>
   );
@@ -239,7 +241,7 @@ export function Lives({ max, used }) {
   return (
     <View style={{ flexDirection: 'row', gap: 3 }} accessibilityLabel={`Жизни: ${max - used} из ${max}`}>
       {Array.from({ length: max }, (_, index) => (
-        <Text key={index} style={{ fontSize: 15, opacity: index < max - used ? 1 : 0.35 }}>{index < max - used ? '❤️' : '🖤'}</Text>
+        <Icon key={index} name={index < max - used ? 'heart' : 'heart_empty'} size={18} style={{ opacity: index < max - used ? 1 : 0.4 }} />
       ))}
     </View>
   );
@@ -298,7 +300,7 @@ export function BeatTrack({ beatKey, running, durationMs, targetMs, perfectMs, g
           backgroundColor: PADS[pad]?.color || STAGE.cream, borderWidth: 3, borderColor: '#2A2032', alignItems: 'center', justifyContent: 'center',
           transform: [{ translateX: progress.interpolate({ inputRange: [0, 1], outputRange: [0, width] }) }],
         }}>
-          <Text style={{ fontSize: 20 }}>{PADS[pad]?.symbol}</Text>
+          <Icon name={PADS[pad]?.symbol} size={26} />
         </Animated.View>
       ) : null}
     </View>
@@ -402,7 +404,7 @@ export function FaderSweep({ sweepKey, running, periodMs, target, perfect, good,
             borderWidth: 3, borderColor: '#2A2032', borderBottomWidth: 7, transform: [{ translateY: pressed ? 3 : 0 }],
           })}
         >
-          <Text style={{ fontSize: 26 }}>🎚️</Text>
+          <Icon name="faders" size={32} style={{ marginBottom: 3 }} />
           <Text style={{ color: '#3A2C42', fontSize: 15, fontWeight: '900', letterSpacing: 1 }}>СТОП!</Text>
         </Pressable>
       </View>
@@ -449,15 +451,15 @@ export function StarRow({ stars, sound, reduceMotion = false }) {
   return (
     <View style={{ flexDirection: 'row', gap: 10, alignItems: 'flex-end' }} accessibilityLabel={`Звёзд: ${stars} из 3`}>
       {values.map((value, index) => (
-        <Animated.Text
+        <Animated.Image
           key={index}
+          source={ICONS[index < stars ? 'star' : 'star_empty']}
+          fadeDuration={0}
           style={{
-            fontSize: index === 1 ? 50 : 40, opacity: index < stars ? 1 : 0.28, marginBottom: index === 1 ? 8 : 0,
+            width: index === 1 ? 58 : 46, height: index === 1 ? 58 : 46, opacity: index < stars ? 1 : 0.35, marginBottom: index === 1 ? 8 : 0,
             transform: [{ scale: value.interpolate({ inputRange: [0, 1], outputRange: [0.2, 1] }) }, { rotate: value.interpolate({ inputRange: [0, 1], outputRange: ['-40deg', '0deg'] }) }],
           }}
-        >
-          {index < stars ? '⭐' : '☆'}
-        </Animated.Text>
+        />
       ))}
     </View>
   );

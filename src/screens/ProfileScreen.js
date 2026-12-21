@@ -3,6 +3,7 @@ import * as Notifications from 'expo-notifications';
 import { Pressable, Text, TextInput, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
+import Icon, { IconText } from '../components/Icon';
 import { LOOK, Meter, PageHeader, Panel, Spotlight, Tag } from '../components/ClubUi';
 import { showDialog, showError } from '../components/GameDialog';
 import { PopupButton, PopupModal } from '../components/Popup';
@@ -51,21 +52,21 @@ export default function ProfileScreen() {
   });
 
   const tiles = [
-    { route: 'Achievements', icon: '🏆', title: 'Достижения', note: `Открыто ${opened} из ${achievements.length}`, color: '#FBE9BF', deep: '#B8873F' },
-    { route: 'Leaderboard', icon: '🌍', title: 'Рейтинг', note: 'Клубы со всего мира', color: '#D9E8F5', deep: '#5F86AD' },
-    { route: 'Inventory', icon: '🎒', title: 'Инвентарь', note: `Предметов: ${inventory.length}`, color: '#DDF0E1', deep: '#5E9A6F' },
-    { route: 'Settings', icon: '🎚️', title: 'Настройки', note: 'Звук и анимации', color: '#EBDDF3', deep: '#8A6BA5' },
+    { route: 'Achievements', icon: 'trophy', title: 'Достижения', note: `Открыто ${opened} из ${achievements.length}`, color: '#FBE9BF', deep: '#B8873F' },
+    { route: 'Leaderboard', icon: 'globe', title: 'Рейтинг', note: 'Клубы со всего мира', color: '#D9E8F5', deep: '#5F86AD' },
+    { route: 'Inventory', icon: 'backpack', title: 'Инвентарь', note: `Предметов: ${inventory.length}`, color: '#DDF0E1', deep: '#5E9A6F' },
+    { route: 'Settings', icon: 'faders', title: 'Настройки', note: 'Звук и анимации', color: '#EBDDF3', deep: '#8A6BA5' },
   ];
 
   return (
     <Screen>
-      <PageHeader eyebrow="LIGHT MUSIC CLUB / CARD" title="Мой клуб" subtitle="Твоя карта, награды и настройки." right={<Tag label={`◉ ${club?.coins || 0}`} />} />
+      <PageHeader eyebrow="LIGHT MUSIC CLUB / CARD" title="Мой клуб" subtitle="Твоя карта, награды и настройки." right={<Tag icon="coin" label={`${club?.coins || 0}`} />} />
 
       {/* Club member card */}
       <View style={{ borderRadius: 20, borderWidth: 3, borderBottomWidth: 8, borderColor: LOOK.darkDeep, backgroundColor: LOOK.dark, overflow: 'hidden' }}>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', backgroundColor: member.accent, paddingHorizontal: 14, paddingVertical: 6 }}>
           <Text style={{ color: LOOK.darkDeep, fontSize: 11, fontWeight: '900', letterSpacing: 1.5 }}>КАРТА УЧАСТНИКА</Text>
-          <Text style={{ color: LOOK.darkDeep, fontSize: 12, fontWeight: '900' }}>♪ ♫ ♬</Text>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>{['fx_note', 'fx_notes', 'fx_star'].map((name) => <Icon key={name} name={name} tint={LOOK.darkDeep} size={14} />)}</View>
         </View>
         <View style={{ flexDirection: 'row', gap: 14, padding: 14 }}>
           <View style={{ width: 112, height: 124, borderRadius: 14, borderWidth: 3, borderColor: LOOK.cream, backgroundColor: '#FFF3E4', alignItems: 'center', justifyContent: 'flex-end', overflow: 'hidden' }}>
@@ -80,7 +81,7 @@ export default function ProfileScreen() {
               </View>
               <Pressable testID="edit-name" accessibilityRole="button" accessibilityLabel="Изменить имя" hitSlop={8} onPress={() => { play('click'); setNickname(profile?.nickname || 'Player'); setEditVisible(true); }} style={({ pressed }) => ({ width: 38, height: 38, borderRadius: 12, borderWidth: 2, borderColor: LOOK.gold, backgroundColor: pressed ? '#6B5478' : '#5C476A', alignItems: 'center', justifyContent: 'center' })}><Ionicons name="pencil" color={LOOK.gold} size={17} /></Pressable>
             </View>
-            <Text style={{ color: LOOK.gold, fontSize: 13, fontWeight: '900' }}>★ В фокусе: {member.shortName}</Text>
+            <IconText icon="star" size={16} style={{ color: LOOK.gold, fontSize: 13, fontWeight: '900' }}>В фокусе: {member.shortName}</IconText>
             <View style={{ gap: 5 }}>
               <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
                 <Text style={{ color: LOOK.cream, fontSize: 13, fontWeight: '900' }}>Уровень {level.level}</Text>
@@ -93,17 +94,17 @@ export default function ProfileScreen() {
       </View>
 
       <View style={{ flexDirection: 'row', gap: 8 }}>
-        <Stat icon="✦" value={club?.total_completed_quests || 0} label="Миссии" color="#FBE0E6" />
-        <Stat icon="⭐" value={club?.total_xp || 0} label="Всего XP" color="#FBE9BF" />
-        <Stat icon="🎀" value={`${heroes}/${MEMBERS.length}`} label="Героини" color="#DDF0E1" />
-        <Stat icon="♥" value={bestBond} label="Дружба" color="#EBDDF3" />
+        <Stat icon="clipboard" value={club?.total_completed_quests || 0} label="Миссии" color="#FBE0E6" />
+        <Stat icon="star" value={club?.total_xp || 0} label="Всего XP" color="#FBE9BF" />
+        <Stat icon="bow" value={`${heroes}/${MEMBERS.length}`} label="Героини" color="#DDF0E1" />
+        <Stat icon="heart" value={bestBond} label="Дружба" color="#EBDDF3" />
       </View>
 
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 11 }}>
         {tiles.map((tile) => (
           <Pressable key={tile.route} testID={`menu-${tile.route}`} accessibilityRole="button" accessibilityLabel={tile.title} onPress={() => { play('click'); navigation.navigate(tile.route); }} style={({ pressed }) => ({ width: '48.4%', minHeight: 122, borderRadius: LOOK.radius, borderWidth: 2, borderBottomWidth: pressed ? 2 : 5, marginTop: pressed ? 3 : 0, borderColor: COLORS.plumDark, backgroundColor: tile.color, padding: 13, justifyContent: 'space-between', overflow: 'hidden' })}>
             <View pointerEvents="none" style={{ position: 'absolute', right: -24, top: -24, width: 96, height: 96, borderRadius: 48, backgroundColor: tile.deep, opacity: 0.16 }} />
-            <Text style={{ fontSize: 32 }}>{tile.icon}</Text>
+            <Icon name={tile.icon} size={42} />
             <View>
               <Text style={{ color: COLORS.ink, fontSize: 16, fontWeight: '900' }}>{tile.title}</Text>
               <Text numberOfLines={1} style={{ color: LOOK.text, fontSize: 12, marginTop: 2 }}>{tile.note}</Text>
@@ -112,7 +113,7 @@ export default function ProfileScreen() {
         ))}
       </View>
 
-      <Panel title="Сохранение" icon="💾" accent="#F3E6DA">
+      <Panel title="Сохранение" icon="save" accent="#F3E6DA">
         <Text style={{ color: LOOK.text, fontSize: 13, lineHeight: 19 }}>Прогресс хранится только на этом телефоне. В интернет уходят лишь имя и XP, и только если ты вступишь в мировой рейтинг.</Text>
         <PopupButton testID="reset-progress" title="Сбросить прогресс" variant="quiet" onPress={askReset} style={{ marginTop: 13, borderColor: '#B9596A' }} />
       </Panel>
@@ -121,7 +122,7 @@ export default function ProfileScreen() {
       <PopupModal
         visible={editVisible}
         onClose={() => setEditVisible(false)}
-        icon="✏️"
+        icon="pencil"
         tone="question"
         title="Как тебя зовут?"
         subtitle="До 20 символов. Без имени будешь Player."
@@ -141,7 +142,7 @@ export default function ProfileScreen() {
 function Stat({ icon, value, label, color }) {
   return (
     <View style={{ flex: 1, alignItems: 'center', borderRadius: 14, borderWidth: 2, borderColor: COLORS.plumDark, backgroundColor: color, paddingVertical: 9, paddingHorizontal: 3 }}>
-      <Text style={{ fontSize: 17, color: COLORS.plum }}>{icon}</Text>
+      <Icon name={icon} size={24} />
       <Text numberOfLines={1} adjustsFontSizeToFit style={{ color: COLORS.ink, fontSize: 18, fontWeight: '900', marginTop: 2 }}>{value}</Text>
       <Text numberOfLines={1} adjustsFontSizeToFit style={{ color: LOOK.text, fontSize: 11 }}>{label}</Text>
     </View>

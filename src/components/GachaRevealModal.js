@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, Modal, Pressable, ScrollView, Text, useWindowDimensions, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { IconText } from './Icon';
 import { GameButton, ProgressBar, useUiSound } from './ui';
 import { BigButton } from '../arcade/ArcadeResult';
 import {
@@ -134,7 +135,7 @@ export default function GachaRevealModal({ visible, count, coins = 0, pityCount 
     : phase === 'charging' ? '~ ~ ~'
       : phase === 'error' ? 'НЕТ СИГНАЛА'
         : phase === 'spinning' && single ? `${(88 + frequency * 19.7).toFixed(1)} FM`
-          : phase === 'spinning' ? `ПОЙМАНО ${settled}/${prizes.length}` : 'ON AIR ♫';
+          : phase === 'spinning' ? `ПОЙМАНО ${settled}/${prizes.length}` : 'ON AIR';
   const title = phase !== 'revealed' ? TITLES[phase]
     : single ? (prizes[0].kind === 'none' ? 'Только помехи' : 'Сигнал пойман!')
       : prizes.every((prize) => prize.kind === 'none') ? 'Только помехи' : 'Улов эфира';
@@ -186,21 +187,21 @@ export default function GachaRevealModal({ visible, count, coins = 0, pityCount 
                     <ProgressBar value={(pityCount / GACHA_PITY_LIMIT) * 100} color={COLORS.gold} track="#3A2947" height={9} />
                   </View>
                 </View>
-                <BigButton testID="gacha-start" title={`${single ? 'Крутить' : 'Крутить ×10'} · ${price} монет`} icon="✦" disabled={coins < price} onPress={() => { start(); }} />
+                <BigButton testID="gacha-start" title={`${single ? 'Крутить' : 'Крутить ×10'} · ${price} монет`} icon="sparkle" disabled={coins < price} onPress={() => { start(); }} />
                 <Text style={{ color: NIGHT.soft, fontSize: 11, textAlign: 'center' }}>{`Баланс: ${coins} · останется ${Math.max(0, coins - price)}`}</Text>
               </>
             ) : null}
 
             {phase === 'spinning' || phase === 'highlight' ? (
               <Pressable testID="gacha-skip" accessibilityRole="button" onPress={skip} hitSlop={8} style={{ alignSelf: 'center', paddingHorizontal: 20, paddingVertical: 11 }}>
-                <Text style={{ color: NIGHT.soft, fontSize: 13, fontWeight: '900' }}>Пропустить ⏭</Text>
+                <IconText icon="skip" after size={16} style={{ color: NIGHT.soft, fontSize: 13, fontWeight: '900' }}>Пропустить</IconText>
               </Pressable>
             ) : null}
 
             {phase === 'error' ? (
               <>
                 <Text style={{ color: NIGHT.cream, fontSize: 14, lineHeight: 20, textAlign: 'center' }}>{error}</Text>
-                <BigButton testID="gacha-continue" title="Закрыть" icon="✕" onPress={onClose} />
+                <BigButton testID="gacha-continue" title="Закрыть" icon="close" onPress={onClose} />
               </>
             ) : null}
 
@@ -216,7 +217,7 @@ export default function GachaRevealModal({ visible, count, coins = 0, pityCount 
                   </View>
                 )}
                 <Text style={{ color: NIGHT.soft, fontSize: 11, textAlign: 'center' }}>{result.allCollected ? 'Весь состав клуба собран!' : `Гарантия участницы: ${result.pullsSinceCharacter}/${GACHA_PITY_LIMIT} · баланс ${coins}`}</Text>
-                <BigButton testID="gacha-continue" title="Забрать" icon="♫" onPress={onClose} />
+                <BigButton testID="gacha-continue" title="Забрать" icon="notes" onPress={onClose} />
                 {canRepeat ? <GameButton title={`Крутить ещё${single ? '' : ' ×10'} · ${price} монет`} variant="soft" onPress={() => { start(); }} /> : null}
               </>
             ) : null}

@@ -34,11 +34,11 @@ export default function ItemCard({ item, mode = 'shop', owned = false, locked = 
       <Text numberOfLines={3} style={{ color: COLORS.muted, fontSize: 12, lineHeight: 16, minHeight: 48, marginTop: 3 }}>{description || `${slot} · ${targetLabel(item.target_type)}`}</Text>
       <View style={{ flex: 1, marginTop: 8, marginBottom: 9, justifyContent: 'flex-end' }}>
         {mode === 'shop' ? (
-          owned ? <Pill label="✓ Уже у тебя" color="#DDF0E1" textColor="#2F6340" />
-            : locked ? <Pill label={`🔒 С уровня ${item.required_level ?? item.requiredLevel}`} color="#EFE7E4" textColor="#6F6074" />
+          owned ? <Pill icon="check" label="Уже у тебя" color="#DDF0E1" textColor="#2F6340" />
+            : locked ? <Pill icon="lock" label={`С уровня ${item.required_level ?? item.requiredLevel}`} color="#EFE7E4" textColor="#6F6074" />
               : <Pill label={slot} color="#F7F0E8" textColor="#6F6074" />
         ) : (
-          <Pill label={equipped ? (item.slot === 'background' ? '✓ Сейчас' : item.target_type === 'room' ? '✓ В комнате' : `✓ ${member?.shortName || 'Надето'}`) : slot} color={equipped ? '#DDF0E1' : '#F7F0E8'} textColor={equipped ? '#2F6340' : '#6F6074'} />
+          <Pill icon={equipped ? 'check' : undefined} label={equipped ? (item.slot === 'background' ? 'Сейчас' : item.target_type === 'room' ? 'В комнате' : member?.shortName || 'Надето') : slot} color={equipped ? '#DDF0E1' : '#F7F0E8'} textColor={equipped ? '#2F6340' : '#6F6074'} />
         )}
       </View>
       {mode === 'shop' ? (

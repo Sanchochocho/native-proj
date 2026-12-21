@@ -1,5 +1,6 @@
 import React from 'react';
 import { Text, View } from 'react-native';
+import { IconText } from './Icon';
 import { Meter, RowCard, Tag } from './ClubUi';
 import { COLORS } from '../utils/constants';
 import { COMPLETED_VISIBLE_MS, formatTimeLeft } from '../quests/catalog';
@@ -23,7 +24,7 @@ export default function QuestCard({ quest, now, onOpen }) {
       <View style={{ gap: 8, marginTop: 10 }}>
         {completed ? (
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
-            <Tag label="✓ Награда получена" color="#DDF0E1" textColor="#2F6340" />
+            <Tag icon="check" label="Награда получена" color="#DDF0E1" textColor="#2F6340" />
             <Tag label={look.label} color={look.tile} textColor={look.text} />
           </View>
         ) : (
@@ -33,8 +34,8 @@ export default function QuestCard({ quest, now, onOpen }) {
           </View>
         )}
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 11 }}>
-          <Text style={{ color: '#8A5E1C', fontWeight: '900', fontSize: 13 }}>{`◉ ${quest.reward_coins} монет`}</Text>
-          <Text style={{ color: '#45668C', fontWeight: '900', fontSize: 13 }}>{`✦ ${quest.reward_xp} XP`}</Text>
+          <IconText icon="coin" style={{ color: '#8A5E1C', fontWeight: '900', fontSize: 13 }}>{`${quest.reward_coins} монет`}</IconText>
+          <IconText icon="sparkle" style={{ color: '#45668C', fontWeight: '900', fontSize: 13 }}>{`${quest.reward_xp} XP`}</IconText>
           <View style={{ flex: 1 }} />
           {canOpen ? <Text style={{ color: COLORS.plum, fontWeight: '900', fontSize: 13 }}>Перейти ›</Text> : null}
         </View>

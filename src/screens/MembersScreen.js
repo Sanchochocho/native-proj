@@ -2,6 +2,7 @@ import React from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useNavigation } from '@react-navigation/native';
+import Icon, { IconText } from '../components/Icon';
 import { HeroPanel, LOOK, Meter, PageHeader, Spotlight, Tag } from '../components/ClubUi';
 import { showDialog } from '../components/GameDialog';
 import { PopupButton } from '../components/Popup';
@@ -59,12 +60,12 @@ export default function MembersScreen() {
 
       <HeroPanel style={{ gap: 12 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-          <View style={{ width: 52, height: 52, borderRadius: 15, borderWidth: 2, borderColor: LOOK.gold, backgroundColor: '#64496F', alignItems: 'center', justifyContent: 'center' }}><Text style={{ fontSize: 29 }}>📻</Text></View>
+          <View style={{ width: 52, height: 52, borderRadius: 15, borderWidth: 2, borderColor: LOOK.gold, backgroundColor: '#64496F', alignItems: 'center', justifyContent: 'center' }}><Icon name="radio" size={36} /></View>
           <View style={{ flex: 1 }}>
             <Text style={{ color: LOOK.cream, fontWeight: '900', fontSize: 18 }}>Радио клуба</Text>
             <Text style={{ color: LOOK.soft, fontSize: 12, marginTop: 2 }}>{allCollected ? 'Весь состав собран!' : 'Героини, фоны, предметы и еда'}</Text>
           </View>
-          <Tag label={`◉ ${coins}`} />
+          <Tag icon="coin" label={`${coins}`} />
         </View>
         {!allCollected ? (
           <>
@@ -108,17 +109,17 @@ export default function MembersScreen() {
                 <Spotlight color={unlocked ? member.accent : '#FFFFFF'} size={168} />
                 <PixelCharacter memberId={member.id} size={132} reduceMotion={settings.reducedAnimations} accessories={inventory.filter((item) => item.is_equipped && item.equipped_member_id === member.id)} lively={unlocked} shadow silhouette={!unlocked} reactionKey={shakes[member.id] || 0} style={{ opacity: unlocked ? 1 : 0.75 }} />
                 {!unlocked ? <View style={{ position: 'absolute', bottom: 10, width: 38, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center', backgroundColor: COLORS.plumDark, borderWidth: 2, borderColor: LOOK.gold }}><Ionicons name="lock-closed" size={18} color={LOOK.gold} /></View> : null}
-                {selected ? <Tag label="★ В фокусе" color="#FBE0E6" textColor="#93375A" style={{ position: 'absolute', top: 7, left: 7 }} /> : null}
+                {selected ? <Tag icon="star" label="В фокусе" color="#FBE0E6" textColor="#93375A" style={{ position: 'absolute', top: 7, left: 7 }} /> : null}
               </View>
               <View style={{ height: 5, backgroundColor: unlocked ? member.accent : '#8E7CA6' }} />
               <View style={{ padding: 10, gap: 5, minHeight: 96 }}>
                 <Text numberOfLines={1} adjustsFontSizeToFit style={{ color: COLORS.ink, fontSize: 15, fontWeight: '900' }}>{unlocked ? member.name : '???'}</Text>
-                <Text numberOfLines={1} style={{ color: LOOK.text, fontSize: 12 }}>{unlocked ? `${INSTRUMENT_ICONS[member.id]} ${member.instrument}` : 'Ждёт в Радио клуба'}</Text>
+                <IconText icon={unlocked ? INSTRUMENT_ICONS[member.id] : undefined} size={16} numberOfLines={1} style={{ color: LOOK.text, fontSize: 12 }}>{unlocked ? member.instrument : 'Ждёт в Радио клуба'}</IconText>
                 {unlocked ? (
                   <View style={{ gap: 5, marginTop: 3 }}>
                     <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
                       <Text style={{ color: '#93375A', fontSize: 11, fontWeight: '900' }}>{rank.title}</Text>
-                      <Text style={{ color: LOOK.text, fontSize: 11 }}>♥ {data.bond_points}</Text>
+                      <IconText icon="heart" size={13} gap={3} style={{ color: LOOK.text, fontSize: 11 }}>{data.bond_points}</IconText>
                     </View>
                     <Meter value={pct} height={9} />
                   </View>

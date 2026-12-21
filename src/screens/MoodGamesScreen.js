@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
+import Icon, { IconText } from '../components/Icon';
 import { showDialog, showError } from '../components/GameDialog';
 import { useFocusEffect, useNavigation, useRoute } from '@react-navigation/native';
 import PixelCharacter from '../components/PixelCharacter';
@@ -8,8 +9,8 @@ import { Card, cardStyle, EmptyState, GameButton, Pill, ProgressBar, Screen, Sec
 import { COLORS, MEMBERS, MOOD_GAMES, MOOD_GAMES_PER_DAY } from '../utils/constants';
 import { useGameStore } from '../store/gameStore';
 
-const SYMBOLS = ['🎸', '🎵', '🍀', '🎀', '🌙', '💎', '🎧', '🌸', '🎼', '🧁', '⭐', '🎹'];
-const DISTRACTORS = ['🎵', '🎀', '🍀', '🎸', '🌙', '💎', '🎧', '🌸', '🎼', '🧁', '🎹'];
+const SYMBOLS = ['guitar', 'note', 'clover', 'bow', 'moon', 'gem', 'headphones', 'blossom', 'score', 'cupcake', 'star', 'keys'];
+const DISTRACTORS = ['note', 'bow', 'clover', 'guitar', 'moon', 'gem', 'headphones', 'blossom', 'score', 'cupcake', 'keys'];
 const PHRASES = [
   ['музыка', 'делает', 'нас', 'счастливее'],
   ['вместе', 'мы', 'сильнее'],
@@ -44,7 +45,7 @@ function makeRound(gameId) {
   if (gameId === 'star') {
     const correctIndex = Math.floor(Math.random() * 9);
     const tiles = Array.from({ length: 9 }, () => DISTRACTORS[Math.floor(Math.random() * DISTRACTORS.length)]);
-    tiles[correctIndex] = '⭐';
+    tiles[correctIndex] = 'star';
     return { prompt: 'Найди звёздочку', tiles, correctIndex };
   }
   if (gameId === 'odd') {
@@ -63,7 +64,7 @@ function makeRound(gameId) {
       ...Array.from({ length: 16 - amount }, () => SYMBOLS.filter((symbol) => symbol !== target)[Math.floor(Math.random() * (SYMBOLS.length - 1))]),
     ]);
     const choices = [...new Set([amount - 1, amount, amount + 1, amount + 2])].slice(0, 4);
-    return { prompt: `Сколько символов ${target}?`, tiles, choices, correctIndex: choices.indexOf(amount) };
+    return { prompt: 'Сколько здесь таких значков?', target, tiles, choices, correctIndex: choices.indexOf(amount) };
   }
   if (gameId === 'quiz') {
     return makeQuizRound();
@@ -148,7 +149,7 @@ export default function MoodGamesScreen() {
       return;
     }
     if (playsLeft <= 0) {
-      showDialog({ icon: '🌙', title: 'На сегодня всё', message: 'Три игры для настроения уже сыграны. Загляни завтра!' });
+      showDialog({ icon: 'moon', title: 'На сегодня всё', message: 'Три игры для настроения уже сыграны. Загляни завтра!' });
       return;
     }
     clearTimeout(timerRef.current);
@@ -252,7 +253,7 @@ export default function MoodGamesScreen() {
 
   return (
     <Screen>
-      <PageHeader eyebrow="LIGHT MUSIC CLUB / MOOD" title={`Игры · ${member.shortName}`} subtitle="Поднимают настроение, но не дают монеты." onBack={() => navigation.goBack()} right={<Tag label={`🎮 ${playsLeft}/${MOOD_GAMES_PER_DAY}`} />} />
+      <PageHeader eyebrow="LIGHT MUSIC CLUB / MOOD" title={`Игры · ${member.shortName}`} subtitle="Поднимают настроение, но не дают монеты." onBack={() => navigation.goBack()} right={<Tag icon="gamepad" label={`${playsLeft}/${MOOD_GAMES_PER_DAY}`} />} />
 
       <HeroPanel>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 13 }}>
@@ -269,7 +270,7 @@ export default function MoodGamesScreen() {
       </HeroPanel>
 
       {!isUnlocked ? (
-        <EmptyState emoji="🔒" title="Эта участница ещё не в клубе" description="Её можно найти в Радио клуба." />
+        <EmptyState icon="lock" title="Эта участница ещё не в клубе" description="Её можно найти в Радио клуба." />
       ) : phase === 'menu' ? (
         <>
           <SectionTitle title="Выбери мини-игру" />
@@ -289,7 +290,7 @@ export default function MoodGamesScreen() {
         </>
       ) : phase === 'playing' || phase === 'saving' ? (
         <Card style={{ alignItems: 'center', gap: 10 }}>
-          <Text style={{ color: COLORS.plum, fontSize: 13, fontWeight: '900' }}>{game?.icon} {game?.title}</Text>
+          <IconText icon={game?.icon} size={19} style={{ color: COLORS.plum, fontSize: 13, fontWeight: '900' }}>{game?.title}</IconText>
           <Text style={{ color: COLORS.ink, fontSize: 17, fontWeight: '900' }}>{gameId === 'pairs' ? `Попытка ${pairMoves}/6` : gameId === 'phrase' ? `Слово ${Math.min(phraseProgress + 1, roundData?.words?.length || 4)}/${roundData?.words?.length || 4}` : `Раунд ${round + 1}/5`}</Text>
           <ProgressBar value={progressValue} color={COLORS.gold} />
           <Text style={{ color: COLORS.muted, fontSize: 13, lineHeight: 18, textAlign: 'center' }}>{message}</Text>
@@ -298,16 +299,16 @@ export default function MoodGamesScreen() {
             <>
               <Text style={{ color: COLORS.plum, fontSize: 15, fontWeight: '900' }}>{roundData?.prompt}</Text>
               <View style={{ width: '100%', flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 7 }}>
-                {roundData?.tiles.map((symbol, index) => <Pressable key={index} onPress={() => selectChoice(index)} style={({ pressed }) => tile(pressed, { width: '30%', aspectRatio: 1 })}><Text style={{ fontSize: 26 }}>{symbol}</Text></Pressable>)}
+                {roundData?.tiles.map((symbol, index) => <Pressable key={index} onPress={() => selectChoice(index)} style={({ pressed }) => tile(pressed, { width: '30%', aspectRatio: 1 })}><Icon name={symbol} size={40} /></Pressable>)}
               </View>
             </>
           ) : null}
 
           {gameId === 'count' ? (
             <>
-              <Text style={{ color: COLORS.plum, fontSize: 15, fontWeight: '900', textAlign: 'center' }}>{roundData?.prompt}</Text>
+              <IconText icon={roundData?.target} after size={26} gap={8} style={{ color: COLORS.plum, fontSize: 15, fontWeight: '900' }}>{roundData?.prompt}</IconText>
               <View style={{ width: '100%', flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 5 }}>
-                {roundData?.tiles.map((symbol, index) => <View key={index} style={{ width: '22%', aspectRatio: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: '#F4EBF6', borderWidth: 1.5, borderRadius: 10, borderColor: '#CDB9C6' }}><Text style={{ fontSize: 21 }}>{symbol}</Text></View>)}
+                {roundData?.tiles.map((symbol, index) => <View key={index} style={{ width: '22%', aspectRatio: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: '#F4EBF6', borderWidth: 1.5, borderRadius: 10, borderColor: '#CDB9C6' }}><Icon name={symbol} size={32} /></View>)}
               </View>
               <View style={{ width: '100%', flexDirection: 'row', justifyContent: 'center', gap: 7 }}>
                 {roundData?.choices.map((choice, index) => <Pressable key={`${choice}-${index}`} onPress={() => selectChoice(index)} style={({ pressed }) => tile(pressed, { minWidth: 56, minHeight: 48, backgroundColor: '#FBE9BF' })}><Text style={{ color: COLORS.ink, fontWeight: '900', fontSize: 15 }}>{choice}</Text></Pressable>)}
@@ -326,7 +327,7 @@ export default function MoodGamesScreen() {
             <View style={{ width: '100%', flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 8 }}>
               {roundData?.tiles.map((symbol, index) => {
                 const visible = revealed.includes(index) || matched.includes(index);
-                return <Pressable key={index} disabled={visible || revealed.length >= 2 || phase === 'saving'} onPress={() => selectPairCard(index)} style={({ pressed }) => tile(pressed, { width: '30%', aspectRatio: 1, backgroundColor: matched.includes(index) ? '#DDF0E1' : visible ? '#FBE9BF' : '#EBDDF3' })}><Text style={{ fontSize: 27 }}>{visible ? symbol : '♫'}</Text></Pressable>;
+                return <Pressable key={index} disabled={visible || revealed.length >= 2 || phase === 'saving'} onPress={() => selectPairCard(index)} style={({ pressed }) => tile(pressed, { width: '30%', aspectRatio: 1, backgroundColor: matched.includes(index) ? '#DDF0E1' : visible ? '#FBE9BF' : '#EBDDF3' })}><Icon name={visible ? symbol : 'notes'} size={42} style={{ opacity: visible ? 1 : 0.55 }} /></Pressable>;
               })}
             </View>
           ) : null}
@@ -347,7 +348,7 @@ export default function MoodGamesScreen() {
         </Card>
       ) : (
         <Card style={{ alignItems: 'center', gap: 10 }}>
-          <Text style={{ fontSize: 38 }}>{game?.icon || '🎉'}</Text>
+          <Icon name={game?.icon || 'party'} size={52} />
           <Text style={{ color: COLORS.ink, fontSize: 22, fontWeight: '900' }}>{result?.score}/{result?.maxScore}</Text>
           <Text style={{ color: COLORS.muted, fontSize: 14, textAlign: 'center' }}>Настроение {result?.reward?.moodGain > 0 ? `выросло на ${result.reward.moodGain}%` : 'уже на максимуме'}.</Text>
           <ProgressBar value={result?.reward?.mood || care?.mood || 0} color={COLORS.rose} />
